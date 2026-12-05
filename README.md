@@ -2,6 +2,13 @@
 
 Projeto público para clientes da Óticas Olhar Fino.
 
+## Contexto para desenvolvimento
+
+- [Loja, identidade, decisões e funcionamento do sistema interno](docs/CONTEXTO_OLHAR_FINO.md).
+- [Contrato proposto para pedidos da loja virtual chegarem ao interno](docs/INTEGRACAO_PEDIDOS.md).
+
+O sistema interno continua responsável pela operação comercial. A integração deve vincular pedido, cliente, venda, pagamento, estoque e preparação/entrega, sem lançamentos duplicados. Essa integração ainda não está implementada.
+
 ## Estado atual
 
 Primeira interface implementada na branch `feat/loja-virtual`. Catálogo demonstrativo com busca e filtros, detalhes, sacola persistente com quantidades e subtotal, prévia de checkout e câmera com sobreposição ilustrativa de armação e ajuste manual. Fontes locais e tokens de marca centralizados.
@@ -41,7 +48,7 @@ Vinho #4A1F2D, nogueira #76523D, areia #D8C5AE, marfim #F7F3ED e grafite #292524
 
 ## Decisões e dependências
 
-- Proposta de base técnica React, TypeScript e backend para pedidos e pagamentos. Confirmar arquitetura na primeira implementação.
+- A interface atual usa Vite e JavaScript. React e TypeScript foram propostos inicialmente, mas não foram adotados nesta primeira versão. Definir a evolução técnica junto ao backend de pedidos.
 - Escolher gateway de pagamento e usar ambiente de testes antes de habilitar cobranças reais.
 - Cada armação precisa de imagens, medidas e recursos próprios para o provador. Definir entre modelos 3D e integração especializada após prova técnica.
 - O provador depende de HTTPS e autorização de câmera. Processar imagens localmente sempre que possível e oferecer navegação quando a câmera for negada.
