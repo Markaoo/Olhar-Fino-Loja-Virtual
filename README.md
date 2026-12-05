@@ -1,0 +1,50 @@
+# Óticas Olhar Fino — loja online
+
+Projeto público para clientes da Óticas Olhar Fino.
+
+## Estado atual
+
+Planejamento inicial. Catálogo, provador e pagamentos ainda precisam ser implementados e validados.
+
+## Escopo
+
+- Home institucional com identidade vinho, nogueira e marfim.
+- Catálogo com filtros, busca, páginas de produtos, variantes, medidas, preços e disponibilidade.
+- Provador digital pela câmera com acompanhamento do rosto e armações ajustadas em tempo real.
+- Carrinho e checkout com Pix e cartão, confirmação de pagamento por webhook e histórico de pedidos.
+- Configuração de lentes, envio de receita, revisão pela equipe e acompanhamento da montagem.
+- Retirada na loja e entrega, com cálculo de frete.
+- Conta do cliente, pedidos e atendimento por WhatsApp.
+- Administração de produtos, imagens, pedidos e promoções.
+
+## Identidade
+
+Vinho #4A1F2D, nogueira #76523D, areia #D8C5AE, marfim #F7F3ED e grafite #292524. Interface DM Sans e títulos institucionais Cormorant Garamond, com fontes locais.
+
+## Dados públicos conhecidos
+
+Óticas Olhar Fino. Rua Barão de Jundiaí, 149, loja 01, Lapa, São Paulo. WhatsApp +55 11 97890-0948.
+
+## Decisões e dependências
+
+- Proposta de base técnica React, TypeScript e backend para pedidos e pagamentos. Confirmar arquitetura na primeira implementação.
+- Escolher gateway de pagamento e usar ambiente de testes antes de habilitar cobranças reais.
+- Cada armação precisa de imagens, medidas e recursos próprios para o provador. Definir entre modelos 3D e integração especializada após prova técnica.
+- O provador depende de HTTPS e autorização de câmera. Processar imagens localmente sempre que possível e oferecer navegação quando a câmera for negada.
+- Pedidos de óculos graduados precisam de receita e revisão da equipe antes da fabricação.
+- Definir produtos, preços, estoque, frete, políticas comerciais e domínio.
+- Integração com o sistema interno exige contratos de API e permissões próprias para os dados públicos e de pedidos.
+
+## Entregas
+
+1. Fundação do projeto, identidade, navegação responsiva e catálogo de demonstração identificado.
+2. Produtos reais, carrinho persistente e gestão de pedidos.
+3. Prova técnica do provador por câmera e validação em Android e iPhone.
+4. Checkout em sandbox, webhook idempotente, validação de preços no servidor e reserva de estoque.
+5. Fluxo de receita e lentes, montagem, retirada e envio.
+6. Testes ponta a ponta, acessibilidade, desempenho e publicação.
+
+## Colaboração
+
+Ler AGENTS.md e CLAUDE.md antes de editar. Registrar decisões e estado real das funcionalidades neste repositório. Cada contribuição deve indicar a alteração e sua validação.
+
