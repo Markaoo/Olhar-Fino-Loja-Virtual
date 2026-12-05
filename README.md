@@ -4,7 +4,21 @@ Projeto público para clientes da Óticas Olhar Fino.
 
 ## Estado atual
 
-Planejamento inicial. Catálogo, provador e pagamentos ainda precisam ser implementados e validados.
+Primeira interface implementada na branch `feat/loja-virtual`. Catálogo demonstrativo com busca e filtros, detalhes, sacola persistente com quantidades e subtotal, prévia de checkout e câmera com sobreposição ilustrativa de armação e ajuste manual. Fontes locais e tokens de marca centralizados.
+
+Executar `npm ci` e `npm run dev`. Gerar a versão de produção com `npm run build` e inspecionar com `npm run preview`.
+
+Validação realizada em 05/12/2026: build de produção e fluxo de detalhes → adicionar à sacola → checkout no navegador. O acesso à câmera em dispositivo físico e o visual em diferentes dispositivos ainda precisam de validação.
+
+### Pendências de implementação
+
+- Trocar modelos e preços de demonstração por produtos reais, fotos, variantes e estoque.
+- Implementar backend, gestão de produtos, conta e pedidos persistentes.
+- Implementar rastreamento facial e recursos de cada armação no provador. A versão atual usa ajuste manual e ilustrações CSS.
+- Selecionar e configurar gateway, criar checkout no servidor e validar webhook em sandbox. A interface atual encaminha consulta pelo WhatsApp e não processa pagamentos.
+- Implementar receita, lentes, revisão, entrega e acompanhamento.
+- Revisar conteúdo comercial, privacidade e condições com a loja.
+- Publicar ambiente de homologação e executar testes em Android e iPhone.
 
 ## Escopo
 
