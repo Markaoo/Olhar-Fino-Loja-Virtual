@@ -12,7 +12,8 @@ const links = [
   { href: "/catalogo", label: "Catálogo" },
   { href: "/catalogo?categoria=grau", label: "Óculos de grau" },
   { href: "/catalogo?categoria=sol", label: "Óculos de sol" },
-  { href: "/#como-funciona", label: "Como funciona" },
+  { href: "/lentes", label: "Guia de lentes" },
+  { href: "/duvidas", label: "Dúvidas" },
   { href: "/#loja", label: "A loja" },
 ];
 

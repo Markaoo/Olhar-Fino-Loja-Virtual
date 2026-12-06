@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import { availabilityLabel, type Product } from "@/lib/catalog";
@@ -104,10 +105,15 @@ export function ProductDetails({ product }: { product: Product }) {
             Tirar dúvida no WhatsApp
           </a>
         </div>
+        {!isSun && (
+          <p className={styles.small}>
+            Na dúvida sobre a lente? <Link href="/lentes">Veja o guia de lentes</Link> com comparador de espessura e simulador de tratamentos.
+          </p>
+        )}
         <ul className={styles.perks}>
           <li>Lentes montadas e conferidas pela nossa equipe</li>
-          <li>Retirada grátis na loja da Lapa</li>
-          <li>Ajuste da armação no rosto na retirada</li>
+          <li>Retirada grátis na loja da Lapa, com ajuste no rosto</li>
+          <li>Pix ou cartão de crédito pelo Mercado Pago</li>
         </ul>
 
         <dl className={styles.specs}>

@@ -1,0 +1,65 @@
+import type { Metadata } from "next";
+import { store, whatsappLink } from "@/lib/store";
+import styles from "../texto.module.css";
+
+export const metadata: Metadata = {
+  title: "Privacidade",
+  description: "Quais dados o site da Óticas Olhar Fino usa, para quê e com quem compartilha.",
+};
+
+/*
+ * Descreve o que o código faz hoje. Ao ligar o banco de pedidos, atualizar
+ * esta página (onde os pedidos ficam guardados e por quanto tempo).
+ * Rascunho para revisão do dono antes da loja ir ao ar.
+ */
+export default function PrivacyPage() {
+  return (
+    <div className={`container section ${styles.page}`}>
+      <span className="eyebrow">Transparência</span>
+      <h1>Privacidade e seus dados</h1>
+      <p className={styles.lead}>
+        A {store.name} usa seus dados só para fazer e entregar o seu pedido, de acordo com a Lei Geral de Proteção de Dados (LGPD).
+      </p>
+
+      <section className={styles.prose}>
+        <h2>O que fica no seu navegador</h2>
+        <p>
+          O carrinho, as escolhas de lente e a receita que você digitar ficam guardados no seu próprio navegador, para você não perder nada ao trocar
+          de página. A receita digitada <strong>não é enviada para os nossos servidores nem para o Mercado Pago</strong>: ela só sai do seu aparelho
+          quando você envia a mensagem do pedido para a loja pelo WhatsApp.
+        </p>
+
+        <h2>O que enviamos para fazer o pedido</h2>
+        <ul>
+          <li>Nome, e-mail e celular: para identificar o pedido e avisar quando estiver pronto.</li>
+          <li>Endereço, se você escolher receber em casa: para combinar a entrega.</li>
+          <li>Itens e valores: o preço é sempre recalculado pelo site, nunca aceito como veio do navegador.</li>
+        </ul>
+
+        <h2>Pagamento</h2>
+        <p>
+          Os pagamentos são processados pelo Mercado Pago. Para o Pix, enviamos seu e-mail e primeiro nome, como o Mercado Pago exige. No cartão,
+          você digita os dados no ambiente do Mercado Pago: o site não vê nem guarda o número do cartão.
+        </p>
+
+        <h2>Consulta de CEP</h2>
+        <p>Ao digitar o CEP na entrega, o site consulta o serviço público ViaCEP para preencher o endereço. Só o CEP é enviado.</p>
+
+        <h2>Seus direitos</h2>
+        <p>
+          Você pode pedir para ver, corrigir ou apagar seus dados a qualquer momento. Para apagar o que está no navegador, basta limpar os dados do
+          site nas configurações do navegador.
+        </p>
+      </section>
+
+      <div className={styles.help}>
+        <p>
+          <strong>Dúvidas sobre seus dados?</strong> Fale com a gente.
+        </p>
+        <a className="btn btn-outline" href={whatsappLink("Olá! Tenho uma dúvida sobre meus dados no site.")} target="_blank" rel="noopener noreferrer">
+          Falar no WhatsApp
+        </a>
+      </div>
+    </div>
+  );
+}

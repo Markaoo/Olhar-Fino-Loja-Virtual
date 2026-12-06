@@ -8,6 +8,7 @@ import "@fontsource/cormorant-garamond/600-italic.css";
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { WhatsAppFloat } from "@/components/WhatsAppFloat";
 import { store } from "@/lib/store";
 
 export const metadata: Metadata = {
@@ -16,13 +17,34 @@ export const metadata: Metadata = {
     template: `%s | ${store.name}`,
   },
   description:
-    "Armações de grau e óculos de sol com atendimento de ótica de bairro. Escolha online e retire na loja da Lapa, em São Paulo.",
+    "Armações de grau e óculos de sol com atendimento de ótica de bairro. Escolha online, monte suas lentes e retire na loja da Lapa, em São Paulo.",
   // Enquanto o catálogo for de demonstração, o site não deve aparecer no Google.
   robots: { index: false, follow: false },
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    siteName: store.name,
+  },
 };
 
 export const viewport: Viewport = {
   themeColor: "#4A1F2D",
+};
+
+/* Dados estruturados da loja: só informações públicas. */
+const localBusiness = {
+  "@context": "https://schema.org",
+  "@type": "Optician",
+  name: store.name,
+  telephone: "+55 11 97890-0948",
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: store.address.street,
+    addressLocality: store.address.city,
+    addressRegion: store.address.state,
+    addressCountry: "BR",
+  },
+  sameAs: [`https://www.instagram.com/${store.instagram}/`],
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -38,6 +60,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Header />
         <main id="conteudo">{children}</main>
         <Footer />
+        <WhatsAppFloat />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusiness) }} />
       </body>
     </html>
   );

@@ -23,6 +23,11 @@ import {
   type PrescriptionData,
 } from "@/lib/lenses";
 import { checkPrescription } from "@/lib/prescription";
+import { LensMore } from "./lens/LensMore";
+import { PrescriptionGuide } from "./lens/PrescriptionGuide";
+import { ProgressiveZones } from "./lens/ProgressiveZones";
+import { ThicknessVisualizer } from "./lens/ThicknessVisualizer";
+import { TreatmentDemo } from "./lens/TreatmentDemo";
 import { whatsappLink } from "@/lib/store";
 import styles from "./LensFlow.module.css";
 
@@ -191,7 +196,12 @@ export function LensFlow({ product, variant, open, onClose }: { product: Product
             ×
           </button>
         </header>
-        <p className={styles.trust}>Valores de lente em demonstração · a equipe confere tudo antes de produzir</p>
+        <p className={styles.trust}>
+          Valores de lente em demonstração · a equipe confere tudo antes de produzir ·{" "}
+          <a href="/lentes" target="_blank" rel="noopener noreferrer">
+            Guia de lentes
+          </a>
+        </p>
 
         <div className={styles.body}>
           <p className={styles.stepCount}>
@@ -227,6 +237,9 @@ export function LensFlow({ product, variant, open, onClose }: { product: Product
             <>
               <h2 data-step-title tabIndex={-1}>Qual lente combina com a sua receita?</h2>
               <p className={styles.hint}>Escolha pelo maior grau da receita. Na dúvida, a gente ajuda no WhatsApp.</p>
+              <LensMore title="Compare a espessura de cada lente">
+                <ThicknessVisualizer compact />
+              </LensMore>
               <ul className={styles.list}>
                 {prescriptionLenses.map((o) =>
                   choice(o, config.lensId === o.id, () => goNext({ ...config, lensId: o.id, fieldId: o.id === "multifocal" ? config.fieldId : undefined }), o.id === "multifocal" ? `a partir de ${formatPrice(o.priceCents)}` : undefined),
@@ -239,6 +252,9 @@ export function LensFlow({ product, variant, open, onClose }: { product: Product
             <>
               <h2 data-step-title tabIndex={-1}>Qual campo de visão você quer?</h2>
               <p className={styles.hint}>Quanto maior o campo, menos embaçado nas laterais da lente.</p>
+              <LensMore title="Veja as zonas de visão de cada campo" open>
+                <ProgressiveZones compact initial={config.fieldId ?? "campo-amplo"} />
+              </LensMore>
               <ul className={styles.list}>
                 {multifocalFields.map((o) => choice(o, config.fieldId === o.id, () => goNext({ ...config, fieldId: o.id }), o.priceCents ? `+ ${formatPrice(o.priceCents)}` : "Incluso"))}
               </ul>
@@ -248,6 +264,9 @@ export function LensFlow({ product, variant, open, onClose }: { product: Product
           {step === "treatment" && (
             <>
               <h2 data-step-title tabIndex={-1}>Quer algum tratamento na lente?</h2>
+              <LensMore title="Simule a diferença de cada tratamento">
+                <TreatmentDemo compact />
+              </LensMore>
               <ul className={styles.list}>
                 {treatments.map((o) => choice(o, config.treatmentId === o.id, () => goNext({ ...config, treatmentId: o.id }), `+ ${formatPrice(o.priceCents)}`))}
               </ul>
@@ -314,6 +333,9 @@ export function LensFlow({ product, variant, open, onClose }: { product: Product
             >
               <h2 data-step-title tabIndex={-1}>Dados da receita</h2>
               <p className={styles.hint}>Copie como está no papel, com o sinal de + ou −. Deixe em branco o que não tiver.</p>
+              <LensMore title="Como ler a sua receita">
+                <PrescriptionGuide compact />
+              </LensMore>
               <div className={styles.tableWrap}>
                 <table className={styles.rx}>
                   <thead>

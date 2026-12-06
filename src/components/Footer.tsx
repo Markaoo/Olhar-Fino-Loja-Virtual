@@ -10,6 +10,7 @@ export function Footer() {
         <div>
           <p className={styles.brand}>Olhar Fino</p>
           <p className={styles.small}>Ótica de bairro na Lapa, agora também online.</p>
+          <p className={styles.small}>Pagamento por Pix ou cartão de crédito, processado pelo Mercado Pago.</p>
         </div>
 
         <div>
@@ -47,8 +48,14 @@ export function Footer() {
           <Link className={styles.link} href="/catalogo?categoria=sol">
             Óculos de sol
           </Link>
-          <Link className={styles.link} href="/#como-funciona">
-            Como funciona
+          <Link className={styles.link} href="/lentes">
+            Guia de lentes
+          </Link>
+          <Link className={styles.link} href="/duvidas">
+            Dúvidas frequentes
+          </Link>
+          <Link className={styles.link} href="/privacidade">
+            Privacidade
           </Link>
         </div>
       </div>
@@ -56,7 +63,7 @@ export function Footer() {
         <span>
           © {new Date().getFullYear()} {store.name}
         </span>
-        <span>Versão de demonstração</span>
+        <span>Versão de demonstração · imagens de ambiente ilustrativas</span>
       </div>
     </footer>
   );

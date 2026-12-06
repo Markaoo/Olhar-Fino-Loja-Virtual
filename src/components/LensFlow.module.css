@@ -74,6 +74,10 @@
   background: var(--vinho);
   color: var(--areia-clara);
 }
+.trust a {
+  color: var(--marfim);
+  font-weight: 600;
+}
 
 .body {
   flex: 1;
