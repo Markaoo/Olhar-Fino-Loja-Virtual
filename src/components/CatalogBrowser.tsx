@@ -108,7 +108,7 @@ export function CatalogBrowser({ products }: { products: Product[] }) {
         <input
           id="busca"
           type="search"
-          placeholder="Buscar modelo, cor ou formato"
+          placeholder="Buscar modelo ou cor"
           value={query}
           onChange={(event) => {
             setQuery(event.target.value);
@@ -245,7 +245,7 @@ export function CatalogBrowser({ products }: { products: Product[] }) {
 
       <section className={styles.results} aria-label="Resultados">
         {results.length ? (
-          <div className={styles.grid}>
+          <div className="product-grid">
             {results.map((product) => (
               <ProductCard key={product.slug} product={product} />
             ))}
