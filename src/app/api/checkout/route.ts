@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getProduct } from "@/lib/catalog";
 import { splitName, validateCustomer, type CheckoutRequest, type CheckoutResponse, type CustomerForm } from "@/lib/checkout";
 import { createCardPreference, createPixOrder, mercadoPagoConfigured } from "@/lib/mercadopago";
+import { attachProviderOrder, ordersDbConfigured, saveOnlineOrder } from "@/lib/orders-db";
 import { resolveItem, sanitizeConfig, type ResolvedItem } from "@/lib/pricing";
 
 export const runtime = "nodejs";
@@ -67,10 +68,25 @@ export async function POST(request: Request) {
     return NextResponse.json<CheckoutResponse>({ ok: true, ref, mode: "demo", payment, totalCents });
   }
 
+  // Com o banco configurado, o pedido é gravado ANTES de cobrar: se não gravar, não cobra.
+  if (ordersDbConfigured()) {
+    try {
+      await saveOnlineOrder({ ref, mode: "live", payment, delivery, customer, items, totalCents });
+    } catch (error) {
+      console.error("[checkout] banco", ref, error instanceof Error ? error.message : error);
+      return fail("Não conseguimos registrar seu pedido agora. Tente de novo em instantes ou feche pelo WhatsApp.", 503);
+    }
+  }
+
   const { first, last } = splitName(customer.name);
   try {
     if (payment === "pix") {
       const pix = await createPixOrder({ ref, totalCents, email: customer.email.trim(), firstName: first });
+      if (ordersDbConfigured()) {
+        await attachProviderOrder(ref, pix.orderId).catch((error) =>
+          console.error("[checkout] banco (id do Pix)", ref, error instanceof Error ? error.message : error),
+        );
+      }
       return NextResponse.json<CheckoutResponse>({
         ok: true,
         ref,

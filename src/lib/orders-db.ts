@@ -1,0 +1,108 @@
+import type { CustomerForm, PaymentStatus } from "./checkout";
+import type { ResolvedItem } from "./pricing";
+
+/*
+ * Gravação dos pedidos da loja no Supabase (o mesmo banco do sistema interno).
+ * SÓ PARA O SERVIDOR: usa a chave secreta, que ignora as regras de acesso.
+ *
+ * Variáveis de ambiente (configurar na Vercel, nunca no código):
+ *   SUPABASE_URL         ex.: https://<projeto>.supabase.co
+ *   SUPABASE_SECRET_KEY  chave secreta (sb_secret_...) ou a antiga service_role
+ *
+ * As tabelas ficam no schema `store`, que não é exposto pela API. O site só chama
+ * três funções, liberadas apenas para a chave secreta:
+ *   store_create_online_order, store_attach_provider, store_record_payment.
+ * A receita digitada pelo cliente NUNCA é enviada (a função também a descarta).
+ */
+
+export function ordersDbConfigured(): boolean {
+  return Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SECRET_KEY);
+}
+
+async function rpc<T>(fn: string, params: Record<string, unknown>): Promise<T> {
+  const url = process.env.SUPABASE_URL?.replace(/\/$/, "");
+  const key = process.env.SUPABASE_SECRET_KEY;
+  if (!url || !key) throw new Error("Supabase não configurado");
+  const headers: Record<string, string> = { apikey: key, "Content-Type": "application/json", Accept: "application/json" };
+  // A chave antiga (JWT) também precisa ir no Authorization; a nova (sb_secret_) não.
+  if (key.startsWith("eyJ")) headers.Authorization = `Bearer ${key}`;
+  const res = await fetch(`${url}/rest/v1/rpc/${fn}`, { method: "POST", headers, body: JSON.stringify(params), cache: "no-store" });
+  const body = await res.json().catch(() => null);
+  if (!res.ok) {
+    const message = (body as { message?: string } | null)?.message ?? res.statusText;
+    throw new Error(`Supabase ${res.status}: ${message}`);
+  }
+  return body as T;
+}
+
+export async function saveOnlineOrder(input: {
+  ref: string;
+  mode: "demo" | "live";
+  payment: "pix" | "cartao";
+  delivery: "retirada" | "entrega";
+  customer: CustomerForm;
+  items: ResolvedItem[];
+  totalCents: number;
+}) {
+  const c = input.customer;
+  const subtotal = input.items.reduce((sum, i) => sum + i.totalCents, 0);
+  return rpc<{ id: string; ref: string; existing: boolean }>("store_create_online_order", {
+    p: {
+      ref: input.ref,
+      mode: input.mode,
+      payment_method: input.payment,
+      delivery: input.delivery,
+      buyer_name: c.name.trim(),
+      buyer_email: c.email.trim(),
+      buyer_phone: c.phone.replace(/\D/g, ""),
+      address:
+        input.delivery === "entrega"
+          ? { cep: c.cep, rua: c.street, numero: c.number, complemento: c.complement, bairro: c.district, cidade: c.city, uf: c.state }
+          : null,
+      needs_prescription: input.items.some((i) => i.config.use === "grau"),
+      subtotal_cents: subtotal,
+      total_cents: input.totalCents,
+      items: input.items.map((i) => {
+        const { prescription: _ignored, ...lensConfig } = i.config;
+        void _ignored;
+        return {
+          product_slug: i.product.slug,
+          variant_id: i.variant.id,
+          name: i.product.name,
+          color: i.variant.colorName,
+          lens_lines: i.lenses.map((l) => l.label),
+          lens_config: lensConfig,
+          unit_cents: i.totalCents,
+          total_cents: i.totalCents,
+        };
+      }),
+    },
+  });
+}
+
+export async function attachProviderOrder(ref: string, providerOrderId: string) {
+  await rpc("store_attach_provider", { p_ref: ref, p_provider_order_id: providerOrderId });
+}
+
+/** Registra o que o Mercado Pago respondeu. Repetições são ignoradas no banco. */
+export async function recordPayment(input: {
+  ref: string;
+  resourceType: "order" | "payment";
+  resourceId: string;
+  status: PaymentStatus;
+  amountCents?: number;
+}) {
+  if (!ordersDbConfigured()) return;
+  try {
+    await rpc("store_record_payment", {
+      p_ref: input.ref,
+      p_resource_type: input.resourceType,
+      p_resource_id: input.resourceId,
+      p_status: input.status,
+      p_amount_cents: input.amountCents ?? null,
+    });
+  } catch (error) {
+    // Não derruba a resposta ao cliente; o webhook e a próxima consulta tentam de novo.
+    console.error("[pedidos-db]", input.ref, error instanceof Error ? error.message : error);
+  }
+}

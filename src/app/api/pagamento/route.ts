@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import type { PaymentStatus } from "@/lib/checkout";
-import { getCardPayment, getPixOrder, mercadoPagoConfigured } from "@/lib/mercadopago";
+import { getCardPayment, getPixOrder, mercadoPagoConfigured, type ProviderResult } from "@/lib/mercadopago";
+import { recordPayment } from "@/lib/orders-db";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,12 +21,20 @@ export async function GET(request: Request) {
   if (!mercadoPagoConfigured()) return NextResponse.json({ error: "Pagamento online desligado." }, { status: 503 });
 
   try {
-    let result: { status: PaymentStatus; ref?: string };
-    if (orderId && /^[A-Za-z0-9]{6,64}$/.test(orderId)) result = await getPixOrder(orderId);
-    else if (paymentId && /^\d{4,24}$/.test(paymentId)) result = await getCardPayment(paymentId);
-    else return NextResponse.json({ error: "Pagamento inválido." }, { status: 400 });
+    let result: ProviderResult;
+    let resource: { type: "order" | "payment"; id: string };
+    if (orderId && /^[A-Za-z0-9]{6,64}$/.test(orderId)) {
+      result = await getPixOrder(orderId);
+      resource = { type: "order", id: orderId };
+    } else if (paymentId && /^\d{4,24}$/.test(paymentId)) {
+      result = await getCardPayment(paymentId);
+      resource = { type: "payment", id: paymentId };
+    } else return NextResponse.json({ error: "Pagamento inválido." }, { status: 400 });
 
     if (result.ref !== ref) return NextResponse.json({ error: "Pagamento não pertence a este pedido." }, { status: 404 });
+    if (result.status !== "pendente") {
+      await recordPayment({ ref, resourceType: resource.type, resourceId: resource.id, status: result.status, amountCents: result.amountCents });
+    }
     return NextResponse.json({ status: result.status }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("[pagamento]", ref, error instanceof Error ? error.message : error);

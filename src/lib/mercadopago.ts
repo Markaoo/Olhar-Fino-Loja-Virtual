@@ -56,6 +56,7 @@ interface OrderResponse {
   status?: string;
   status_detail?: string;
   external_reference?: string;
+  total_amount?: string;
   transactions?: { payments?: OrderPayment[] };
 }
 
@@ -93,9 +94,13 @@ function orderStatus(order: OrderResponse): PaymentStatus {
   return "pendente";
 }
 
-export async function getPixOrder(orderId: string): Promise<{ status: PaymentStatus; ref?: string }> {
+const cents = (value?: string | number) => (value === undefined || value === null || value === "" ? undefined : Math.round(Number(value) * 100));
+
+export type ProviderResult = { status: PaymentStatus; ref?: string; amountCents?: number };
+
+export async function getPixOrder(orderId: string): Promise<ProviderResult> {
   const order = await mp<OrderResponse>(`/v1/orders/${encodeURIComponent(orderId)}`);
-  return { status: orderStatus(order), ref: order.external_reference };
+  return { status: orderStatus(order), ref: order.external_reference, amountCents: cents(order.total_amount) };
 }
 
 /* ---------- Cartão (Checkout Pro) ---------- */
@@ -137,12 +142,13 @@ interface PaymentResponse {
   id: number;
   status?: string;
   external_reference?: string;
+  transaction_amount?: number;
 }
 
-export async function getCardPayment(paymentId: string): Promise<{ status: PaymentStatus; ref?: string }> {
+export async function getCardPayment(paymentId: string): Promise<ProviderResult> {
   const p = await mp<PaymentResponse>(`/v1/payments/${encodeURIComponent(paymentId)}`);
   const s = (p.status ?? "").toLowerCase();
   const status: PaymentStatus =
     s === "approved" ? "aprovado" : ["rejected", "cancelled", "refunded", "charged_back"].includes(s) ? "recusado" : "pendente";
-  return { status, ref: p.external_reference };
+  return { status, ref: p.external_reference, amountCents: cents(p.transaction_amount) };
 }
