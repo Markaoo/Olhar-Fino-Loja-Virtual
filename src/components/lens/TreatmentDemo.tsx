@@ -39,7 +39,7 @@ export function TreatmentDemo({ compact = false }: { compact?: boolean }) {
         ))}
       </div>
 
-      <svg viewBox="0 0 360 220" className={styles.treatSvg} role="img" aria-label={`Simulação: ${current.label}`}>
+      <svg viewBox="0 0 360 220" className={`tema-fixo ${styles.treatSvg}`} role="img" aria-label={`Simulação: ${current.label}`}>
         <defs>
           <linearGradient id={`sky${uid}`} x1="0" x2="0" y1="0" y2="1">
             <stop offset="0" stopColor="#f4e6d3" />

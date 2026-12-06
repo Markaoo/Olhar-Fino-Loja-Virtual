@@ -48,7 +48,7 @@ export function ProgressiveZones({ compact = false, initial = "campo-amplo" }: {
       </div>
 
       <figure className={styles.zonesFigure}>
-        <svg viewBox="0 0 300 220" className={styles.zonesSvg} role="img" aria-label={`Zonas de visão do ${option?.title ?? "multifocal"}`}>
+        <svg viewBox="0 0 300 220" className={`tema-fixo ${styles.zonesSvg}`} role="img" aria-label={`Zonas de visão do ${option?.title ?? "multifocal"}`}>
           <defs>
             <clipPath id={`clip${uid}`}>
               <path d="M150 8 C 240 8 292 40 292 104 C 292 170 240 212 150 212 C 60 212 8 170 8 104 C 8 40 60 8 150 8 Z" />

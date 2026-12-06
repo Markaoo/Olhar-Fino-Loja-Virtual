@@ -63,7 +63,7 @@
 }
 .lenses li[data-highlight="true"] {
   border-color: var(--vinho);
-  background: #fbf6f3;
+  background: color-mix(in srgb, var(--vinho) 5%, var(--branco));
 }
 .lensSvg {
   width: 100%;
@@ -176,7 +176,7 @@
 
 /* Receita */
 .rxPaper {
-  background: #fffefb;
+  background: var(--branco);
   background-image: repeating-linear-gradient(0deg, transparent 0 27px, rgb(118 82 61 / 8%) 27px 28px);
   border: 1px solid var(--areia);
   border-radius: 6px;
@@ -227,7 +227,7 @@
   padding-inline: 0.4rem;
 }
 .rxTable [data-active="true"] {
-  background: #f6ebe4;
+  background: color-mix(in srgb, var(--vinho) 12%, var(--branco));
 }
 .rxDp {
   margin-top: 0.6rem;
