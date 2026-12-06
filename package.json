@@ -1,25 +1,27 @@
 {
-  "name": "site-publico",
-  "version": "1.0.0",
-  "description": "Projeto público para clientes da Óticas Olhar Fino.",
+  "name": "olhar-fino-loja-virtual",
+  "version": "0.1.0",
+  "private": true,
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
-    "build": "vite build",
-    "preview": "vite preview --host 0.0.0.0"
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/Markaoo/Olhar-Fino-Loja-Virtual.git"
+  "dependencies": {
+    "@fontsource/cormorant-garamond": "^5.3.0",
+    "@fontsource/dm-sans": "^5.3.0",
+    "next": "^16.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "module",
-  "bugs": {
-    "url": "https://github.com/Markaoo/Olhar-Fino-Loja-Virtual/issues"
-  },
-  "homepage": "https://github.com/Markaoo/Olhar-Fino-Loja-Virtual#readme",
   "devDependencies": {
-    "vite": "^8.4.1"
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5.9"
+  },
+  "engines": {
+    "node": ">=20.9"
   }
 }

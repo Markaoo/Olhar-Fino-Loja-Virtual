@@ -1,0 +1,53 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ProductCard } from "@/components/ProductCard";
+import { ProductDetails } from "@/components/ProductDetails";
+import { getProduct, getRelated, products } from "@/lib/catalog";
+
+type Params = { slug: string };
+
+export function generateStaticParams(): Params[] {
+  return products.map((product) => ({ slug: product.slug }));
+}
+
+export const dynamicParams = false;
+
+export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
+  const { slug } = await params;
+  const product = getProduct(slug);
+  if (!product) return {};
+  return { title: product.name, description: product.description };
+}
+
+export default async function ProductPage({ params }: { params: Promise<Params> }) {
+  const { slug } = await params;
+  const product = getProduct(slug);
+  if (!product) notFound();
+  const related = getRelated(product);
+
+  return (
+    <div className="container section" style={{ paddingTop: "1.5rem" }}>
+      <nav aria-label="Você está em" style={{ fontSize: "0.88rem", marginBottom: "1.5rem" }}>
+        <Link href="/catalogo">Catálogo</Link>
+        <span aria-hidden="true"> / </span>
+        <Link href={`/catalogo?categoria=${product.category}`}>{product.category === "sol" ? "Óculos de sol" : "Óculos de grau"}</Link>
+        <span aria-hidden="true"> / </span>
+        <span aria-current="page">{product.name}</span>
+      </nav>
+
+      <ProductDetails product={product} />
+
+      {related.length > 0 && (
+        <section style={{ marginTop: "4.5rem" }} aria-labelledby="relacionados">
+          <h2 id="relacionados">Você também pode gostar</h2>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: "1.25rem" }}>
+            {related.map((item) => (
+              <ProductCard key={item.slug} product={item} />
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
