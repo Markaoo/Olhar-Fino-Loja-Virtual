@@ -5,10 +5,11 @@ Projeto público para clientes da Óticas Olhar Fino.
 ## Contexto para desenvolvimento
 
 - [Loja, identidade, decisões e funcionamento do sistema interno](docs/CONTEXTO_OLHAR_FINO.md).
+- [Pedidos online: o que está implementado (banco, site e sistema interno)](docs/PEDIDOS_ONLINE.md).
 - [Contrato proposto para pedidos da loja virtual chegarem ao interno](docs/INTEGRACAO_PEDIDOS.md).
 - [Decisões técnicas desta versão](docs/DECISOES.md).
 
-O sistema interno (`Markaoo/olhar-fino-loja-fisica`) continua responsável pela operação comercial. Todo pedido da loja virtual deve chegar a ele com cliente, itens, pagamento e acompanhamento, sem lançamentos duplicados. Essa integração ainda não está implementada.
+O sistema interno (`Markaoo/olhar-fino-loja-fisica`) continua responsável pela operação comercial. Desde 06/12/2026 os pedidos da loja virtual são gravados no schema `store` do mesmo Supabase e aparecem na página **Pedidos online** do sistema interno. Transformar o pedido em cliente, orçamento e venda (sem lançar duas vezes) e baixar estoque ainda é feito à mão pela equipe.
 
 ## Estado atual
 
@@ -21,19 +22,20 @@ Funcionalidades implementadas, com dados **de demonstração**:
 | Home com ilustrações da marca (cenas na natureza com "Olhar Fino"), destaques, como funciona e a loja | Pronta, validada (desktop e celular). Ilustrações em SVG, **não são fotos de produto** |
 | Navegação responsiva, rodapé, faixa de confiança e botão fixo do WhatsApp | Pronta, validada |
 | Catálogo com busca, filtros (tipo, formato, material, estilo, preço) e ordenação, salvos na URL | Pronto, validado com dados de demonstração |
-| Página de produto com cores, medidas e disponibilidade | Pronta, validada com dados de demonstração |
+| Página de produto com cores, qualidades do material e do formato, serviços da loja e disponibilidade | Pronta, validada com dados de demonstração |
 | Logo em vetor (cabeçalho e ícone da aba) | Pronto, redesenhado a partir do logo enviado |
 | Escolha de lentes em etapas (com grau, sem grau, leitura, só armação; multifocal com campo de visão; tratamentos; receita digitada com validação), com "saiba mais" interativo em cada etapa | Pronta, validada no navegador. **Preços de lente provisórios** |
 | Guia de lentes `/lentes`: comparador de espessura pelo grau, zonas do multifocal, simulador de tratamentos (antirreflexo, filtro azul, fotossensível) e "como ler a receita" | Pronto, validado (desktop e celular) |
 | Carrinho salvo no navegador | Pronto, validado |
-| Checkout: dados, retirada ou entrega (endereço preenchido pelo CEP via ViaCEP), Pix ou cartão | Pronto e validado em modo demonstração. Com o token do Mercado Pago, cobra de verdade (ou em teste, com token de teste) |
+| Checkout: dados, retirada ou entrega para todo o Brasil (endereço preenchido pelo CEP via ViaCEP), Pix ou cartão | Pronto e validado em modo demonstração. Com o token do Mercado Pago, cobra de verdade (ou em teste, com token de teste) |
 | Pix: QR Code e copia e cola na tela, conferência automática do pagamento | Pronto. Falta testar com token de teste do Mercado Pago |
 | Cartão: ambiente seguro do Mercado Pago (Checkout Pro), até 12x | Pronto. Falta testar com token de teste do Mercado Pago |
 | Página do pedido `/pedido/[ref]`: situação do pagamento, resumo e envio da receita/pedido pelo WhatsApp | Pronta, validada em modo demonstração |
 | Dúvidas frequentes `/duvidas` e Privacidade `/privacidade` | Prontas. **Privacidade é rascunho para revisão do dono** |
 | Armações reais com fotos padronizadas (11 modelos, 19 fotos) | Prontas, validadas. **Nomes, preços e estoque provisórios**; algumas medidas a confirmar. **As fotos de `public/produtos/` ainda precisam ser enviadas ao GitHub** (arquivos binários) |
 | Produtos reais (Supabase) | Pendente: migração proposta em `docs/DECISOES.md`, aguardando aprovação |
-| Pedidos gravados no banco e enviados ao sistema interno | Pendente: depende da aprovação do schema `store`. Hoje o pedido fica só no Mercado Pago e no navegador do cliente |
+| Pedidos gravados no banco e mostrados no sistema interno | Banco e tela "Pedidos online" prontos (06/12/2026), testados no banco com dados fictícios. **O site só grava quando `SUPABASE_URL` e `SUPABASE_SECRET_KEY` estiverem na Vercel** e o Mercado Pago estiver ligado. Ver `docs/PEDIDOS_ONLINE.md` |
+| Converter pedido online em venda do sistema interno, reservar estoque | Pendente (próxima etapa) |
 | Envio de foto/PDF da receita, frete automático | Pendente |
 | Provador virtual | Pendente (última etapa) |
 
@@ -49,7 +51,7 @@ npm run dev        # http://localhost:3000
 npm run build      # build de produção (também confere os tipos)
 ```
 
-Sem variáveis de ambiente, o checkout roda em **modo demonstração**: nada é cobrado e a página do pedido mostra o fluxo completo com um QR Code de exemplo.
+Sem variáveis de ambiente, o checkout roda em **modo demonstração**: nada é cobrado nem gravado, e a página do pedido mostra o fluxo completo com um QR Code de exemplo.
 
 ## Ligar o Mercado Pago
 
@@ -74,17 +76,27 @@ Teste com o token de teste:
 
 Em `localhost` o cartão volta para o site só pelo botão do Mercado Pago (o retorno automático e o webhook exigem HTTPS). O Pix funciona normalmente.
 
+## Ligar a gravação dos pedidos (Supabase)
+
+| Variável | O que é |
+|---|---|
+| `SUPABASE_URL` | URL do projeto "Olhar Fino" (Supabase → Project Settings → API) |
+| `SUPABASE_SECRET_KEY` | Chave secreta (`sb_secret_...`) ou a antiga `service_role`. **Só no servidor**: nunca com prefixo `NEXT_PUBLIC_` |
+
+Com elas, o checkout grava o pedido **antes** de cobrar (se não gravar, não cobra) e o pagamento confirmado atualiza o pedido. A receita digitada nunca é enviada ao banco.
+
 ## Estrutura
 
 - `src/app` — páginas: home, `/catalogo`, `/produto/[slug]`, `/carrinho`, `/checkout`, `/pedido/[ref]`, `/lentes`, `/duvidas`, `/privacidade`
-- `src/app/api` — rotas de servidor: `checkout` (cria a cobrança), `pagamento` (consulta a situação), `webhooks/mercadopago`
-- `src/components` — cabeçalho, rodapé, cards, catálogo, detalhes do produto, fluxo de lentes, checkout e página do pedido
+- `src/app/api` — rotas de servidor: `checkout` (grava o pedido e cria a cobrança), `pagamento` (consulta a situação), `webhooks/mercadopago`
+- `src/components` — cabeçalho, rodapé, cards, catálogo, detalhes e qualidades do produto, fluxo de lentes, checkout e página do pedido
 - `src/components/lens` — ferramentas interativas do guia de lentes (usadas em `/lentes` e no fluxo de lentes)
 - `src/components/art/Scenes.tsx` — ilustrações da marca em SVG (fundo da home e do guia)
 - `src/lib/catalog.ts` — armações (provisório, até ir para o Supabase) e regras de filtro
 - `src/lib/lenses.ts` — opções e preços de lente (provisórios)
 - `src/lib/pricing.ts` — cálculo de preço compartilhado entre navegador e servidor
 - `src/lib/mercadopago.ts` — integração com o Mercado Pago (só servidor)
+- `src/lib/orders-db.ts` — gravação dos pedidos no Supabase (só servidor)
 - `src/lib/orders.ts` — resumo do pedido guardado no navegador do cliente
 - `public/produtos/` — fotos 1000×1000 padronizadas; `scripts/padronizar_fotos.py` gera novas no mesmo padrão
 - `src/lib/store.ts` — dados públicos da loja (endereço, WhatsApp)
@@ -115,18 +127,18 @@ Ver `docs/DECISOES.md`. Resumo:
 
 - Next.js 16 + React + TypeScript na Vercel; Supabase compartilhado com o sistema interno, com catálogo público por visão restrita e pedidos no schema `store`.
 - Pagamento: **Mercado Pago** (Pix pela API de Orders, cartão pelo Checkout Pro). Começar com credenciais de teste (pode ser conta PF); usar conta PJ para cobrar de verdade.
-- A receita digitada não vai para o servidor nem para o Mercado Pago: só sai do aparelho na mensagem do WhatsApp para a loja.
+- A receita digitada não vai para o servidor, para o banco nem para o Mercado Pago: só sai do aparelho na mensagem do WhatsApp para a loja.
 - Cada armação precisa de imagens, medidas e recursos próprios para o provador. Definir entre modelos 3D e integração especializada após prova técnica.
 - O provador depende de HTTPS e autorização de câmera. Processar imagens localmente sempre que possível e oferecer navegação quando a câmera for negada.
 - Pedidos de óculos graduados precisam de receita e revisão da equipe antes da fabricação.
 - Definir produtos, preços, estoque, frete, políticas comerciais (garantia, troca) e domínio.
-- Integração com o sistema interno exige contratos de API e permissões próprias para os dados públicos e de pedidos (ver `docs/INTEGRACAO_PEDIDOS.md`).
+- Integração com o sistema interno: primeira etapa feita (ver `docs/PEDIDOS_ONLINE.md`); o contrato completo está em `docs/INTEGRACAO_PEDIDOS.md`.
 
 ## Entregas
 
 1. ~~Fundação do projeto, identidade, navegação responsiva e catálogo de demonstração identificado.~~ Feito em 05/12/2026.
-2. Produtos reais, fotos, carrinho persistente e gestão de pedidos. *Armações reais e carrinho feitos; falta banco.*
-3. Checkout em sandbox, webhook idempotente, validação de preços no servidor e reserva de estoque. *Checkout, webhook e preço no servidor feitos em 06/12/2026; falta gravar pedidos e reservar estoque.*
+2. Produtos reais, fotos, carrinho persistente e gestão de pedidos. *Armações reais, carrinho e pedidos no banco feitos; falta catálogo no banco.*
+3. Checkout em sandbox, webhook idempotente, validação de preços no servidor e reserva de estoque. *Checkout, webhook, preço no servidor e gravação dos pedidos feitos em 06/12/2026; falta reservar estoque e converter em venda.*
 4. Fluxo de receita e lentes, montagem, retirada e envio. *Fluxo de lentes e guia feitos; falta envio de arquivo da receita e frete.*
 5. Testes ponta a ponta, acessibilidade, desempenho e publicação.
 6. Provador por câmera, validado em Android e iPhone.
