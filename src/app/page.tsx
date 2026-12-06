@@ -1,15 +1,31 @@
 import Link from "next/link";
+import { ClarityScene, GlassesOutline, HeroScene, SunScene } from "@/components/art/Scenes";
 import { ProductCard } from "@/components/ProductCard";
-import { ProductPhoto } from "@/components/ProductPhoto";
+import { TrustStrip } from "@/components/TrustStrip";
 import { products } from "@/lib/catalog";
 import { store, whatsappLink } from "@/lib/store";
 import styles from "./page.module.css";
 
 const steps = [
-  { title: "Escolha a armação", text: "Navegue pelo catálogo e filtre por formato, material e estilo." },
-  { title: "Mande a receita", text: "Fale com a gente no WhatsApp. A equipe confere a receita e indica as lentes." },
-  { title: "Montagem na loja", text: "As lentes são montadas e a armação é ajustada por quem entende." },
-  { title: "Retire na Lapa", text: "Busque na loja e faça o ajuste final no rosto, sem pressa." },
+  { title: "Escolha a armação", text: "Filtre por formato, material e estilo. Todas as fotos são das armações da loja." },
+  { title: "Monte suas lentes", text: "Escolha o tipo, o campo de visão e o tratamento, com simulações para comparar." },
+  { title: "Pague com Pix ou cartão", text: "Pagamento pelo Mercado Pago. A receita pode ser digitada ou enviada depois." },
+  { title: "Retire na Lapa", text: "A equipe confere a receita, monta as lentes e ajusta a armação no seu rosto." },
+];
+
+const faq = [
+  {
+    q: "Posso comprar sem ter a receita em mãos?",
+    a: "Pode. Escolha mandar a receita depois: pelo WhatsApp, com uma foto nítida, ou levando na loja. A equipe confere antes de fazer as lentes.",
+  },
+  {
+    q: "Qual lente é a certa para o meu grau?",
+    a: "Use o guia de lentes: ele mostra a espessura de cada lente para o seu grau. Na dúvida, a gente indica pelo WhatsApp.",
+  },
+  {
+    q: "Como funciona a retirada?",
+    a: "Quando o pedido estiver pronto, a gente avisa. Na loja da Lapa, a equipe ajusta a armação no seu rosto sem custo.",
+  },
 ];
 
 export default function HomePage() {
@@ -18,40 +34,30 @@ export default function HomePage() {
   return (
     <>
       <section className={styles.hero}>
-        <div className={`container ${styles.heroGrid}`}>
-          <div>
+        <HeroScene className={styles.heroArt} />
+        <div className={styles.heroShade} aria-hidden="true" />
+        <div className={`container ${styles.heroInner}`}>
+          <div className={styles.heroCopy}>
             <span className="eyebrow">Ótica na Lapa · São Paulo</span>
             <h1 className={styles.heroTitle}>
-              Óculos escolhidos com <em>olhar fino</em>.
+              Enxergue o mundo com <em>olhar fino</em>.
             </h1>
             <p className={styles.heroText}>
-              Armações de grau e óculos de sol com o cuidado de ótica de bairro. Escolha pelo site e conte com a nossa equipe da receita à
-              entrega.
+              Armações de grau e óculos de sol escolhidos a dedo, lentes montadas por quem entende e o cuidado de ótica de bairro, agora também online.
             </p>
             <div className={styles.heroActions}>
               <Link href="/catalogo" className="btn btn-primary">
-                Ver catálogo
+                Ver armações
               </Link>
-              <a
-                href={whatsappLink("Olá! Vim pelo site e quero ajuda para escolher meus óculos.")}
-                className="btn btn-outline"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Ajuda para escolher
-              </a>
-            </div>
-          </div>
-          <div className={styles.heroArt} aria-hidden="true">
-            <div className={styles.heroCard}>
-              <ProductPhoto src="/produtos/sumare-1.jpg" alt="" shape="gatinho" sizes="(max-width: 880px) 70vw, 420px" priority />
-            </div>
-            <div className={`${styles.heroCard} ${styles.heroCardBack}`}>
-              <ProductPhoto src="/produtos/perdizes-1.jpg" alt="" shape="gatinho" sizes="(max-width: 880px) 70vw, 420px" />
+              <Link href="/lentes" className="btn btn-outline">
+                Guia de lentes
+              </Link>
             </div>
           </div>
         </div>
       </section>
+
+      <TrustStrip />
 
       <section className="container section" aria-labelledby="categorias">
         <h2 id="categorias" className="visually-hidden">
@@ -59,14 +65,18 @@ export default function HomePage() {
         </h2>
         <div className={styles.categories}>
           <Link href="/catalogo?categoria=grau" className={`${styles.category} ${styles.categoryGrau}`}>
+            <GlassesOutline className={styles.categoryDeco} />
             <span className="eyebrow">Para enxergar bem</span>
             <span className={styles.categoryTitle}>Óculos de grau</span>
             <span className={styles.categoryLink}>Ver armações →</span>
           </Link>
           <Link href="/catalogo?categoria=sol" className={`${styles.category} ${styles.categorySol}`}>
-            <span className="eyebrow">Para os dias claros</span>
-            <span className={styles.categoryTitle}>Óculos de sol</span>
-            <span className={styles.categoryLink}>Ver modelos →</span>
+            <SunScene className={styles.categoryArt} title="" />
+            <span className={styles.categoryContent}>
+              <span className="eyebrow">Para os dias claros</span>
+              <span className={styles.categoryTitle}>Óculos de sol</span>
+              <span className={styles.categoryLink}>Ver modelos →</span>
+            </span>
           </Link>
         </div>
       </section>
@@ -88,18 +98,66 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="como-funciona" className="container section" aria-labelledby="como-funciona-titulo">
-        <span className="eyebrow">Como funciona</span>
-        <h2 id="como-funciona-titulo">Do site ao seu rosto</h2>
-        <ol className={styles.steps}>
-          {steps.map((step, index) => (
-            <li key={step.title} className={styles.step}>
-              <span className={styles.stepNumber}>{index + 1}</span>
-              <h3>{step.title}</h3>
-              <p className="muted">{step.text}</p>
-            </li>
-          ))}
-        </ol>
+      <section className="container section" aria-labelledby="guia">
+        <div className={styles.guide}>
+          <div className={styles.guideArt}>
+            <ClarityScene className={styles.guideSvg} />
+          </div>
+          <div className={styles.guideCopy}>
+            <span className="eyebrow">Guia de lentes</span>
+            <h2 id="guia">Entenda a lente antes de comprar</h2>
+            <p className="muted">
+              Arraste o grau e veja quanto cada lente afina. Compare os campos de visão do multifocal, simule antirreflexo, filtro de luz azul e
+              fotossensível e aprenda a ler a sua receita.
+            </p>
+            <ul className={styles.guideList}>
+              <li>Espessura da lente para o seu grau</li>
+              <li>Zonas de visão do multifocal</li>
+              <li>Simulador de tratamentos</li>
+              <li>Receita explicada campo a campo</li>
+            </ul>
+            <Link href="/lentes" className="btn btn-primary">
+              Abrir o guia interativo
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section id="como-funciona" className={styles.howBand} aria-labelledby="como-funciona-titulo">
+        <div className="container section">
+          <span className="eyebrow">Como funciona</span>
+          <h2 id="como-funciona-titulo">Do site ao seu rosto</h2>
+          <ol className={styles.steps}>
+            {steps.map((step, index) => (
+              <li key={step.title} className={styles.step}>
+                <span className={styles.stepNumber}>{index + 1}</span>
+                <h3>{step.title}</h3>
+                <p className="muted">{step.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="container section" aria-labelledby="duvidas-titulo">
+        <div className={styles.faqGrid}>
+          <div>
+            <span className="eyebrow">Dúvidas</span>
+            <h2 id="duvidas-titulo">Perguntas frequentes</h2>
+            <p className="muted">Não achou o que procurava? A equipe responde no WhatsApp.</p>
+            <Link href="/duvidas" className="btn btn-outline">
+              Ver todas as dúvidas
+            </Link>
+          </div>
+          <div className={styles.faqList}>
+            {faq.map((item) => (
+              <details key={item.q} className={styles.faqItem}>
+                <summary>{item.q}</summary>
+                <p>{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
       </section>
 
       <section id="loja" className={styles.storeBand} aria-labelledby="loja-titulo">

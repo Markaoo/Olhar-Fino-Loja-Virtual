@@ -1,26 +1,38 @@
+/* Hero com a cena da serra ao fundo */
 .hero {
-  background: radial-gradient(120% 90% at 85% 10%, var(--areia-clara) 0%, var(--marfim) 60%);
-  padding-block: clamp(3rem, 9vw, 6.5rem);
+  position: relative;
   overflow: hidden;
+  background: var(--marfim);
+  isolation: isolate;
 }
-
-.heroGrid {
-  display: grid;
-  gap: 3rem;
-  align-items: center;
+.heroArt {
+  display: block;
+  width: 100%;
+  height: 58vw;
+  max-height: 420px;
 }
-
+.heroShade {
+  display: none;
+}
+.heroInner {
+  position: relative;
+  padding-block: 2rem 3rem;
+}
+.heroCopy {
+  max-width: 560px;
+}
+.heroTitle {
+  font-size: clamp(2.5rem, 6vw, 4.4rem);
+}
 .heroTitle em {
   font-style: italic;
   color: var(--nogueira);
 }
-
 .heroText {
   font-size: 1.12rem;
   max-width: 46ch;
   color: var(--grafite-suave);
 }
-
 .heroActions {
   display: flex;
   flex-wrap: wrap;
@@ -28,62 +40,97 @@
   margin-top: 1.75rem;
 }
 
-.heroArt {
-  position: relative;
-  aspect-ratio: 1 / 0.92;
-  max-width: 520px;
-  width: 100%;
-  margin-inline: auto;
-}
-.heroCard {
-  position: absolute;
-  top: 2%;
-  left: 2%;
-  width: 66%;
-  border-radius: calc(var(--radius) + 6px);
-  background: var(--branco);
-  padding: 0.7rem;
-  box-shadow: var(--shadow);
-  transform: rotate(-3deg);
-  z-index: 2;
-}
-.heroCardBack {
-  top: auto;
-  left: auto;
-  right: 2%;
-  bottom: 2%;
-  width: 58%;
-  transform: rotate(4deg);
-  z-index: 1;
+@media (min-width: 900px) {
+  .hero {
+    min-height: min(78vh, 720px);
+    display: flex;
+    align-items: center;
+  }
+  .heroArt {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    max-height: none;
+    z-index: -2;
+  }
+  .heroShade {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(90deg, rgb(247 243 237 / 96%) 0%, rgb(247 243 237 / 88%) 32%, rgb(247 243 237 / 0%) 58%);
+  }
+  .heroInner {
+    padding-block: 5rem;
+  }
 }
 
+/* Categorias */
 .categories {
   display: grid;
   gap: 1.25rem;
 }
 .category {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  min-height: 220px;
+  min-height: 260px;
   padding: 2rem;
   border-radius: var(--radius);
   text-decoration: none;
-  transition: transform 0.18s ease;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 .category:hover {
   transform: translateY(-3px);
+  box-shadow: var(--shadow);
 }
 .categoryGrau {
-  background: var(--vinho);
+  background:
+    radial-gradient(120% 120% at 100% 0%, rgb(184 146 74 / 28%) 0%, transparent 55%),
+    var(--vinho);
   color: var(--marfim);
 }
 .categoryGrau :global(.eyebrow) {
   color: var(--areia);
 }
+.categoryDeco {
+  position: absolute;
+  top: 1.5rem;
+  right: -2rem;
+  width: min(62%, 340px);
+  opacity: 0.55;
+  z-index: -1;
+  transform: rotate(-8deg);
+  transition: transform 0.3s ease;
+}
+.categoryGrau:hover .categoryDeco {
+  transform: rotate(-4deg) translateY(-4px);
+}
 .categorySol {
-  background: var(--areia);
   color: var(--vinho);
+}
+.categoryArt {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.categoryContent {
+  display: flex;
+  flex-direction: column;
+  align-self: flex-end;
+  text-align: right;
+  background: rgb(247 243 237 / 82%);
+  backdrop-filter: blur(4px);
+  border-radius: var(--radius-sm);
+  padding: 0.9rem 1.1rem;
+}
+.categoryContent :global(.eyebrow) {
+  margin-bottom: 0.2rem;
 }
 .categoryTitle {
   font-family: var(--font-serif);
@@ -114,6 +161,48 @@
   gap: 1.25rem;
 }
 
+/* Chamada do guia de lentes */
+.guide {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+}
+.guideArt {
+  border-radius: calc(var(--radius) + 6px);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  aspect-ratio: 16 / 10;
+}
+.guideSvg {
+  width: 100%;
+  height: 100%;
+}
+.guideList {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.75rem;
+  display: grid;
+  gap: 0.5rem;
+}
+.guideList li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+.guideList li::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--areia-clara) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234A1F2D' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12l4 4 8-8'/%3E%3C/svg%3E") center / 12px no-repeat;
+}
+
+/* Como funciona */
+.howBand {
+  background: var(--branco);
+  border-block: 1px solid var(--areia-clara);
+}
 .steps {
   list-style: none;
   padding: 0;
@@ -123,10 +212,9 @@
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 }
 .step {
-  background: var(--branco);
+  background: var(--marfim);
   border-radius: var(--radius);
   padding: 1.5rem;
-  border: 1px solid var(--areia-clara);
 }
 .step h3 {
   margin: 0.8rem 0 0.4rem;
@@ -145,6 +233,48 @@
   font-weight: 600;
 }
 
+/* Dúvidas */
+.faqGrid {
+  display: grid;
+  gap: 2rem;
+}
+.faqList {
+  display: grid;
+  gap: 0.75rem;
+}
+.faqItem {
+  background: var(--branco);
+  border: 1px solid var(--areia-clara);
+  border-radius: var(--radius);
+  padding: 0 1.25rem;
+}
+.faqItem summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 1.1rem 0;
+  font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.faqItem summary::-webkit-details-marker {
+  display: none;
+}
+.faqItem summary::after {
+  content: "+";
+  color: var(--vinho);
+  font-size: 1.3rem;
+  line-height: 1;
+}
+.faqItem[open] summary::after {
+  content: "−";
+}
+.faqItem p {
+  margin: 0 0 1.1rem;
+  color: var(--grafite-suave);
+}
+
+/* Loja */
 .storeBand {
   background: var(--nogueira);
   color: var(--marfim);
@@ -180,11 +310,16 @@
 }
 
 @media (min-width: 860px) {
-  .heroGrid {
-    grid-template-columns: 1.15fr 1fr;
-  }
   .categories {
     grid-template-columns: 1fr 1fr;
+  }
+  .guide {
+    grid-template-columns: 1.1fr 1fr;
+    gap: 3.5rem;
+  }
+  .faqGrid {
+    grid-template-columns: 1fr 1.4fr;
+    gap: 3.5rem;
   }
   .storeGrid {
     grid-template-columns: 1fr auto;
