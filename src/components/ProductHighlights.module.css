@@ -1,0 +1,167 @@
+/* Faixa de largura total, mesmo dentro do .container da página */
+.band {
+  margin-top: 4.5rem;
+  margin-inline: calc(50% - 50vw);
+  display: grid;
+}
+
+.copy {
+  background: #24100f;
+  background: radial-gradient(120% 90% at 20% 30%, #3a1622 0%, #1f0c12 70%);
+  color: var(--marfim);
+  display: grid;
+  place-items: center;
+  padding: clamp(3rem, 7vw, 5.5rem) 1.5rem;
+}
+.copyInner {
+  max-width: 34rem;
+  text-align: center;
+}
+.title {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(2.2rem, 4.5vw, 3.4rem);
+  line-height: 1.05;
+  color: var(--marfim);
+  margin: 0 0 1rem;
+}
+.title strong {
+  font-weight: 600;
+  font-style: italic;
+  color: #e2bc6e;
+}
+.text {
+  color: var(--areia);
+  font-size: 1.05rem;
+  margin: 0 auto 2rem;
+  max-width: 30rem;
+}
+
+.services {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: 0.6rem;
+}
+.services li {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 1rem 0.5rem;
+  border: 1px solid rgb(216 197 174 / 22%);
+  border-radius: var(--radius);
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.services svg {
+  width: 30px;
+  height: 30px;
+  color: #e2bc6e;
+}
+
+.stage {
+  background: #ece9e4;
+  padding: 2.5rem 1.25rem;
+  display: grid;
+  gap: 1.5rem;
+  justify-items: center;
+}
+.photo {
+  width: min(420px, 85%);
+}
+.photo > div {
+  border-radius: 28px;
+  box-shadow: 0 24px 60px rgb(41 37 36 / 14%);
+}
+
+.cards {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 520px;
+}
+.card {
+  display: flex;
+  gap: 0.9rem;
+  align-items: center;
+  background: var(--branco);
+  border-radius: var(--radius);
+  padding: 0.9rem 1rem;
+  box-shadow: 0 10px 30px rgb(41 37 36 / 8%);
+}
+.card strong {
+  display: block;
+  font-weight: 600;
+  font-size: 0.98rem;
+}
+.card small {
+  display: block;
+  color: var(--grafite-suave);
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+.cardIcon {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--marfim);
+  border: 1px solid var(--areia-clara);
+  color: var(--vinho);
+}
+.cardIcon svg {
+  width: 26px;
+  height: 26px;
+}
+
+/* Desktop: duas metades, cartões flutuando em volta da foto */
+@media (min-width: 980px) {
+  .band {
+    grid-template-columns: 1fr 1fr;
+    min-height: 560px;
+  }
+  .stage {
+    position: relative;
+    display: block;
+    padding: 0;
+  }
+  .photo {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(400px, 52%);
+    transform: translate(-50%, -50%);
+  }
+  .cards {
+    position: static;
+    max-width: none;
+  }
+  .card {
+    position: absolute;
+    width: min(320px, 42%);
+  }
+  .card[data-pos="0"] {
+    top: 6%;
+    left: 5%;
+  }
+  .card[data-pos="1"] {
+    top: 20%;
+    right: 4%;
+  }
+  .card[data-pos="2"] {
+    bottom: 20%;
+    left: 4%;
+  }
+  .card[data-pos="3"] {
+    bottom: 6%;
+    right: 5%;
+  }
+}

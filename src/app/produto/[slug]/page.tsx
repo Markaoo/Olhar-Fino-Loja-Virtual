@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProductCard } from "@/components/ProductCard";
 import { ProductDetails } from "@/components/ProductDetails";
+import { ProductHighlights } from "@/components/ProductHighlights";
 import { getProduct, getRelated, products } from "@/lib/catalog";
 
 type Params = { slug: string };
@@ -37,6 +38,8 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
       </nav>
 
       <ProductDetails product={product} />
+
+      <ProductHighlights product={product} />
 
       {related.length > 0 && (
         <section style={{ marginTop: "4.5rem" }} aria-labelledby="relacionados">
