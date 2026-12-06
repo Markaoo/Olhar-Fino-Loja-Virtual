@@ -18,7 +18,6 @@ export function ProductDetails({ product }: { product: Product }) {
   const closeFlow = useCallback(() => setFlowOpen(false), []);
   const [photo, setPhoto] = useState(0);
   const variant = product.variants.find((v) => v.id === variantId) ?? product.variants[0];
-  const m = product.measurements;
   const isSun = product.category === "sol";
 
   const message =
@@ -130,18 +129,11 @@ export function ProductDetails({ product }: { product: Product }) {
             <dd>{product.audience}</dd>
           </div>
           <div>
-            <dt>Medidas</dt>
-            <dd>{m ? `${m.lens}-${m.bridge}-${m.temple} mm` : "Confirmar com a loja"}</dd>
+            <dt>Cores</dt>
+            <dd>{product.variants.length}</dd>
           </div>
         </dl>
-        {m ? (
-          <p className={styles.small}>
-            Medidas: largura da lente ({m.lens} mm), ponte ({m.bridge} mm) e haste ({m.temple} mm). Compare com um óculos que você já usa: os
-            números ficam na parte de dentro da haste.
-          </p>
-        ) : (
-          <p className={styles.small}>Quer as medidas desta armação? Chame a gente no WhatsApp que a equipe confere na hora.</p>
-        )}
+        <p className={styles.small}>Ficou na dúvida se combina com o seu rosto? Mande uma foto no WhatsApp que a equipe ajuda a escolher.</p>
         {product.demo && <p className={styles.small}>Preço e disponibilidade de teste: o site ainda está em construção.</p>}
       </div>
 

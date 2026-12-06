@@ -16,7 +16,26 @@
   font-size: 2rem;
   font-weight: 600;
   color: var(--marfim);
-  margin: 0 0 0.4rem;
+  margin: 0 0 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  line-height: 1;
+}
+.brand small {
+  display: block;
+  font-family: var(--font-sans, inherit);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: #e2bc6e;
+  margin-bottom: 0.25rem;
+}
+.mark {
+  width: 64px;
+  height: auto;
+  flex: none;
 }
 
 .title {

@@ -80,6 +80,7 @@
   gap: 1.6rem;
 }
 .navLink {
+  white-space: nowrap;
   text-decoration: none;
   font-size: 0.95rem;
   font-weight: 500;
@@ -161,7 +162,7 @@
   margin-top: 1rem;
 }
 
-@media (min-width: 960px) {
+@media (min-width: 1120px) {
   .desktopNav,
   .cta {
     display: flex;

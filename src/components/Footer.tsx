@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { store, whatsappLink } from "@/lib/store";
+import { LogoMark } from "./LogoMark";
 import styles from "./Footer.module.css";
 
 export function Footer() {
@@ -8,7 +9,13 @@ export function Footer() {
     <footer className={styles.footer}>
       <div className={`container ${styles.grid}`}>
         <div>
-          <p className={styles.brand}>Olhar Fino</p>
+          <p className={styles.brand}>
+            <LogoMark variant="dark" className={styles.mark} />
+            <span>
+              <small>Óticas</small>
+              Olhar Fino
+            </span>
+          </p>
           <p className={styles.small}>Ótica de bairro na Lapa, com entrega para todo o Brasil.</p>
           <p className={styles.small}>Pagamento por Pix ou cartão de crédito, processado pelo Mercado Pago.</p>
         </div>
