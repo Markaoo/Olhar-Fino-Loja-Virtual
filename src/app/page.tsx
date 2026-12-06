@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ClarityScene, GlassesOutline, HeroScene, SunScene } from "@/components/art/Scenes";
+import Image from "next/image";
+import { ClarityScene, GlassesOutline, SunScene } from "@/components/art/Scenes";
 import { ProductCard } from "@/components/ProductCard";
 import { TrustStrip } from "@/components/TrustStrip";
 import { products } from "@/lib/catalog";
@@ -33,15 +34,23 @@ export default function HomePage() {
 
   return (
     <>
-      <section className={styles.hero}>
-        <HeroScene className={styles.heroArt} />
-        <div className={styles.heroShade} aria-hidden="true" />
+      <section className={styles.hero} aria-labelledby="campanha-titulo">
+        <h1 id="campanha-titulo" className="visually-hidden">Olhar Fino — A elegância começa no olhar.</h1>
+        <div className={styles.heroPhoto}>
+          <Image
+            src="/campanha/olhar-fino-elegancia.webp"
+            alt="Marcos com armação de acetato cinza translúcido, em um jardim com luz natural."
+            width={1942}
+            height={809}
+            sizes="(max-width: 599px) 240vw, 100vw"
+            preload
+            className={styles.heroArt}
+          />
+        </div>
         <div className={`container ${styles.heroInner}`}>
           <div className={styles.heroCopy}>
             <span className="eyebrow">Ótica na Lapa · Entrega para todo o Brasil</span>
-            <h1 className={styles.heroTitle}>
-              Enxergue o mundo com <em>olhar fino</em>.
-            </h1>
+            <p className={styles.mobileSlogan} aria-hidden="true">A elegância começa no olhar.</p>
             <p className={styles.heroText}>
               Armações de grau e óculos de sol escolhidos a dedo, lentes montadas por quem entende e o cuidado de ótica de bairro, agora também online.
             </p>

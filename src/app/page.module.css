@@ -1,67 +1,79 @@
-/* Hero com a cena da serra ao fundo */
+/* Campanha aprovada: fotografia completa no desktop e foco no rosto no celular. */
 .hero {
-  position: relative;
-  overflow: hidden;
   background: var(--marfim);
-  isolation: isolate;
+}
+.heroPhoto {
+  overflow: hidden;
 }
 .heroArt {
   display: block;
   width: 100%;
-  height: 58vw;
-  max-height: 420px;
-}
-.heroShade {
-  display: none;
+  height: auto;
 }
 .heroInner {
-  position: relative;
-  padding-block: 2rem 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  padding-block: 1.75rem;
 }
 .heroCopy {
-  max-width: 560px;
-}
-.heroTitle {
-  font-size: clamp(2.5rem, 6vw, 4.4rem);
-}
-.heroTitle em {
-  font-style: italic;
-  color: var(--nogueira);
+  max-width: 660px;
 }
 .heroText {
-  font-size: 1.12rem;
-  max-width: 46ch;
+  font-size: 1rem;
+  margin: 0;
   color: var(--grafite-suave);
+}
+.mobileSlogan {
+  display: none;
 }
 .heroActions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-  margin-top: 1.75rem;
+  margin-top: 1.25rem;
+}
+
+@media (max-width: 599px) {
+  .heroArt {
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 52% center;
+  }
+  .mobileSlogan {
+    display: block;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: clamp(1.75rem, 7vw, 2.25rem);
+    line-height: 1.15;
+    color: var(--vinho);
+    margin: 0 0 0.8rem;
+  }
 }
 
 @media (min-width: 900px) {
-  .hero {
-    min-height: min(78vh, 720px);
-    display: flex;
+  .heroCopy {
+    display: grid;
+    grid-template-columns: minmax(0, 660px) auto;
+    gap: 0.4rem 2rem;
     align-items: center;
+    width: 100%;
+    max-width: none;
   }
-  .heroArt {
-    position: absolute;
-    inset: 0;
-    height: 100%;
-    max-height: none;
-    z-index: -2;
+  .heroCopy > :global(.eyebrow) {
+    margin: 0;
+    grid-column: 1;
   }
-  .heroShade {
-    display: block;
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(90deg, rgb(247 243 237 / 96%) 0%, rgb(247 243 237 / 88%) 32%, rgb(247 243 237 / 0%) 58%);
+  .heroText {
+    grid-column: 1;
   }
-  .heroInner {
-    padding-block: 5rem;
+  .heroActions {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    justify-content: flex-end;
+    margin: 0;
   }
 }
 
