@@ -1,0 +1,56 @@
+import Link from "next/link";
+import { availabilityLabel, type Availability, type Product } from "@/lib/catalog";
+import { formatPrice } from "@/lib/format";
+import { ProductPhoto } from "./ProductPhoto";
+import styles from "./ProductCard.module.css";
+
+function bestAvailability(product: Product): Availability {
+  const all = product.variants.map((v) => v.availability);
+  if (all.includes("disponivel")) return "disponivel";
+  if (all.includes("ultimas")) return "ultimas";
+  return "encomenda";
+}
+
+export function ProductCard({ product, priority = false }: { product: Product; priority?: boolean }) {
+  const first = product.variants[0];
+  const availability = bestAvailability(product);
+
+  return (
+    <article className={styles.card}>
+      <Link href={`/produto/${product.slug}`} className={styles.link}>
+        <div className={styles.media}>
+          <ProductPhoto
+            src={first.images[0]}
+            alt={`Armação ${product.name}, ${first.colorName}`}
+            shape={product.shape}
+            color={first.swatch}
+            priority={priority}
+          />
+          {first.images[1] && (
+            <div className={styles.hover} aria-hidden="true">
+              <ProductPhoto src={first.images[1]} alt="" shape={product.shape} />
+            </div>
+          )}
+        </div>
+        <div className={styles.body}>
+          <p className={styles.meta}>
+            {product.category === "sol" ? "Óculos de sol" : "Armação de grau"} · {product.shape} · {product.material}
+          </p>
+          <h3 className={styles.name}>{product.name}</h3>
+          <div className={styles.row}>
+            <span className={styles.price}>
+              {formatPrice(product.priceCents)}
+              {product.demo && <span className={styles.demo}>preço de teste</span>}
+            </span>
+            <ul className={styles.swatches} aria-label={`${product.variants.length} ${product.variants.length === 1 ? "cor" : "cores"}`}>
+              {product.variants.map((v) => (
+                <li key={v.id} title={v.colorName} style={{ background: v.swatch }} />
+              ))}
+            </ul>
+          </div>
+          <span className={`availability availability-${availability}`}>{availabilityLabel[availability]}</span>
+        </div>
+      </Link>
+    </article>
+  );
+}

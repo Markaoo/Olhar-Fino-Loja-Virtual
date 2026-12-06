@@ -1,0 +1,145 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useCallback, useState } from "react";
+import { availabilityLabel, type Product } from "@/lib/catalog";
+import { addToCart } from "@/lib/cart";
+import { formatPrice } from "@/lib/format";
+import { whatsappLink } from "@/lib/store";
+import { LensFlow } from "./LensFlow";
+import { ProductPhoto } from "./ProductPhoto";
+import styles from "./ProductDetails.module.css";
+
+export function ProductDetails({ product }: { product: Product }) {
+  const router = useRouter();
+  const [variantId, setVariantId] = useState(product.variants[0].id);
+  const [flowOpen, setFlowOpen] = useState(false);
+  const closeFlow = useCallback(() => setFlowOpen(false), []);
+  const [photo, setPhoto] = useState(0);
+  const variant = product.variants.find((v) => v.id === variantId) ?? product.variants[0];
+  const m = product.measurements;
+  const isSun = product.category === "sol";
+
+  const message =
+    `Olá! Vi no site a armação ${product.name} (${variant.colorName}), ` +
+    `${formatPrice(product.priceCents)}. Pode me ajudar?`;
+
+  const buySun = () => {
+    addToCart({ slug: product.slug, variantId: variant.id, config: { use: "armacao" } });
+    router.push("/carrinho");
+  };
+
+  return (
+    <div className={styles.grid}>
+      <div className={styles.gallery}>
+        <ProductPhoto
+          src={variant.images[photo] ?? variant.images[0]}
+          alt={`Armação ${product.name}, ${variant.colorName}, foto ${photo + 1}`}
+          shape={product.shape}
+          color={variant.swatch}
+          sizes="(max-width: 880px) 100vw, 600px"
+          priority
+        />
+        {variant.images.length > 1 && (
+          <div className={styles.thumbs} role="group" aria-label="Fotos">
+            {variant.images.map((src, i) => (
+              <button key={src} type="button" data-active={i === photo} aria-label={`Ver foto ${i + 1}`} onClick={() => setPhoto(i)}>
+                <ProductPhoto src={src} alt="" shape={product.shape} sizes="96px" />
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className={styles.info}>
+        <div className={styles.tags}>
+          <span className="tag">{isSun ? "Óculos de sol" : "Armação de grau"}</span>
+          {product.ref && <span className="tag">Ref. {product.ref}</span>}
+        </div>
+        <h1 className={styles.name}>{product.name}</h1>
+        <p className={styles.price}>
+          {formatPrice(product.priceCents)}
+          <span className={styles.priceNote}>{isSun ? "com lentes solares" : "só a armação · lentes na próxima etapa"}</span>
+        </p>
+        <p className={styles.description}>{product.description}</p>
+
+        <fieldset className={styles.variants}>
+          <legend>
+            Cor: <strong>{variant.colorName}</strong>
+          </legend>
+          <div className={styles.swatches}>
+            {product.variants.map((v) => (
+              <label key={v.id} className={styles.swatch} data-checked={v.id === variantId} title={v.colorName}>
+                <input
+                  type="radio"
+                  name="cor"
+                  value={v.id}
+                  className="visually-hidden"
+                  checked={v.id === variantId}
+                  onChange={() => {
+                    setVariantId(v.id);
+                    setPhoto(0);
+                  }}
+                />
+                <span style={{ background: v.swatch }} aria-hidden="true" />
+                <span className="visually-hidden">{v.colorName}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <p className={`availability availability-${variant.availability}`}>{availabilityLabel[variant.availability]}</p>
+
+        <div className={styles.actions}>
+          {isSun ? (
+            <button type="button" className={`btn btn-primary ${styles.buy}`} onClick={buySun}>
+              Adicionar ao carrinho
+            </button>
+          ) : (
+            <button type="button" className={`btn btn-primary ${styles.buy}`} onClick={() => setFlowOpen(true)}>
+              Escolher lentes e comprar
+            </button>
+          )}
+          <a className="btn btn-outline" href={whatsappLink(message)} target="_blank" rel="noopener noreferrer">
+            Tirar dúvida no WhatsApp
+          </a>
+        </div>
+        <ul className={styles.perks}>
+          <li>Lentes montadas e conferidas pela nossa equipe</li>
+          <li>Retirada grátis na loja da Lapa</li>
+          <li>Ajuste da armação no rosto na retirada</li>
+        </ul>
+
+        <dl className={styles.specs}>
+          <div>
+            <dt>Formato</dt>
+            <dd>{product.shape}</dd>
+          </div>
+          <div>
+            <dt>Material</dt>
+            <dd>{product.material}</dd>
+          </div>
+          <div>
+            <dt>Estilo</dt>
+            <dd>{product.audience}</dd>
+          </div>
+          <div>
+            <dt>Medidas</dt>
+            <dd>{m ? `${m.lens}-${m.bridge}-${m.temple} mm` : "Confirmar com a loja"}</dd>
+          </div>
+        </dl>
+        {m ? (
+          <p className={styles.small}>
+            Medidas: largura da lente ({m.lens} mm), ponte ({m.bridge} mm) e haste ({m.temple} mm). Compare com um óculos que você já usa: os
+            números ficam na parte de dentro da haste.
+          </p>
+        ) : (
+          <p className={styles.small}>Quer as medidas desta armação? Chame a gente no WhatsApp que a equipe confere na hora.</p>
+        )}
+        {product.demo && <p className={styles.small}>Preço e disponibilidade de teste: o site ainda está em construção.</p>}
+      </div>
+
+      {!isSun && <LensFlow product={product} variant={variant} open={flowOpen} onClose={closeFlow} />}
+    </div>
+  );
+}

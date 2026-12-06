@@ -1,0 +1,25 @@
+.box {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  background: linear-gradient(160deg, var(--branco), var(--areia-clara));
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.svg {
+  width: 78%;
+  height: auto;
+}
+
+.note {
+  position: absolute;
+  bottom: 0.7rem;
+  right: 0.8rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--grafite-suave);
+}
