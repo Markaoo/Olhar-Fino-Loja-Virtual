@@ -26,8 +26,10 @@ export type Availability = "disponivel" | "ultimas" | "encomenda";
 export interface Variant {
   id: string;
   colorName: string;
-  /** Cor da armação para a amostra (bolinha). */
+  /** Cor principal da armação (ilustrações e bordas). */
   swatch: string;
+  /** Amostra fiel quando a armação tem mais de uma cor (fundo CSS: degradê, bicolor, tartaruga). */
+  swatchStyle?: string;
   availability: Availability;
   /** Fotos em /public, a primeira é a principal. */
   images: string[];
@@ -57,6 +59,13 @@ export const availabilityLabel: Record<Availability, string> = {
   encomenda: "Sob encomenda",
 };
 
+/** Fundo da bolinha de cor: o desenho bicolor quando existe, senão a cor sólida. */
+export const swatchBackground = (v: Pick<Variant, "swatch" | "swatchStyle">) => v.swatchStyle ?? v.swatch;
+
+/* Tartaruga (oncinha): manchas escuras sobre âmbar. */
+const TARTARUGA =
+  "radial-gradient(ellipse 14% 10% at 34% 22%, #2b1508 55%, transparent 100%), radial-gradient(ellipse 9% 13% at 61% 33%, #3a1d0b 50%, transparent 100%), radial-gradient(ellipse 16% 9% at 44% 55%, #24110a 55%, transparent 100%), radial-gradient(ellipse 9% 12% at 66% 73%, #3a1d0b 50%, transparent 100%), radial-gradient(ellipse 12% 8% at 37% 82%, #4a2a12 45%, transparent 100%), radial-gradient(ellipse 8% 6% at 53% 41%, #e3a64c 35%, transparent 100%), linear-gradient(160deg, #c98a35, #9a5f22)";
+
 const img = (...names: string[]) => names.map((n) => `/produtos/${n}.jpg`);
 const p = (product: Omit<Product, "demo">): Product => ({ ...product, demo: true });
 
@@ -71,7 +80,7 @@ export const products: Product[] = [
     priceCents: 34990,
     measurements: null,
     description: "Gatinho encorpado em acetato tartaruga com as pontas em azul royal. Para quem gosta de óculos que chamam atenção.",
-    variants: [{ id: "perdizes-azul-tartaruga", colorName: "Azul com tartaruga", swatch: "#2457B3", availability: "disponivel", images: img("perdizes-1", "perdizes-2") }],
+    variants: [{ id: "perdizes-azul-tartaruga", colorName: "Azul com tartaruga", swatch: "#2457B3", swatchStyle: `linear-gradient(90deg, #2457B3 0 27%, transparent 27% 73%, #2457B3 73%), ${TARTARUGA}`, availability: "disponivel", images: img("perdizes-1", "perdizes-2") }],
   }),
   p({
     slug: "lapa-gatinho-meio-aro",
@@ -84,7 +93,7 @@ export const products: Product[] = [
     priceCents: 29990,
     measurements: { lens: 53, bridge: 16, temple: 140 },
     description: "Meio aro com a parte de cima em preto e ponte dourada com plaquetas. Leve, elegante e discreto.",
-    variants: [{ id: "lapa-preto-dourado", colorName: "Preto com dourado", swatch: "#1F1B1A", availability: "disponivel", images: img("lapa-1", "lapa-2") }],
+    variants: [{ id: "lapa-preto-dourado", colorName: "Preto com dourado", swatch: "#1F1B1A", swatchStyle: "linear-gradient(180deg, #1F1B1A 0 52%, #C9A45C 52%)", availability: "disponivel", images: img("lapa-1", "lapa-2") }],
   }),
   p({
     slug: "sumare-degrade-verde-rosa",
@@ -97,7 +106,7 @@ export const products: Product[] = [
     priceCents: 27990,
     measurements: { lens: 53, bridge: 18, temple: 143 },
     description: "Degradê do verde-petróleo ao rosé, com as pontas levemente erguidas. Cor sem exagero.",
-    variants: [{ id: "sumare-verde-rosa", colorName: "Verde com rosé", swatch: "#1F5E5B", availability: "disponivel", images: img("sumare-1") }],
+    variants: [{ id: "sumare-verde-rosa", colorName: "Verde com rosé", swatch: "#1F5E5B", swatchStyle: "linear-gradient(180deg, #1F5E5B 15%, #9E7A88 85%)", availability: "disponivel", images: img("sumare-1") }],
   }),
   p({
     slug: "barao-gatinho-preto",
