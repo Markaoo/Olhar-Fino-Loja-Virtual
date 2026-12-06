@@ -59,7 +59,7 @@
   background: #fff;
 }
 .fakeQr svg {
-  fill: var(--grafite);
+  fill: #292524;
   opacity: 0.25;
 }
 .fakeQr span {

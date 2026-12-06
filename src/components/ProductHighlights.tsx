@@ -1,4 +1,4 @@
-import type { FrameShape, Material, Product } from "@/lib/catalog";
+import { swatchBackground, type FrameShape, type Material, type Product } from "@/lib/catalog";
 import { ProductPhoto } from "./ProductPhoto";
 import styles from "./ProductHighlights.module.css";
 
@@ -68,11 +68,11 @@ export function ProductHighlights({ product }: { product: Product }) {
       ? { title: "Lentes solares inclusas", text: "Já vem pronto para usar. Quer com grau? Fale com a gente no WhatsApp.", icon: <path d="M12 4v2 M12 18v2 M4 12h2 M18 12h2 M6.3 6.3l1.4 1.4 M16.3 16.3l1.4 1.4 M6.3 17.7l1.4-1.4 M16.3 7.7l1.4-1.4 M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" /> }
       : { title: "Adicione lentes de grau", text: "Escolha a lente certa para a sua receita e receba os óculos prontos.", icon: <path d="M4 12c0-4 3-7 8-7s8 3 8 7-3 7-8 7-8-3-8-7z M8 9.5c1-1.3 2.4-2 4-2" /> },
     { ...shape, icon: <path d="M3 11c0-2.5 2-4 4.5-4S12 8.5 12 11s-2 4-4.5 4S3 13.5 3 11z M12 11c0-2.5 2-4 4.5-4S21 8.5 21 11s-2 4-4.5 4S12 13.5 12 11z" /> },
-    { title: variant.colorName, text: "Foto real da armação, tirada na nossa loja. A cor que você vê é a que chega.", swatch: variant.swatch },
+    { title: variant.colorName, text: "Foto real da armação, tirada na nossa loja. A cor que você vê é a que chega.", swatch: variant.swatch, swatchBg: swatchBackground(variant) },
   ];
 
   return (
-    <section className={styles.band} aria-labelledby="qualidades">
+    <section className={`tema-fixo ${styles.band}`} aria-labelledby="qualidades">
       <div className={styles.copy}>
         <div className={styles.copyInner}>
           <h2 id="qualidades" className={styles.title}>
@@ -97,7 +97,7 @@ export function ProductHighlights({ product }: { product: Product }) {
         <ul className={styles.cards}>
           {cards.map((card, i) => (
             <li key={card.title} className={styles.card} data-pos={i}>
-              <span className={styles.cardIcon} style={"swatch" in card ? { background: card.swatch, borderColor: card.swatch } : undefined}>
+              <span className={styles.cardIcon} style={"swatch" in card ? { background: card.swatchBg, borderColor: card.swatch } : undefined}>
                 {"icon" in card && <Icon>{card.icon}</Icon>}
               </span>
               <span>

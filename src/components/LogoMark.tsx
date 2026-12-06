@@ -11,7 +11,8 @@ export const LOGO_BOTTOM =
   "M18 35 C 28 43.5, 42 44, 56 37.5 C 70 31, 82 24, 91 22 C 80 20.5, 68 23.5, 56 29 C 44 34.5, 30 38.5, 18 35 Z";
 
 export function LogoMark({ variant = "light", className }: { variant?: "light" | "dark"; className?: string }) {
-  const top = variant === "dark" ? "#F3E7D6" : "#4A1F2D";
+  // No fundo claro o arco acompanha o vinho do tema (fica rosé no modo noturno).
+  const top = variant === "dark" ? "#F3E7D6" : "var(--vinho, #4A1F2D)";
   return (
     <svg viewBox={LOGO_VIEWBOX} className={className} aria-hidden="true" focusable="false">
       <defs>
@@ -21,7 +22,7 @@ export function LogoMark({ variant = "light", className }: { variant?: "light" |
           <stop offset="1" stopColor="#B8924A" />
         </linearGradient>
       </defs>
-      <path d={LOGO_TOP} fill={top} />
+      <path d={LOGO_TOP} style={{ fill: top }} />
       <path d={LOGO_BOTTOM} fill="url(#of-logo-gold)" />
     </svg>
   );

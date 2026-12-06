@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { availabilityLabel, type Availability, type Product } from "@/lib/catalog";
+import { availabilityLabel, swatchBackground, type Availability, type Product } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format";
 import { ProductPhoto } from "./ProductPhoto";
 import styles from "./ProductCard.module.css";
@@ -44,7 +44,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
             </span>
             <ul className={styles.swatches} aria-label={`${product.variants.length} ${product.variants.length === 1 ? "cor" : "cores"}`}>
               {product.variants.map((v) => (
-                <li key={v.id} title={v.colorName} style={{ background: v.swatch }} />
+                <li key={v.id} title={v.colorName} style={{ background: swatchBackground(v) }} />
               ))}
             </ul>
           </div>

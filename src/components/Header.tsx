@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { whatsappLink } from "@/lib/store";
 import { useCart } from "@/lib/cart";
 import { LogoMark } from "./LogoMark";
+import { ThemeToggle } from "./ThemeToggle";
 import styles from "./Header.module.css";
 
 const links = [
@@ -59,6 +60,8 @@ export function Header() {
             </Link>
           ))}
         </nav>
+
+        <ThemeToggle className={styles.cart} />
 
         <Link href="/carrinho" className={styles.cart} aria-label={`Carrinho, ${count} ${count === 1 ? "item" : "itens"}`}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

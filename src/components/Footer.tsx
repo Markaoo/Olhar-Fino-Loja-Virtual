@@ -6,7 +6,7 @@ import styles from "./Footer.module.css";
 export function Footer() {
   const { address } = store;
   return (
-    <footer className={styles.footer}>
+    <footer className={`tema-fixo ${styles.footer}`}>
       <div className={`container ${styles.grid}`}>
         <div>
           <p className={styles.brand}>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
-import { availabilityLabel, type Product } from "@/lib/catalog";
+import { availabilityLabel, swatchBackground, type Product } from "@/lib/catalog";
 import { addToCart } from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
 import { whatsappLink } from "@/lib/store";
@@ -81,7 +81,7 @@ export function ProductDetails({ product }: { product: Product }) {
                     setPhoto(0);
                   }}
                 />
-                <span style={{ background: v.swatch }} aria-hidden="true" />
+                <span style={{ background: swatchBackground(v) }} aria-hidden="true" />
                 <span className="visually-hidden">{v.colorName}</span>
               </label>
             ))}
