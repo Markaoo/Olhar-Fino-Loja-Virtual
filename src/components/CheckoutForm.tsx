@@ -237,7 +237,7 @@ export function CheckoutForm({ live }: { live: boolean }) {
               <label className={styles.option} data-checked={delivery === "entrega"}>
                 <input type="radio" name="delivery" checked={delivery === "entrega"} onChange={() => setDelivery("entrega")} />
                 <span>
-                  <strong>Receber em casa</strong>
+                  <strong>Receber em casa, em todo o Brasil</strong>
                   <small>O frete é combinado com a equipe pelo WhatsApp depois do pedido e pago à parte.</small>
                 </span>
                 <em className={styles.muted}>A combinar</em>

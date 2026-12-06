@@ -5,6 +5,8 @@
  * Vetor = nítido em qualquer tela e leve para carregar.
  */
 
+import { LOGO_BOTTOM, LOGO_TOP } from "../LogoMark";
+
 const GOLD = "#B8924A";
 const VINHO = "#4A1F2D";
 const VINHO_ESCURO = "#2E111A";
@@ -17,8 +19,10 @@ function BrandSignature({ x, y, scale = 1, light = true }: { x: number; y: numbe
   const ink = light ? MARFIM : VINHO;
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`}>
-      <path d="M0 34 C 22 6, 74 -2, 112 18 C 78 6, 34 10, 0 34 Z" fill={ink} />
-      <path d="M0 34 C 30 22, 68 22, 100 34 C 70 52, 30 52, 0 34 Z" fill="none" stroke={GOLD} strokeWidth="3.2" strokeLinecap="round" />
+      <g transform="translate(0 6) scale(1.08)">
+        <path d={LOGO_TOP} fill={ink} />
+        <path d={LOGO_BOTTOM} fill={GOLD} />
+      </g>
       <text x="128" y="22" fill={ink} style={{ font: "500 15px var(--font-sans, 'DM Sans', sans-serif)", letterSpacing: "0.32em" }}>
         ÓTICAS
       </text>

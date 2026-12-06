@@ -3,9 +3,9 @@ import styles from "./TrustStrip.module.css";
 /* Promessas que a loja já cumpre hoje. Não incluir prazo de garantia ou troca sem confirmação do dono. */
 const items = [
   {
-    title: "Retirada grátis na Lapa",
-    text: "Com ajuste da armação no rosto",
-    icon: <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z M12 12.2a2.6 2.6 0 1 0 0-5.2 2.6 2.6 0 0 0 0 5.2z" />,
+    title: "Entrega para todo o Brasil",
+    text: "Ou retire grátis na Lapa, com ajuste",
+    icon: <path d="M3 7h11v9H3z M14 10h4l3 3v3h-7z M7 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z M17 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z" />,
   },
   {
     title: "Receita conferida",

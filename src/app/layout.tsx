@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     template: `%s | ${store.name}`,
   },
   description:
-    "Armações de grau e óculos de sol com atendimento de ótica de bairro. Escolha online, monte suas lentes e retire na loja da Lapa, em São Paulo.",
+    "Armações de grau e óculos de sol com atendimento de ótica de bairro. Escolha online, monte suas lentes e receba em todo o Brasil, ou retire na loja da Lapa, em São Paulo.",
   // Enquanto o catálogo for de demonstração, o site não deve aparecer no Google.
   robots: { index: false, follow: false },
   openGraph: {

@@ -10,7 +10,7 @@ const steps = [
   { title: "Escolha a armação", text: "Filtre por formato, material e estilo. Todas as fotos são das armações da loja." },
   { title: "Monte suas lentes", text: "Escolha o tipo, o campo de visão e o tratamento, com simulações para comparar." },
   { title: "Pague com Pix ou cartão", text: "Pagamento pelo Mercado Pago. A receita pode ser digitada ou enviada depois." },
-  { title: "Retire na Lapa", text: "A equipe confere a receita, monta as lentes e ajusta a armação no seu rosto." },
+  { title: "Receba em casa ou retire", text: "A equipe confere a receita e monta as lentes. Enviamos para todo o Brasil, ou retire na Lapa com ajuste no rosto." },
 ];
 
 const faq = [
@@ -23,8 +23,8 @@ const faq = [
     a: "Use o guia de lentes: ele mostra a espessura de cada lente para o seu grau. Na dúvida, a gente indica pelo WhatsApp.",
   },
   {
-    q: "Como funciona a retirada?",
-    a: "Quando o pedido estiver pronto, a gente avisa. Na loja da Lapa, a equipe ajusta a armação no seu rosto sem custo.",
+    q: "Vocês entregam fora de São Paulo?",
+    a: "Sim, entregamos para todo o Brasil. O frete é combinado pelo WhatsApp depois do pedido. Se preferir, retire na loja da Lapa e a equipe ajusta a armação no seu rosto sem custo.",
   },
 ];
 
@@ -38,7 +38,7 @@ export default function HomePage() {
         <div className={styles.heroShade} aria-hidden="true" />
         <div className={`container ${styles.heroInner}`}>
           <div className={styles.heroCopy}>
-            <span className="eyebrow">Ótica na Lapa · São Paulo</span>
+            <span className="eyebrow">Ótica na Lapa · Entrega para todo o Brasil</span>
             <h1 className={styles.heroTitle}>
               Enxergue o mundo com <em>olhar fino</em>.
             </h1>

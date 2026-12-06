@@ -9,7 +9,7 @@ export function Footer() {
       <div className={`container ${styles.grid}`}>
         <div>
           <p className={styles.brand}>Olhar Fino</p>
-          <p className={styles.small}>Ótica de bairro na Lapa, agora também online.</p>
+          <p className={styles.small}>Ótica de bairro na Lapa, com entrega para todo o Brasil.</p>
           <p className={styles.small}>Pagamento por Pix ou cartão de crédito, processado pelo Mercado Pago.</p>
         </div>
 

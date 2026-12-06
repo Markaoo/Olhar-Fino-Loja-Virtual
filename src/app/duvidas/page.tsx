@@ -5,7 +5,7 @@ import styles from "../texto.module.css";
 
 export const metadata: Metadata = {
   title: "Dúvidas frequentes",
-  description: "Como comprar óculos de grau pelo site, enviar a receita, pagar com Pix ou cartão e retirar na loja da Lapa.",
+  description: "Como comprar óculos de grau pelo site, enviar a receita, pagar com Pix ou cartão e receber em todo o Brasil ou retirar na loja da Lapa.",
 };
 
 /*
@@ -74,7 +74,7 @@ const groups: { title: string; items: { q: string; a: React.ReactNode }[] }[] = 
       },
       {
         q: "Vocês entregam?",
-        a: "Sim. Escolha “Receber em casa” no checkout. O frete é combinado com a equipe pelo WhatsApp depois do pedido e pago à parte. O cálculo automático de frete vai entrar no site em breve.",
+        a: "Sim, para todo o Brasil. Escolha “Receber em casa” no checkout. O frete é combinado com a equipe pelo WhatsApp depois do pedido e pago à parte. O cálculo automático de frete vai entrar no site em breve.",
       },
       {
         q: "Quanto tempo demora?",
