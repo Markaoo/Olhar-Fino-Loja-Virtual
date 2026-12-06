@@ -149,6 +149,93 @@
   color: var(--vinho);
 }
 
+.progress {
+  display: flex;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 1.25rem 0 1rem;
+  font-size: 0.82rem;
+  color: var(--grafite-suave);
+  counter-reset: step;
+}
+.progress li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  counter-increment: step;
+}
+.progress li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--areia);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.progress li + li::after {
+  order: -1;
+  content: "";
+  width: 18px;
+  height: 1px;
+  background: var(--areia);
+}
+.progress li[data-done="true"]::before {
+  content: "✓";
+  background: var(--ok);
+  border-color: var(--ok);
+  color: var(--branco);
+}
+.progress li[data-current="true"] {
+  color: var(--vinho);
+  font-weight: 600;
+}
+.progress li[data-current="true"]::before {
+  background: var(--vinho);
+  border-color: var(--vinho);
+  color: var(--marfim);
+}
+
+.cepHint {
+  align-self: end;
+  margin: 0 0 0.9rem;
+  font-size: 0.86rem;
+  color: var(--grafite-suave);
+}
+.cepHint a {
+  color: var(--vinho);
+}
+
+.muted {
+  color: var(--grafite-suave) !important;
+}
+
+.payIcon {
+  width: 30px;
+  height: 30px;
+  color: var(--nogueira);
+}
+
+.secure {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 1rem 0 0;
+  font-size: 0.86rem;
+  color: var(--ok);
+}
+
+.serverError {
+  background: #fbeceb;
+  color: #8c1d18;
+  border-radius: var(--radius-sm);
+  padding: 0.7rem 0.9rem;
+  font-size: 0.9rem;
+}
+
 @media (min-width: 640px) {
   .fields {
     grid-template-columns: 1fr 1fr;

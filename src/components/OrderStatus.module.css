@@ -1,0 +1,215 @@
+.narrow {
+  max-width: 720px;
+}
+
+.ref {
+  font-size: 1.05rem;
+}
+.total {
+  font-size: 1.1rem;
+}
+
+.panel {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  background: var(--branco);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.5rem;
+  margin: 1.5rem 0;
+}
+.panel p {
+  margin: 0;
+}
+
+.demoTag {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: var(--grafite);
+  color: var(--marfim);
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+}
+
+.howto {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.qr {
+  width: 240px;
+  height: 240px;
+  border: 1px solid var(--areia);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem;
+  background: #fff;
+}
+
+.fakeQr {
+  position: relative;
+  width: 200px;
+  padding: 0.8rem;
+  border: 1px dashed var(--areia);
+  border-radius: var(--radius-sm);
+  background: #fff;
+}
+.fakeQr svg {
+  fill: var(--grafite);
+  opacity: 0.25;
+}
+.fakeQr span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  color: var(--vinho);
+}
+
+.copy {
+  display: grid;
+  gap: 0.5rem;
+  width: 100%;
+}
+.copy label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.copy textarea {
+  width: 100%;
+  font: 0.82rem/1.4 ui-monospace, monospace;
+  padding: 0.7rem;
+  border: 1.5px solid var(--areia);
+  border-radius: var(--radius-sm);
+  resize: none;
+  word-break: break-all;
+}
+.copy button {
+  justify-self: start;
+}
+
+.waiting {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--grafite-suave);
+}
+
+.spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--areia);
+  border-top-color: var(--vinho);
+  border-radius: 50%;
+  vertical-align: -3px;
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.success svg {
+  width: 64px;
+  height: 64px;
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  margin-bottom: 1rem;
+}
+.success circle {
+  stroke: var(--ok);
+  stroke-dasharray: 151;
+  stroke-dashoffset: 151;
+  animation: draw 0.6s ease forwards;
+}
+.success path {
+  stroke: var(--ok);
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: draw 0.4s 0.5s ease forwards;
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.next {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1.5rem 0;
+  padding-left: 1.2rem;
+}
+
+.small {
+  font-size: 0.86rem;
+  color: var(--grafite-suave);
+  margin-top: 0.6rem;
+}
+
+.link {
+  display: inline-block;
+  margin-top: 1.25rem;
+  color: var(--vinho);
+  font-weight: 600;
+}
+
+.items {
+  margin-top: 2.5rem;
+  border-top: 1px solid var(--areia-clara);
+  padding-top: 1.5rem;
+}
+.items h2 {
+  font-size: 1.6rem;
+}
+.items > ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 1rem;
+}
+.items > ul > li {
+  display: grid;
+  grid-template-columns: 72px 1fr auto;
+  gap: 1rem;
+  align-items: start;
+}
+.thumb {
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.itemName {
+  margin: 0 0 0.2rem;
+  font-weight: 600;
+}
+.itemLines {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--grafite-suave);
+}
+.itemPrice {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.itemsTotal {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 1rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--areia-clara);
+  font-size: 1.1rem;
+  color: var(--vinho);
+}
