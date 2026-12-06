@@ -7,12 +7,18 @@ import { products } from "@/lib/catalog";
 import { store, whatsappLink } from "@/lib/store";
 import styles from "./page.module.css";
 
-/* Fotos reais das armações da loja. */
+/* Fotos de campanha (4:5). A segunda aparece ao passar o mouse. */
 const categories = [
-  { label: "Óculos de grau", href: "/catalogo?categoria=grau", image: "/produtos/aurora-1.jpg" },
-  { label: "Óculos de sol", href: "/catalogo?categoria=sol", image: "/produtos/jundiai-1.jpg" },
-  { label: "Gatinho", href: "/catalogo?formato=gatinho", image: "/produtos/pompeia-1.jpg" },
-  { label: "Quadrados", href: "/catalogo?formato=quadrado", image: "/produtos/anastacio-1.jpg" },
+  {
+    label: "Óculos de grau",
+    href: "/catalogo?categoria=grau",
+    images: ["/campanha/categoria-grau-1.webp", "/campanha/categoria-grau-2.webp"],
+  },
+  {
+    label: "Óculos de sol",
+    href: "/catalogo?categoria=sol",
+    images: ["/campanha/categoria-sol-1.webp", "/campanha/categoria-sol-2.webp"],
+  },
 ];
 
 const steps = [
@@ -64,23 +70,9 @@ export default function HomePage() {
             />
           </picture>
         </div>
-        <div className={`container ${styles.heroInner}`}>
-          <div className={styles.heroCopy}>
-            <span className="eyebrow">Ótica na Lapa · Entrega para todo o Brasil</span>
-            <p className={styles.mobileSlogan} aria-hidden="true">A elegância começa no olhar.</p>
-            <p className={styles.heroText}>
-              Armações de grau e óculos de sol escolhidos a dedo, lentes montadas por quem entende e o cuidado de ótica de bairro, agora também online.
-            </p>
-            <div className={styles.heroActions}>
-              <Link href="/catalogo" className="btn btn-primary">
-                Ver armações
-              </Link>
-              <Link href="/lentes" className="btn btn-outline">
-                Guia de lentes
-              </Link>
-            </div>
-          </div>
-        </div>
+        <p className={`container ${styles.mobileSlogan}`} aria-hidden="true">
+          A elegância começa no olhar.
+        </p>
       </section>
 
       <TrustStrip />
@@ -94,7 +86,9 @@ export default function HomePage() {
             <li key={c.href}>
               <Link href={c.href} className={styles.category}>
                 <span className={styles.categoryPhoto}>
-                  <Image src={c.image} alt="" fill sizes="(max-width: 899px) 50vw, 270px" />
+                  {c.images.map((src) => (
+                    <Image key={src} src={src} alt="" fill sizes="(max-width: 1179px) 50vw, 580px" />
+                  ))}
                 </span>
                 <span className={styles.categoryLabel}>
                   {c.label}
