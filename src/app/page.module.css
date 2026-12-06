@@ -11,6 +11,18 @@
   display: block;
   width: 100%;
   height: auto;
+  animation: hero-settle 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+/* A foto "assenta" ao abrir a página: começa um pouco ampliada e volta ao tamanho. */
+@keyframes hero-settle {
+  from {
+    opacity: 0.6;
+    scale: 1.045;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
 }
 .mobileSlogan {
   display: none;

@@ -81,7 +81,7 @@ export default function HomePage() {
         <h2 id="categorias" className="visually-hidden">
           Categorias
         </h2>
-        <ul className={styles.categories}>
+        <ul className={styles.categories} data-reveal-stagger>
           {categories.map((c) => (
             <li key={c.href}>
               <Link href={c.href} className={styles.category}>
@@ -103,7 +103,7 @@ export default function HomePage() {
       </section>
 
       <section className="container" aria-labelledby="destaques">
-        <div className={styles.sectionHead}>
+        <div className={styles.sectionHead} data-reveal>
           <div>
             <span className="eyebrow">Destaques</span>
             <h2 id="destaques">Escolhidos da vitrine</h2>
@@ -112,7 +112,7 @@ export default function HomePage() {
             Ver todos
           </Link>
         </div>
-        <div className={styles.featured}>
+        <div className={styles.featured} data-reveal-stagger>
           {featured.map((product) => (
             <ProductCard key={product.slug} product={product} priority />
           ))}
@@ -120,7 +120,7 @@ export default function HomePage() {
       </section>
 
       <section className="container section" aria-labelledby="guia">
-        <div className={styles.guide}>
+        <div className={styles.guide} data-reveal-stagger>
           <div className={styles.guideArt}>
             <ClarityScene className={styles.guideSvg} />
           </div>
@@ -146,9 +146,11 @@ export default function HomePage() {
 
       <section id="como-funciona" className={styles.howBand} aria-labelledby="como-funciona-titulo">
         <div className="container section">
-          <span className="eyebrow">Como funciona</span>
-          <h2 id="como-funciona-titulo">Do site ao seu rosto</h2>
-          <ol className={styles.steps}>
+          <div data-reveal>
+            <span className="eyebrow">Como funciona</span>
+            <h2 id="como-funciona-titulo">Do site ao seu rosto</h2>
+          </div>
+          <ol className={styles.steps} data-reveal-stagger>
             {steps.map((step, index) => (
               <li key={step.title} className={styles.step}>
                 <span className={styles.stepNumber}>{index + 1}</span>
@@ -161,7 +163,7 @@ export default function HomePage() {
       </section>
 
       <section className="container section" aria-labelledby="duvidas-titulo">
-        <div className={styles.faqGrid}>
+        <div className={styles.faqGrid} data-reveal-stagger>
           <div>
             <span className="eyebrow">Dúvidas</span>
             <h2 id="duvidas-titulo">Perguntas frequentes</h2>
@@ -182,7 +184,7 @@ export default function HomePage() {
       </section>
 
       <section id="loja" className={styles.storeBand} aria-labelledby="loja-titulo">
-        <div className={`container ${styles.storeGrid}`}>
+        <div className={`container ${styles.storeGrid}`} data-reveal-stagger>
           <div>
             <span className={`eyebrow ${styles.storeEyebrow}`}>Venha provar</span>
             <h2 id="loja-titulo" className={styles.storeTitle}>
