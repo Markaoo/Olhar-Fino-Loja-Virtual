@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import { ClarityScene } from "@/components/art/Scenes";
 import { ProductCard } from "@/components/ProductCard";
 import { TrustStrip } from "@/components/TrustStrip";
@@ -43,6 +43,24 @@ const faq = [
   },
 ];
 
+/*
+ * Campanha com direção de arte (uma composição por tela). Os originais pesam
+ * ~1,4 MB; o otimizador do Next entrega WebP/AVIF na largura da tela, com
+ * qualidade alta para manter a nitidez.
+ */
+const heroCommon = {
+  alt: "Marcos com armação de acetato cinza translúcido, em um jardim com luz natural.",
+  quality: 90,
+  sizes: "100vw",
+  // Sem "priority": o preload dela não respeita o <source> e baixaria as duas versões no celular.
+  loading: "eager" as const,
+  fetchPriority: "high" as const,
+};
+const { props: heroDesktop } = getImageProps({ ...heroCommon, src: "/campanha/olhar-fino-desktop-original.webp", width: 1942, height: 809 });
+const {
+  props: { srcSet: heroMobileSrcSet },
+} = getImageProps({ ...heroCommon, src: "/campanha/olhar-fino-mobile.webp", width: 1122, height: 1402 });
+
 export default function HomePage() {
   const featured = products.slice(0, 4);
 
@@ -52,22 +70,9 @@ export default function HomePage() {
         <h1 id="campanha-titulo" className="visually-hidden">Olhar Fino — A elegância começa no olhar.</h1>
         <div className={styles.heroPhoto}>
           <picture>
-            <source
-              media="(max-width: 599px)"
-              srcSet="/campanha/olhar-fino-mobile.webp"
-              width={1122}
-              height={1402}
-            />
-            <Image
-              src="/campanha/olhar-fino-desktop-original.webp"
-              alt="Marcos com armação de acetato cinza translúcido, em um jardim com luz natural."
-              width={1942}
-              height={809}
-              unoptimized
-              loading="eager"
-              fetchPriority="high"
-              className={styles.heroArt}
-            />
+            <source media="(max-width: 599px)" srcSet={heroMobileSrcSet} sizes="100vw" width={1122} height={1402} />
+            {/* eslint-disable-next-line @next/next/no-img-element -- props vêm do getImageProps (otimizado) */}
+            <img {...heroDesktop} className={styles.heroArt} />
           </picture>
         </div>
         <p className={`container ${styles.mobileSlogan}`} aria-hidden="true">
@@ -112,9 +117,9 @@ export default function HomePage() {
             Ver todos
           </Link>
         </div>
-        <div className={styles.featured} data-reveal-stagger>
+        <div className="product-grid" data-reveal-stagger>
           {featured.map((product) => (
-            <ProductCard key={product.slug} product={product} priority />
+            <ProductCard key={product.slug} product={product} />
           ))}
         </div>
       </section>

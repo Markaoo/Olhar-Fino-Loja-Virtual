@@ -18,7 +18,13 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { slug } = await params;
   const product = getProduct(slug);
   if (!product) return {};
-  return { title: product.name, description: product.description };
+  const photo = product.variants[0].images[0];
+  return {
+    title: product.name,
+    description: product.description,
+    // No WhatsApp, o link do produto mostra a foto da própria armação.
+    openGraph: photo ? { title: `${product.name} | Óticas Olhar Fino`, description: product.description, images: [{ url: photo, width: 1000, height: 1000 }] } : undefined,
+  };
 }
 
 export default async function ProductPage({ params }: { params: Promise<Params> }) {
@@ -44,7 +50,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
       {related.length > 0 && (
         <section style={{ marginTop: "4.5rem" }} aria-labelledby="relacionados">
           <h2 id="relacionados">Você também pode gostar</h2>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: "1.25rem" }}>
+          <div className="product-grid">
             {related.map((item) => (
               <ProductCard key={item.slug} product={item} />
             ))}

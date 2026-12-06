@@ -13,6 +13,8 @@ import { ScrollReveal } from "@/components/ScrollReveal";
 import { store } from "@/lib/store";
 
 export const metadata: Metadata = {
+  // Endereço público, para os links da prévia (og:image) saírem completos.
+  metadataBase: new URL(process.env.SITE_URL ?? "https://olhar-fino-loja-virtual.vercel.app"),
   title: {
     default: `${store.name} | Óculos de grau e de sol na Lapa`,
     template: `%s | ${store.name}`,
