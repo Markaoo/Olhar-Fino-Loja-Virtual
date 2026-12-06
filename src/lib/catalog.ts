@@ -1,0 +1,258 @@
+import { normalize } from "./format";
+
+/*
+ * CATÁLOGO PROVISÓRIO
+ * As armações e as fotos são reais, da loja. As fotos foram padronizadas com
+ * scripts/padronizar_fotos.py. Os nomes são provisórios. PREÇOS e
+ * DISPONIBILIDADE ainda são de demonstração e precisam vir do sistema da loja.
+ * As medidas saem da gravação na haste quando dá para ler na foto; null = confirmar.
+ * Os produtos reais vão vir do Supabase (ver docs/DECISOES.md).
+ */
+
+export const FRAME_SHAPES = ["gatinho", "quadrado", "retangular", "redondo", "oval"] as const;
+export type FrameShape = (typeof FRAME_SHAPES)[number];
+
+export const MATERIALS = ["acetato", "nylon", "metal", "misto"] as const;
+export type Material = (typeof MATERIALS)[number];
+
+export const CATEGORIES = ["grau", "sol"] as const;
+export type Category = (typeof CATEGORIES)[number];
+
+export const AUDIENCES = ["feminino", "masculino", "unissex"] as const;
+export type Audience = (typeof AUDIENCES)[number];
+
+export type Availability = "disponivel" | "ultimas" | "encomenda";
+
+export interface Variant {
+  id: string;
+  colorName: string;
+  /** Cor da armação para a amostra (bolinha). */
+  swatch: string;
+  availability: Availability;
+  /** Fotos em /public, a primeira é a principal. */
+  images: string[];
+}
+
+export interface Product {
+  slug: string;
+  name: string;
+  /** Referência gravada na haste (para cruzar com o estoque). */
+  ref?: string;
+  category: Category;
+  shape: FrameShape;
+  material: Material;
+  audience: Audience;
+  priceCents: number;
+  /** Medidas da armação em mm; null quando ainda não conferidas. */
+  measurements: { lens: number; bridge: number; temple: number } | null;
+  description: string;
+  variants: Variant[];
+  /** Preço e estoque ainda de demonstração. */
+  demo: boolean;
+}
+
+export const availabilityLabel: Record<Availability, string> = {
+  disponivel: "Disponível na loja",
+  ultimas: "Últimas unidades",
+  encomenda: "Sob encomenda",
+};
+
+const img = (...names: string[]) => names.map((n) => `/produtos/${n}.jpg`);
+const p = (product: Omit<Product, "demo">): Product => ({ ...product, demo: true });
+
+export const products: Product[] = [
+  p({
+    slug: "perdizes-gatinho-azul-tartaruga",
+    name: "Perdizes",
+    category: "grau",
+    shape: "gatinho",
+    material: "acetato",
+    audience: "feminino",
+    priceCents: 34990,
+    measurements: null,
+    description: "Gatinho encorpado em acetato tartaruga com as pontas em azul royal. Para quem gosta de óculos que chamam atenção.",
+    variants: [{ id: "perdizes-azul-tartaruga", colorName: "Azul com tartaruga", swatch: "#2457B3", availability: "disponivel", images: img("perdizes-1", "perdizes-2") }],
+  }),
+  p({
+    slug: "lapa-gatinho-meio-aro",
+    name: "Lapa",
+    ref: "BS83077",
+    category: "grau",
+    shape: "gatinho",
+    material: "misto",
+    audience: "feminino",
+    priceCents: 29990,
+    measurements: { lens: 53, bridge: 16, temple: 140 },
+    description: "Meio aro com a parte de cima em preto e ponte dourada com plaquetas. Leve, elegante e discreto.",
+    variants: [{ id: "lapa-preto-dourado", colorName: "Preto com dourado", swatch: "#1F1B1A", availability: "disponivel", images: img("lapa-1", "lapa-2") }],
+  }),
+  p({
+    slug: "sumare-degrade-verde-rosa",
+    name: "Sumaré",
+    ref: "ISA3342",
+    category: "grau",
+    shape: "quadrado",
+    material: "acetato",
+    audience: "feminino",
+    priceCents: 27990,
+    measurements: { lens: 53, bridge: 18, temple: 143 },
+    description: "Degradê do verde-petróleo ao rosé, com as pontas levemente erguidas. Cor sem exagero.",
+    variants: [{ id: "sumare-verde-rosa", colorName: "Verde com rosé", swatch: "#1F5E5B", availability: "disponivel", images: img("sumare-1") }],
+  }),
+  p({
+    slug: "barao-gatinho-preto",
+    name: "Barão",
+    ref: "VS2295",
+    category: "grau",
+    shape: "gatinho",
+    material: "acetato",
+    audience: "feminino",
+    priceCents: 24990,
+    measurements: { lens: 51, bridge: 18, temple: 135 },
+    description: "Gatinho clássico em preto brilhante. Combina com tudo e valoriza o olhar.",
+    variants: [{ id: "barao-preto", colorName: "Preto", swatch: "#141212", availability: "disponivel", images: img("barao-1", "barao-2") }],
+  }),
+  p({
+    slug: "anastacio-quadrado-champanhe",
+    name: "Anastácio",
+    category: "grau",
+    shape: "quadrado",
+    material: "acetato",
+    audience: "unissex",
+    priceCents: 26990,
+    measurements: null,
+    description: "Quadrado em acetato translúcido champanhe, da D'Lucca. Clarinho no rosto e fácil de usar.",
+    variants: [{ id: "anastacio-champanhe", colorName: "Champanhe translúcido", swatch: "#C9A884", availability: "disponivel", images: img("anastacio-1", "anastacio-2") }],
+  }),
+  p({
+    slug: "pinheiros-quadrado-cristal",
+    name: "Pinheiros",
+    ref: "LG3001",
+    category: "grau",
+    shape: "quadrado",
+    material: "acetato",
+    audience: "unissex",
+    priceCents: 26990,
+    measurements: { lens: 54, bridge: 18, temple: 145 },
+    description: "Quadrado em cinza cristal com detalhe preto nos cantos e hastes trabalhadas, da D'Lucca.",
+    variants: [{ id: "pinheiros-cristal", colorName: "Cinza cristal", swatch: "#9C9A96", availability: "ultimas", images: img("pinheiros-1", "pinheiros-2") }],
+  }),
+  p({
+    slug: "aurora-gatinho-fume",
+    name: "Aurora",
+    ref: "68297",
+    category: "grau",
+    shape: "gatinho",
+    material: "nylon",
+    audience: "feminino",
+    priceCents: 22990,
+    measurements: { lens: 55, bridge: 17, temple: 145 },
+    description: "Gatinho translúcido em fumê acinzentado, com hastes de metal. Leve, em nylon.",
+    variants: [{ id: "aurora-fume", colorName: "Fumê translúcido", swatch: "#8D8580", availability: "disponivel", images: img("aurora-1", "aurora-2") }],
+  }),
+  p({
+    slug: "pompeia-gatinho-verde",
+    name: "Pompeia",
+    category: "grau",
+    shape: "gatinho",
+    material: "nylon",
+    audience: "feminino",
+    priceCents: 24990,
+    measurements: null,
+    description: "Gatinho em verde esmeralda, com hastes de metal trabalhado. Um verde fechado e sofisticado.",
+    variants: [{ id: "pompeia-verde", colorName: "Verde esmeralda", swatch: "#1D4A3A", availability: "disponivel", images: img("pompeia-1", "pompeia-2") }],
+  }),
+  p({
+    slug: "vila-gatinho-azul-marinho",
+    name: "Vila",
+    category: "grau",
+    shape: "gatinho",
+    material: "acetato",
+    audience: "feminino",
+    priceCents: 23990,
+    measurements: { lens: 55, bridge: 18, temple: 145 },
+    description: "Gatinho em azul-marinho bem escuro, quase preto. Discreto de longe e diferente de perto.",
+    variants: [{ id: "vila-marinho", colorName: "Azul-marinho", swatch: "#1B2340", availability: "disponivel", images: img("vila-1") }],
+  }),
+  p({
+    slug: "vila-romana-gatinho-degrade",
+    name: "Vila Romana",
+    ref: "SA3014",
+    category: "grau",
+    shape: "gatinho",
+    material: "acetato",
+    audience: "feminino",
+    priceCents: 23990,
+    measurements: { lens: 51, bridge: 17, temple: 144 },
+    description: "Gatinho marcado com degradê do preto para o transparente. Dá força ao olhar sem pesar.",
+    variants: [{ id: "vila-romana-degrade", colorName: "Preto degradê", swatch: "#3A3533", availability: "ultimas", images: img("vila-romana-1") }],
+  }),
+  p({
+    slug: "jundiai-oval-sem-aro",
+    name: "Jundiaí",
+    category: "sol",
+    shape: "oval",
+    material: "metal",
+    audience: "unissex",
+    priceCents: 21990,
+    measurements: null,
+    description: "Óculos de sol oval sem aro, com ponte e hastes douradas e lente degradê. Tendência que vai com tudo.",
+    variants: [{ id: "jundiai-dourado", colorName: "Dourado com lente degradê", swatch: "#B8924A", availability: "disponivel", images: img("jundiai-1", "jundiai-2") }],
+  }),
+];
+
+export function getProduct(slug: string): Product | undefined {
+  return products.find((item) => item.slug === slug);
+}
+
+export function getRelated(product: Product, limit = 3): Product[] {
+  return products
+    .filter((item) => item.slug !== product.slug)
+    .sort(
+      (a, b) =>
+        Number(b.category === product.category) * 2 + Number(b.shape === product.shape) -
+        (Number(a.category === product.category) * 2 + Number(a.shape === product.shape)),
+    )
+    .slice(0, limit);
+}
+
+export type SortKey = "relevancia" | "menor-preco" | "maior-preco" | "nome";
+
+export interface CatalogFilters {
+  q: string;
+  category: Category | "";
+  shapes: FrameShape[];
+  materials: Material[];
+  audience: Audience | "";
+  maxPriceCents: number | null;
+  sort: SortKey;
+}
+
+export function filterProducts(list: Product[], f: CatalogFilters): Product[] {
+  const q = normalize(f.q);
+  const result = list.filter((item) => {
+    if (f.category && item.category !== f.category) return false;
+    if (f.shapes.length && !f.shapes.includes(item.shape)) return false;
+    if (f.materials.length && !f.materials.includes(item.material)) return false;
+    if (f.audience && item.audience !== f.audience && item.audience !== "unissex") return false;
+    if (f.maxPriceCents !== null && item.priceCents > f.maxPriceCents) return false;
+    if (q) {
+      const haystack = normalize(
+        [item.name, item.ref ?? "", item.shape, item.material, item.category, item.description, ...item.variants.map((v) => v.colorName)].join(" "),
+      );
+      if (!q.split(/\s+/).every((word) => haystack.includes(word))) return false;
+    }
+    return true;
+  });
+
+  switch (f.sort) {
+    case "menor-preco":
+      return result.sort((a, b) => a.priceCents - b.priceCents);
+    case "maior-preco":
+      return result.sort((a, b) => b.priceCents - a.priceCents);
+    case "nome":
+      return result.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+    default:
+      return result;
+  }
+}
