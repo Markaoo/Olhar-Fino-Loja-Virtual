@@ -82,3 +82,42 @@
   border-radius: 50%;
   border: 1px solid rgb(41 37 36 / 20%);
 }
+
+/* Cartão compacto quando há 2 por linha no celular */
+@media (max-width: 699px) {
+  .card {
+    border-radius: var(--radius-sm);
+  }
+  .media {
+    padding: 0.4rem 0.4rem 0;
+  }
+  .hover {
+    display: none;
+  }
+  .body {
+    padding: 0.6rem 0.7rem 0.8rem;
+  }
+  .meta {
+    display: none;
+  }
+  .name {
+    font-size: 1.3rem;
+    margin-bottom: 0.25rem;
+  }
+  .row {
+    margin-bottom: 0.35rem;
+  }
+  .price {
+    font-size: 0.98rem;
+  }
+  .demo {
+    font-size: 0.62rem;
+  }
+  .swatches li {
+    width: 11px;
+    height: 11px;
+  }
+  .card :global(.availability) {
+    font-size: 0.76rem;
+  }
+}

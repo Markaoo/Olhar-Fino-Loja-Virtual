@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { CartLine } from "@/components/CartLine";
+import { ProductCard } from "@/components/ProductCard";
+import { products } from "@/lib/catalog";
 import { removeFromCart, useCart } from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
 import styles from "./carrinho.module.css";
@@ -13,12 +15,22 @@ export default function CartPage() {
     <div className="container section" style={{ paddingTop: "2.5rem" }}>
       <h1>Seu carrinho</h1>
       {items.length === 0 ? (
-        <div className={styles.empty}>
-          <p className="muted">Seu carrinho está vazio.</p>
-          <Link href="/catalogo" className="btn btn-primary">
-            Ver armações
-          </Link>
-        </div>
+        <>
+          <div className={styles.empty}>
+            <p className="muted">Seu carrinho está vazio.</p>
+            <Link href="/catalogo" className="btn btn-primary">
+              Ver armações
+            </Link>
+          </div>
+          <section className={styles.suggestions} aria-labelledby="sugestoes">
+            <h2 id="sugestoes">Escolhidos da vitrine</h2>
+            <div className="product-grid">
+              {products.slice(0, 4).map((product) => (
+                <ProductCard key={product.slug} product={product} />
+              ))}
+            </div>
+          </section>
+        </>
       ) : (
         <div className={styles.grid}>
           <ul className={styles.list}>

@@ -144,17 +144,26 @@
 .results {
   grid-area: results;
 }
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 1.25rem;
-}
-
 .empty {
   text-align: center;
   padding: 3rem 1rem;
   background: var(--branco);
   border-radius: var(--radius);
+}
+
+/* No celular, filtros, contagem e ordenação cabem numa linha só */
+@media (max-width: 599px) {
+  .toolbar {
+    gap: 0.6rem;
+  }
+  .sort span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
 }
 
 @media (min-width: 960px) {
