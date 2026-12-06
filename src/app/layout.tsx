@@ -10,6 +10,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { WhatsAppFloat } from "@/components/WhatsAppFloat";
 import { ScrollReveal } from "@/components/ScrollReveal";
+import { themeScript } from "@/components/ThemeToggle";
 import { store } from "@/lib/store";
 
 export const metadata: Metadata = {
@@ -52,7 +53,11 @@ const localBusiness = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="pt-BR">
+    // suppressHydrationWarning: o script do tema marca o <html> antes do React.
+    <html lang="pt-BR" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body>
         <a className="skip-link" href="#conteudo">
           Pular para o conteúdo

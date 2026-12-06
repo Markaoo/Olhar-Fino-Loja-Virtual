@@ -188,7 +188,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="loja" className={styles.storeBand} aria-labelledby="loja-titulo">
+      <section id="loja" className={`tema-fixo ${styles.storeBand}`} aria-labelledby="loja-titulo">
         <div className={`container ${styles.storeGrid}`} data-reveal-stagger>
           <div>
             <span className={`eyebrow ${styles.storeEyebrow}`}>Venha provar</span>

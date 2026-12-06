@@ -1,4 +1,6 @@
-:root {
+/* Paleta clara. ".tema-fixo" mantém a paleta clara em faixas que já são escuras (rodapé, loja), também no modo noturno. */
+:root,
+.tema-fixo {
   --vinho: #4a1f2d;
   --vinho-escuro: #36151f;
   --nogueira: #76523d;
@@ -19,6 +21,32 @@
   --shadow: 0 1px 2px rgb(41 37 36 / 6%), 0 8px 24px rgb(41 37 36 / 7%);
   --max: 1180px;
   --gutter: clamp(1rem, 4vw, 2rem);
+  color-scheme: light;
+}
+
+/* Modo noturno: fundo grafite quente, texto marfim e o vinho vira um rosé claro para dar contraste. */
+[data-theme="dark"] {
+  --vinho: #e8bfae;
+  --vinho-escuro: #f3d3c6;
+  --nogueira: #d4ab86;
+  --areia: #463a36;
+  --areia-clara: #2b2224;
+  --marfim: #141011;
+  --grafite: #eee6dd;
+  --grafite-suave: #b4a9a1;
+  --branco: #1e1718;
+  --ok: #73c693;
+  --alerta: #e3b562;
+  --shadow: 0 1px 2px rgb(0 0 0 / 35%), 0 8px 24px rgb(0 0 0 / 30%);
+  color-scheme: dark;
+}
+[data-theme="dark"] .tema-fixo {
+  color-scheme: light;
+}
+/* Troca de tema suave, sem animar a página inteira no carregamento. */
+html.tema-trocando,
+html.tema-trocando * {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease !important;
 }
 
 *,
