@@ -18,17 +18,22 @@ Funcionalidades implementadas, com dados **de demonstração**:
 
 | Funcionalidade | Estado |
 |---|---|
-| Home institucional (destaques, como funciona, loja) | Pronta, validada no navegador (desktop e celular) |
-| Navegação responsiva com menu mobile | Pronta, validada |
+| Home com ilustrações da marca (cenas na natureza com "Olhar Fino"), destaques, como funciona e a loja | Pronta, validada (desktop e celular). Ilustrações em SVG, **não são fotos de produto** |
+| Navegação responsiva, rodapé, faixa de confiança e botão fixo do WhatsApp | Pronta, validada |
 | Catálogo com busca, filtros (tipo, formato, material, estilo, preço) e ordenação, salvos na URL | Pronto, validado com dados de demonstração |
 | Página de produto com cores, medidas e disponibilidade | Pronta, validada com dados de demonstração |
 | Logo em vetor (cabeçalho e ícone da aba) | Pronto, redesenhado a partir do logo enviado |
-| Escolha de lentes em etapas (com grau, sem grau, leitura, só armação; multifocal com campo de visão; tratamentos; receita digitada com validação) | Pronta, validada no navegador. **Preços de lente provisórios** |
+| Escolha de lentes em etapas (com grau, sem grau, leitura, só armação; multifocal com campo de visão; tratamentos; receita digitada com validação), com "saiba mais" interativo em cada etapa | Pronta, validada no navegador. **Preços de lente provisórios** |
+| Guia de lentes `/lentes`: comparador de espessura pelo grau, zonas do multifocal, simulador de tratamentos (antirreflexo, filtro azul, fotossensível) e "como ler a receita" | Pronto, validado (desktop e celular) |
 | Carrinho salvo no navegador | Pronto, validado |
-| Checkout (dados, retirada ou entrega, Pix ou cartão) | Interface pronta e validada. **Não registra pedido nem cobra**: conclui pelo WhatsApp |
+| Checkout: dados, retirada ou entrega (endereço preenchido pelo CEP via ViaCEP), Pix ou cartão | Pronto e validado em modo demonstração. Com o token do Mercado Pago, cobra de verdade (ou em teste, com token de teste) |
+| Pix: QR Code e copia e cola na tela, conferência automática do pagamento | Pronto. Falta testar com token de teste do Mercado Pago |
+| Cartão: ambiente seguro do Mercado Pago (Checkout Pro), até 12x | Pronto. Falta testar com token de teste do Mercado Pago |
+| Página do pedido `/pedido/[ref]`: situação do pagamento, resumo e envio da receita/pedido pelo WhatsApp | Pronta, validada em modo demonstração |
+| Dúvidas frequentes `/duvidas` e Privacidade `/privacidade` | Prontas. **Privacidade é rascunho para revisão do dono** |
+| Armações reais com fotos padronizadas (11 modelos, 19 fotos) | Prontas, validadas. **Nomes, preços e estoque provisórios**; algumas medidas a confirmar. **As fotos de `public/produtos/` ainda precisam ser enviadas ao GitHub** (arquivos binários) |
 | Produtos reais (Supabase) | Pendente: migração proposta em `docs/DECISOES.md`, aguardando aprovação |
-| Armações reais com fotos padronizadas (11 modelos, 19 fotos) | Prontas, validadas. **Nomes, preços e estoque provisórios**; algumas medidas a confirmar |
-| Pagamento online (gateway em sandbox) e pedidos no banco | Pendente |
+| Pedidos gravados no banco e enviados ao sistema interno | Pendente: depende da aprovação do schema `store`. Hoje o pedido fica só no Mercado Pago e no navegador do cliente |
 | Envio de foto/PDF da receita, frete automático | Pendente |
 | Provador virtual | Pendente (última etapa) |
 
@@ -44,12 +49,43 @@ npm run dev        # http://localhost:3000
 npm run build      # build de produção (também confere os tipos)
 ```
 
-Estrutura:
+Sem variáveis de ambiente, o checkout roda em **modo demonstração**: nada é cobrado e a página do pedido mostra o fluxo completo com um QR Code de exemplo.
 
-- `src/app` — páginas (home, `/catalogo`, `/produto/[slug]`, `/carrinho`, `/checkout`)
-- `src/components` — cabeçalho, rodapé, cards, catálogo, detalhes do produto e fluxo de lentes
+## Ligar o Mercado Pago
+
+As credenciais ficam só nas variáveis de ambiente do servidor (Vercel → Settings → Environment Variables, ou `.env.local` no computador). Nunca no código nem no repositório.
+
+| Variável | O que é |
+|---|---|
+| `MP_ACCESS_TOKEN` | Access Token do Mercado Pago (Suas integrações → sua aplicação → Credenciais). Use o **de teste** primeiro |
+| `SITE_URL` | Endereço público do site, ex.: `https://olhar-fino.vercel.app`. Usado na volta do cartão e no webhook |
+
+Webhook (painel do Mercado Pago → Suas integrações → Webhooks):
+
+- URL: `https://<site>/api/webhooks/mercadopago`
+- Eventos: **Pagamentos** e **Order (Mercado Pago)**
+
+O aviso do webhook nunca é usado como verdade: o site só lê o id e consulta a situação real na API com o próprio token.
+
+Teste com o token de teste:
+
+- **Pix:** no checkout, use o primeiro nome `APRO` para o pagamento ser aprovado automaticamente.
+- **Cartão:** Mastercard de teste `5031 4332 1540 6351` ou Visa `4235 6477 2802 5682`, CVV `123`, validade `11/30`, nome do titular `APRO`.
+
+Em `localhost` o cartão volta para o site só pelo botão do Mercado Pago (o retorno automático e o webhook exigem HTTPS). O Pix funciona normalmente.
+
+## Estrutura
+
+- `src/app` — páginas: home, `/catalogo`, `/produto/[slug]`, `/carrinho`, `/checkout`, `/pedido/[ref]`, `/lentes`, `/duvidas`, `/privacidade`
+- `src/app/api` — rotas de servidor: `checkout` (cria a cobrança), `pagamento` (consulta a situação), `webhooks/mercadopago`
+- `src/components` — cabeçalho, rodapé, cards, catálogo, detalhes do produto, fluxo de lentes, checkout e página do pedido
+- `src/components/lens` — ferramentas interativas do guia de lentes (usadas em `/lentes` e no fluxo de lentes)
+- `src/components/art/Scenes.tsx` — ilustrações da marca em SVG (fundo da home e do guia)
 - `src/lib/catalog.ts` — armações (provisório, até ir para o Supabase) e regras de filtro
 - `src/lib/lenses.ts` — opções e preços de lente (provisórios)
+- `src/lib/pricing.ts` — cálculo de preço compartilhado entre navegador e servidor
+- `src/lib/mercadopago.ts` — integração com o Mercado Pago (só servidor)
+- `src/lib/orders.ts` — resumo do pedido guardado no navegador do cliente
 - `public/produtos/` — fotos 1000×1000 padronizadas; `scripts/padronizar_fotos.py` gera novas no mesmo padrão
 - `src/lib/store.ts` — dados públicos da loja (endereço, WhatsApp)
 - `docs/DECISOES.md` — decisões técnicas, modelo de segurança do banco e pendências
@@ -78,19 +114,20 @@ Vinho #4A1F2D, nogueira #76523D, areia #D8C5AE, marfim #F7F3ED e grafite #292524
 Ver `docs/DECISOES.md`. Resumo:
 
 - Next.js 16 + React + TypeScript na Vercel; Supabase compartilhado com o sistema interno, com catálogo público por visão restrita e pedidos no schema `store`.
-- Pagamento: começar em sandbox (pode ser conta PF); usar conta PJ para cobrar de verdade. Gateway a definir.
+- Pagamento: **Mercado Pago** (Pix pela API de Orders, cartão pelo Checkout Pro). Começar com credenciais de teste (pode ser conta PF); usar conta PJ para cobrar de verdade.
+- A receita digitada não vai para o servidor nem para o Mercado Pago: só sai do aparelho na mensagem do WhatsApp para a loja.
 - Cada armação precisa de imagens, medidas e recursos próprios para o provador. Definir entre modelos 3D e integração especializada após prova técnica.
 - O provador depende de HTTPS e autorização de câmera. Processar imagens localmente sempre que possível e oferecer navegação quando a câmera for negada.
 - Pedidos de óculos graduados precisam de receita e revisão da equipe antes da fabricação.
-- Definir produtos, preços, estoque, frete, políticas comerciais e domínio.
+- Definir produtos, preços, estoque, frete, políticas comerciais (garantia, troca) e domínio.
 - Integração com o sistema interno exige contratos de API e permissões próprias para os dados públicos e de pedidos (ver `docs/INTEGRACAO_PEDIDOS.md`).
 
 ## Entregas
 
 1. ~~Fundação do projeto, identidade, navegação responsiva e catálogo de demonstração identificado.~~ Feito em 05/12/2026.
-2. Produtos reais, fotos, carrinho persistente e gestão de pedidos.
-3. Checkout em sandbox, webhook idempotente, validação de preços no servidor e reserva de estoque.
-4. Fluxo de receita e lentes, montagem, retirada e envio.
+2. Produtos reais, fotos, carrinho persistente e gestão de pedidos. *Armações reais e carrinho feitos; falta banco.*
+3. Checkout em sandbox, webhook idempotente, validação de preços no servidor e reserva de estoque. *Checkout, webhook e preço no servidor feitos em 06/12/2026; falta gravar pedidos e reservar estoque.*
+4. Fluxo de receita e lentes, montagem, retirada e envio. *Fluxo de lentes e guia feitos; falta envio de arquivo da receita e frete.*
 5. Testes ponta a ponta, acessibilidade, desempenho e publicação.
 6. Provador por câmera, validado em Android e iPhone.
 

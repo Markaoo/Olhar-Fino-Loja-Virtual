@@ -2,14 +2,35 @@
 
 Registro das decisões do projeto. Cada item diz o que foi decidido, por quê e o que ainda falta.
 
+## 2026-12-06 · Checkout com Mercado Pago (Claude)
+
+- **Gateway: Mercado Pago.** Pix pela API de Orders (`POST /v1/orders`), com QR Code e copia e cola mostrados no próprio site. Cartão pelo Checkout Pro (`/checkout/preferences`): o cliente digita o cartão no ambiente do Mercado Pago, então o site nunca toca em dado de cartão. Parcelamento em até 12x; boleto excluído.
+- **Preço sempre recalculado no servidor.** A rota `/api/checkout` recebe só as escolhas (produto, cor, lentes) e recalcula o total com `src/lib/pricing.ts`, o mesmo código do carrinho. Opções inválidas são descartadas.
+- **Número do pedido** no formato `OF` + data (AAMMDD) + `-` + 5 caracteres, ex.: `OF261206-K7Q2M`. Ele vai como `external_reference` e como chave de idempotência no Mercado Pago, então reenviar o checkout não cria cobrança duplicada.
+- **Situação do pagamento** em `/api/pagamento`, que consulta o Mercado Pago e confere se o `external_reference` bate com o pedido. A página `/pedido/[ref]` consulta a cada poucos segundos enquanto o Pix está pendente.
+- **Webhook** em `/api/webhooks/mercadopago`. O corpo do aviso nunca é usado como verdade: só o id, e a situação real é consultada na API com o nosso token. Hoje só registra no log. **Pendente:** gravar o pedido no schema `store` e avisar o sistema interno.
+- **Modo demonstração** quando `MP_ACCESS_TOKEN` não está definido: o fluxo inteiro funciona sem cobrar, com um QR Code de exemplo e botão para simular a aprovação. Assim o site pode ser mostrado antes de ter credenciais.
+- **Credenciais** só em variável de ambiente do servidor (`MP_ACCESS_TOKEN`, `SITE_URL`). O dono configura na Vercel; ninguém cola token em código, chat ou repositório.
+- **Receita fora do servidor.** A receita digitada não é enviada à rota de checkout nem ao Mercado Pago. Ela fica no navegador do cliente (resumo do pedido em `localStorage`, apagado após 30 dias) e só sai do aparelho quando o cliente envia a mensagem do pedido pelo WhatsApp. Quando houver banco com acesso restrito, ela passa a ir para lá.
+- **Endereço de entrega:** preenchido pelo CEP via ViaCEP (só o CEP é enviado). O frete é combinado pelo WhatsApp até existir cálculo automático; o site deixa isso claro antes do pagamento.
+- **Sem promessas não confirmadas.** Textos de garantia, troca e frete grátis só entram quando o dono confirmar. A faixa de confiança e as dúvidas falam apenas do que a loja já faz (retirada com ajuste, receita conferida, Pix/cartão, atendimento no WhatsApp).
+- **Privacidade:** a página `/privacidade` descreve o que o código faz hoje. É rascunho para revisão do dono e precisa ser atualizada quando o banco de pedidos entrar.
+
+## 2026-12-06 · Guia de lentes e ilustrações da marca (Claude)
+
+- **Guia `/lentes`** com quatro ferramentas interativas em `src/components/lens/`: comparador de espessura (arrasta o grau e vê a borda de cada lente), zonas do multifocal por campo de visão, simulador de tratamentos (antirreflexo, filtro de luz azul, fotossensível) e "como ler a receita". As proporções são ilustrativas, e a página diz isso.
+- As mesmas ferramentas aparecem em versão compacta dentro do fluxo de lentes, num "saiba mais" recolhível em cada etapa, para o cliente decidir sem sair da compra.
+- Referências de mercado usadas como inspiração de funcionalidade (não de visual nem de texto): comparadores de espessura e simuladores de tratamento comuns em óticas online.
+- **Ilustrações da marca** em `src/components/art/Scenes.tsx`: cenas na natureza (serra ao entardecer, mar, lago) com pessoas de óculos e a marca Olhar Fino, desenhadas em SVG. Servem de fundo da home e do guia. **Não representam produtos**: as armações à venda aparecem só em fotos reais. O rodapé avisa que as imagens de ambiente são ilustrativas.
+- Fotos fotorrealistas geradas por IA para o fundo ficaram para depois: a geração de imagens pelo Vercel AI Gateway exige um cartão cadastrado na conta da Vercel. Se forem geradas, seguem a mesma regra: só ambiente, nunca no lugar da foto do produto.
+
 ## 2026-12-05 · Base técnica (Claude)
 
-- **Next.js 16 (App Router) + React 19 + TypeScript**, hospedado na Vercel. As páginas públicas são geradas estáticas (rápidas e baratas). As rotas de servidor do próprio Next vão receber pedidos e webhooks de pagamento nas próximas etapas, sem precisar de um backend separado.
+- **Next.js 16 (App Router) + React 19 + TypeScript**, hospedado na Vercel. As páginas públicas são geradas estáticas (rápidas e baratas). As rotas de servidor do próprio Next recebem pedidos e webhooks de pagamento, sem precisar de um backend separado.
 - **CSS Modules + variáveis CSS**, sem framework de estilo. A identidade fica em `src/app/globals.css`.
 - **Fontes locais** (DM Sans e Cormorant Garamond via `@fontsource`). Elas vão junto no build, então nenhuma requisição sai para o Google Fonts.
 - **Catálogo de demonstração** em `src/lib/catalog.ts`. Todos os itens têm `demo: true` e aparecem com a etiqueta "Demonstração". O site inteiro está com `noindex` até entrar o catálogo real.
 - **Só fotos reais.** Produto sem foto mostra o contorno do formato com o aviso "foto em breve". Não usar imagem de óculos gerada nem 3D no lugar da foto do produto.
-- **Compra provisória pelo WhatsApp.** O botão "Quero este modelo" abre o WhatsApp da loja com o modelo, a cor e o preço já escritos. Ele sai quando o checkout real entrar.
 - **Cabeçalhos de segurança** em `next.config.ts`: a câmera fica liberada só para o próprio site (provador), e o site não pode ser embutido em outro.
 - **package-lock.json ainda não versionado.** O envio foi feito pela API do GitHub. Quem tiver um clone local deve rodar `npm install` e commitar o lock.
 
@@ -25,8 +46,8 @@ Registro das decisões do projeto. Cada item diz o que foi decidido, por quê e 
 - O fluxo de lentes segue a sequência pedida pelo dono como referência de mercado: uso → tipo de lente (fina, superfina, multifocal) → campo de visão (multifocal) → tratamento → como enviar a receita → dados da receita → resumo. Os textos, a interface e o código são próprios.
 - Opções e preços ficam em `src/lib/lenses.ts`. **Os preços são provisórios** e precisam ser trocados pelos da loja.
 - A receita digitada é validada: esférico e cilíndrico em passos de 0,25, eixo obrigatório quando há cilíndrico, adição no multifocal e DP entre 45 e 80. O site avisa quando o grau passa do indicado para a lente escolhida.
-- O carrinho fica no `localStorage`, guardando só as escolhas. Os preços são recalculados do catálogo a cada exibição. A receita digitada também fica lá até o pedido ser concluído, quando o carrinho é limpo. Na versão com banco, ela vai para o servidor e sai do navegador.
-- O checkout ainda não grava pedido nem cobra. Ao finalizar, ele monta a mensagem do pedido, com a receita digitada, e o cliente envia pelo WhatsApp. Isso sai quando entrarem o gateway (sandbox) e a tabela de pedidos.
+- O carrinho fica no `localStorage`, guardando só as escolhas. Os preços são recalculados do catálogo a cada exibição.
+- ~~O checkout ainda não grava pedido nem cobra.~~ Substituído pelo checkout com Mercado Pago em 06/12/2026 (acima).
 - Ainda não existe envio de foto ou PDF da receita. Ele depende do Supabase Storage com acesso restrito, por ser dado de saúde.
 - O logo foi redesenhado em SVG (`src/components/LogoMark.tsx` e `src/app/icon.svg`) a partir da imagem enviada. Se houver o arquivo original em vetor, substituir.
 
@@ -36,6 +57,7 @@ Registro das decisões do projeto. Cada item diz o que foi decidido, por quê e 
 - As medidas vêm da etiqueta da haste quando ela aparece na foto. Quando não aparece, `measurements` fica `null` e a página mostra "Confirmar com a loja".
 - As fotos foram padronizadas por `scripts/padronizar_fotos.py`: quadrado 1000×1000, mesmo fundo neutro, balanço de branco, contraste e nitidez leves, centralização vertical. Não há recorte por IA nem montagem: é a foto real tratada. Uso: `python padronizar_fotos.py <pasta-origem> <pasta-destino> IMG_0001=slug-1 ...`.
 - Fotos em que aparece etiqueta de preço ficaram de fora. As etiquetas brancas pequenas presas em algumas armações continuam: sai na próxima sessão de fotos.
+- **As 19 fotos de `public/produtos/` ainda não estão no GitHub** (a API usada só envia texto). Enviar pelo site do GitHub em `public/produtos/`.
 - Quando o catálogo for para o Supabase, as fotos vão para o Storage (bucket público só de imagens de produto).
 
 ## 2026-12-05 · Banco: mesmo projeto Supabase do sistema interno
@@ -73,11 +95,13 @@ create view store.catalog with (security_invoker = false) as
 grant select on store.catalog to anon;
 ```
 
-## Pagamento (a decidir)
+Quando o schema `store` for aprovado, o webhook do Mercado Pago passa a gravar o pedido (com o `external_reference` como chave única, para o reenvio do aviso não duplicar) e a avisar o sistema interno conforme `docs/INTEGRACAO_PEDIDOS.md`.
 
-- Começar no **modo de testes (sandbox)**. Dá para criar credenciais de teste numa conta de pessoa física.
+## Pagamento
+
+- ~~A decidir.~~ Decidido em 06/12/2026: Mercado Pago (ver acima).
+- Começar com as **credenciais de teste**. Dá para criar numa conta de pessoa física.
 - Para cobrar de verdade, o recomendado é uma conta PJ (CNPJ da loja): nota fiscal, repasses e chargeback ficam no nome da empresa.
-- Mercado Pago, PagBank e Pagar.me aceitam Pix e cartão com webhook. Escolher quando a etapa 4 começar.
 
 ## Ordem das entregas
 
