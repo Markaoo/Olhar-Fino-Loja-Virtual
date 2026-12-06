@@ -1,0 +1,295 @@
+.tool {
+  display: grid;
+  gap: 1rem;
+  background: var(--branco);
+  border: 1px solid var(--areia-clara);
+  border-radius: var(--radius);
+  padding: clamp(1rem, 3vw, 1.75rem);
+}
+.tool[data-compact="true"] {
+  padding: 1rem;
+  gap: 0.75rem;
+  box-shadow: none;
+}
+
+.note {
+  font-size: 0.84rem;
+  color: var(--grafite-suave);
+  margin: 0;
+}
+
+/* Controle deslizante */
+.sliderLabel {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.92rem;
+}
+.sliderLabel strong {
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  color: var(--vinho);
+  font-variant-numeric: tabular-nums;
+}
+.slider {
+  width: 100%;
+  accent-color: var(--vinho);
+  height: 28px;
+  cursor: pointer;
+}
+.scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--grafite-suave);
+  margin-top: -0.6rem;
+}
+
+/* Espessura */
+.lenses {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.lenses li {
+  text-align: center;
+  padding: 0.6rem 0.3rem;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid transparent;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.lenses li[data-highlight="true"] {
+  border-color: var(--vinho);
+  background: #fbf6f3;
+}
+.lensSvg {
+  width: 100%;
+  height: auto;
+  max-height: 110px;
+}
+.lensSvg path {
+  transition: d 0.25s ease;
+}
+.lensName {
+  margin: 0.3rem 0 0;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.lensName span {
+  display: block;
+  font-weight: 400;
+  font-size: 0.78rem;
+  color: var(--grafite-suave);
+}
+.lensValue {
+  margin: 0.2rem 0 0;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+.lensGain {
+  margin: 0.15rem 0 0;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ok);
+}
+.suggestion {
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  background: var(--marfim);
+  border-radius: var(--radius-sm);
+  font-weight: 500;
+}
+
+/* Botões segmentados */
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.segmented button {
+  min-height: 40px;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--areia);
+  background: transparent;
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.segmented button[aria-checked="true"] {
+  background: var(--vinho);
+  border-color: var(--vinho);
+  color: var(--marfim);
+}
+
+/* Multifocal */
+.zonesFigure {
+  margin: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.zonesSvg {
+  width: 100%;
+  max-width: 420px;
+  margin-inline: auto;
+}
+.zonesSvg path {
+  transition: d 0.35s ease;
+}
+.zoneLabel {
+  font: 600 15px var(--font-sans);
+  fill: var(--vinho);
+}
+.zoneLabelSmall {
+  font: 600 10px var(--font-sans);
+  fill: var(--vinho);
+}
+.zoneLabelBlur {
+  font: italic 11px var(--font-sans);
+  fill: var(--nogueira);
+}
+.zonesCaption {
+  font-size: 0.92rem;
+  text-align: center;
+}
+
+/* Tratamentos */
+.treatSvg {
+  width: 100%;
+  border-radius: var(--radius-sm);
+}
+.treatSvg g,
+.treatSvg rect {
+  transition: opacity 0.3s ease;
+}
+.sunControl {
+  display: grid;
+  gap: 0.25rem;
+}
+.treatText {
+  margin: 0;
+  font-size: 0.94rem;
+}
+
+/* Receita */
+.rxPaper {
+  background: #fffefb;
+  background-image: repeating-linear-gradient(0deg, transparent 0 27px, rgb(118 82 61 / 8%) 27px 28px);
+  border: 1px solid var(--areia);
+  border-radius: 6px;
+  padding: 1rem;
+  box-shadow: 0 2px 0 rgb(41 37 36 / 4%);
+}
+.rxTitle {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  color: var(--nogueira);
+}
+.rxTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.rxTable th,
+.rxTable td {
+  padding: 0;
+  text-align: center;
+  border-bottom: 1px solid var(--areia-clara);
+}
+.rxTable button {
+  width: 100%;
+  min-height: 40px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-size: 0.92rem;
+}
+.rxTable thead button {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--nogueira);
+}
+.rxTable thead button[aria-pressed="true"],
+.rxDp[aria-pressed="true"] {
+  color: var(--vinho);
+  text-decoration: underline 2px;
+  text-underline-offset: 4px;
+}
+.rxTable tbody th {
+  font-size: 0.9rem;
+  font-weight: 700;
+  padding-inline: 0.4rem;
+}
+.rxTable [data-active="true"] {
+  background: #f6ebe4;
+}
+.rxDp {
+  margin-top: 0.6rem;
+  min-height: 36px;
+  border: 0;
+  background: transparent;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.2rem 0;
+}
+.rxInfo {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  min-height: 8.5rem;
+  background: var(--marfim);
+  border-left: 3px solid var(--vinho);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 0.9rem 1.1rem;
+}
+.tool[data-compact="true"] .rxInfo {
+  min-height: 0;
+}
+.rxInfo p {
+  margin: 0;
+}
+.rxInfoTitle {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--vinho);
+}
+
+/* Painel "saiba mais" dentro do fluxo de lentes */
+.more {
+  margin: 0 0 1rem;
+  border: 1px solid var(--areia-clara);
+  border-radius: var(--radius);
+  background: var(--marfim);
+}
+.more > summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 0.75rem 1rem;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--vinho);
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.more > summary::-webkit-details-marker {
+  display: none;
+}
+.more > summary::after {
+  content: "+";
+  font-size: 1.2rem;
+  line-height: 1;
+}
+.more[open] > summary::after {
+  content: "−";
+}
+.more > div {
+  padding: 0 0.75rem 0.75rem;
+}
