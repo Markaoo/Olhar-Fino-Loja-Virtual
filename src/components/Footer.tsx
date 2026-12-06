@@ -1,0 +1,63 @@
+import Link from "next/link";
+import { store, whatsappLink } from "@/lib/store";
+import styles from "./Footer.module.css";
+
+export function Footer() {
+  const { address } = store;
+  return (
+    <footer className={styles.footer}>
+      <div className={`container ${styles.grid}`}>
+        <div>
+          <p className={styles.brand}>Olhar Fino</p>
+          <p className={styles.small}>Ótica de bairro na Lapa, agora também online.</p>
+        </div>
+
+        <div>
+          <h2 className={styles.title}>Loja</h2>
+          <address className={styles.small}>
+            {address.street}
+            <br />
+            {address.district}, {address.city} - {address.state}
+          </address>
+          <a className={styles.link} href={store.mapsUrl} target="_blank" rel="noopener noreferrer">
+            Ver no mapa
+          </a>
+        </div>
+
+        <div>
+          <h2 className={styles.title}>Atendimento</h2>
+          <a className={styles.link} href={whatsappLink()} target="_blank" rel="noopener noreferrer">
+            WhatsApp {store.whatsappDisplay}
+          </a>
+          <a
+            className={styles.link}
+            href={`https://www.instagram.com/${store.instagram}/`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Instagram @{store.instagram}
+          </a>
+        </div>
+
+        <div>
+          <h2 className={styles.title}>Navegue</h2>
+          <Link className={styles.link} href="/catalogo?categoria=grau">
+            Óculos de grau
+          </Link>
+          <Link className={styles.link} href="/catalogo?categoria=sol">
+            Óculos de sol
+          </Link>
+          <Link className={styles.link} href="/#como-funciona">
+            Como funciona
+          </Link>
+        </div>
+      </div>
+      <div className={`container ${styles.bottom}`}>
+        <span>
+          © {new Date().getFullYear()} {store.name}
+        </span>
+        <span>Versão de demonstração</span>
+      </div>
+    </footer>
+  );
+}
