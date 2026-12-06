@@ -33,7 +33,7 @@
   padding: 0.45rem 0.95rem;
   border-radius: 999px;
   border: 1.5px solid var(--areia);
-  background: rgb(255 253 250 / 85%);
+  background: color-mix(in srgb, var(--branco) 85%, transparent);
   text-decoration: none;
   font-size: 0.9rem;
   font-weight: 500;
