@@ -23,7 +23,16 @@ export function Header() {
   const { items } = useCart();
   const count = items.length;
 
+  const [scrolled, setScrolled] = useState(false);
+
   useEffect(() => setOpen(false), [pathname]);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -33,7 +42,7 @@ export function Header() {
   }, [open]);
 
   return (
-    <header className={styles.header}>
+    <header className={styles.header} data-scrolled={scrolled}>
       <div className={`container ${styles.bar}`}>
         <Link href="/" className={styles.brand} aria-label="Óticas Olhar Fino, página inicial">
           <LogoMark className={styles.mark} />

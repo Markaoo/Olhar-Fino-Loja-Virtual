@@ -5,6 +5,12 @@
   background: rgb(247 243 237 / 92%);
   backdrop-filter: saturate(140%) blur(10px);
   border-bottom: 1px solid var(--areia);
+  transition: box-shadow 0.35s ease, background-color 0.35s ease, border-color 0.35s ease;
+}
+.header[data-scrolled="true"] {
+  background: rgb(247 243 237 / 86%);
+  border-bottom-color: transparent;
+  box-shadow: 0 1px 0 rgb(41 37 36 / 6%), 0 10px 30px -18px rgb(41 37 36 / 35%);
 }
 
 .bar {
