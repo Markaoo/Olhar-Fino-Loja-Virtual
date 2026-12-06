@@ -1,0 +1,99 @@
+import { NextResponse } from "next/server";
+import { getProduct } from "@/lib/catalog";
+import { splitName, validateCustomer, type CheckoutRequest, type CheckoutResponse, type CustomerForm } from "@/lib/checkout";
+import { createCardPreference, createPixOrder, mercadoPagoConfigured } from "@/lib/mercadopago";
+import { resolveItem, sanitizeConfig, type ResolvedItem } from "@/lib/pricing";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const MAX_ITEMS = 10;
+
+function newRef(): string {
+  const d = new Date();
+  const ymd = `${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+  const alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+  const bytes = crypto.getRandomValues(new Uint8Array(5));
+  const tail = Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("");
+  return `OF${ymd}-${tail}`;
+}
+
+function siteUrl(request: Request): string {
+  const env = process.env.SITE_URL?.replace(/\/$/, "");
+  return env || new URL(request.url).origin;
+}
+
+function fail(error: string, status = 400, fields?: Partial<Record<keyof CustomerForm, string>>) {
+  return NextResponse.json<CheckoutResponse>({ ok: false, error, fields }, { status });
+}
+
+export async function POST(request: Request) {
+  let body: CheckoutRequest;
+  try {
+    body = (await request.json()) as CheckoutRequest;
+  } catch {
+    return fail("Pedido inválido.");
+  }
+
+  const delivery = body.delivery === "entrega" ? "entrega" : "retirada";
+  const payment = body.payment === "cartao" ? "cartao" : "pix";
+  const customer = { ...(body.customer ?? {}) } as CustomerForm;
+  for (const key of Object.keys(customer) as (keyof CustomerForm)[]) {
+    if (typeof customer[key] !== "string") customer[key] = "";
+  }
+
+  const fields = validateCustomer(customer, delivery);
+  if (Object.keys(fields).length) return fail("Confira os dados destacados.", 422, fields);
+
+  if (!Array.isArray(body.items) || body.items.length === 0 || body.items.length > MAX_ITEMS) {
+    return fail("Seu carrinho está vazio ou tem itens demais.");
+  }
+
+  // Preço recalculado aqui, a partir do catálogo. O navegador não manda preço.
+  const items: ResolvedItem[] = [];
+  for (const [index, raw] of body.items.entries()) {
+    const product = typeof raw?.slug === "string" ? getProduct(raw.slug) : undefined;
+    if (!product || !product.variants.some((v) => v.id === raw.variantId)) return fail("Um dos produtos não está mais disponível.");
+    const config = sanitizeConfig({ ...raw.config, prescription: undefined }, product);
+    if (!config) return fail("Revise a escolha de lentes de um dos itens.");
+    const resolved = resolveItem({ id: String(index), slug: product.slug, variantId: raw.variantId, config });
+    if (!resolved) return fail("Um dos produtos não está mais disponível.");
+    items.push(resolved);
+  }
+  const totalCents = items.reduce((sum, i) => sum + i.totalCents, 0);
+  const ref = newRef();
+
+  if (!mercadoPagoConfigured()) {
+    return NextResponse.json<CheckoutResponse>({ ok: true, ref, mode: "demo", payment, totalCents });
+  }
+
+  const { first, last } = splitName(customer.name);
+  try {
+    if (payment === "pix") {
+      const pix = await createPixOrder({ ref, totalCents, email: customer.email.trim(), firstName: first });
+      return NextResponse.json<CheckoutResponse>({
+        ok: true,
+        ref,
+        mode: "live",
+        payment: "pix",
+        totalCents,
+        orderId: pix.orderId,
+        pix: { qrCode: pix.qrCode, qrCodeBase64: pix.qrCodeBase64, ticketUrl: pix.ticketUrl },
+      });
+    }
+    const card = await createCardPreference({
+      ref,
+      baseUrl: siteUrl(request),
+      items: items.map((i) => ({
+        id: `${i.product.slug}:${i.variant.id}`,
+        title: [`${i.product.name} (${i.variant.colorName})`, ...i.lenses.map((l) => l.label)].join(" + "),
+        unitCents: i.totalCents,
+      })),
+      payer: { name: first, surname: last, email: customer.email.trim() },
+    });
+    return NextResponse.json<CheckoutResponse>({ ok: true, ref, mode: "live", payment: "cartao", totalCents, redirectUrl: card.redirectUrl });
+  } catch (error) {
+    console.error("[checkout]", ref, error instanceof Error ? error.message : error);
+    return fail("Não conseguimos falar com o Mercado Pago agora. Tente de novo em instantes ou feche pelo WhatsApp.", 502);
+  }
+}

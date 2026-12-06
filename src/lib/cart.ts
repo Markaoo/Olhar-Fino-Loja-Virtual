@@ -1,29 +1,16 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { getProduct, type Product, type Variant } from "./catalog";
-import { lensLines, lensTotal, type LensConfig } from "./lenses";
+import { getProduct } from "./catalog";
+import { resolveItem, type CartItem, type ResolvedItem } from "./pricing";
+
+export type { CartItem, ResolvedItem } from "./pricing";
 
 /*
  * Carrinho guardado no navegador (localStorage).
  * Guarda só o que o cliente escolheu: os preços são recalculados a partir do
- * catálogo a cada exibição e, no checkout real, de novo no servidor.
+ * catálogo a cada exibição e, no checkout, de novo no servidor (src/lib/pricing.ts).
  */
-
-export interface CartItem {
-  id: string;
-  slug: string;
-  variantId: string;
-  config: LensConfig;
-}
-
-export interface ResolvedItem extends CartItem {
-  product: Product;
-  variant: Variant;
-  framePriceCents: number;
-  lenses: { label: string; priceCents: number }[];
-  totalCents: number;
-}
 
 const KEY = "olharfino:carrinho:v1";
 const listeners = new Set<() => void>();
@@ -78,21 +65,6 @@ export function removeFromCart(id: string): void {
 
 export function clearCart(): void {
   write([]);
-}
-
-export function resolveItem(item: CartItem): ResolvedItem | null {
-  const product = getProduct(item.slug);
-  if (!product) return null;
-  const variant = product.variants.find((v) => v.id === item.variantId) ?? product.variants[0];
-  const lenses = lensLines(item.config);
-  return {
-    ...item,
-    product,
-    variant,
-    framePriceCents: product.priceCents,
-    lenses,
-    totalCents: product.priceCents + lensTotal(item.config),
-  };
 }
 
 export function useCart() {
