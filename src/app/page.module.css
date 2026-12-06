@@ -1,9 +1,11 @@
-/* Campanha aprovada: fotografia completa no desktop e foco no rosto no celular. */
+/* Cada tela recebe sua composição, sem recorte nem compressão adicional. */
 .hero {
   background: var(--marfim);
 }
 .heroPhoto {
   overflow: hidden;
+  max-width: 1942px;
+  margin-inline: auto;
 }
 .heroArt {
   display: block;
@@ -38,9 +40,7 @@
 
 @media (max-width: 599px) {
   .heroArt {
-    aspect-ratio: 4 / 5;
-    object-fit: cover;
-    object-position: 52% center;
+    aspect-ratio: 1122 / 1402;
   }
   .mobileSlogan {
     display: block;

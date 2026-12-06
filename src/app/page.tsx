@@ -37,15 +37,24 @@ export default function HomePage() {
       <section className={styles.hero} aria-labelledby="campanha-titulo">
         <h1 id="campanha-titulo" className="visually-hidden">Olhar Fino — A elegância começa no olhar.</h1>
         <div className={styles.heroPhoto}>
-          <Image
-            src="/campanha/olhar-fino-elegancia.webp"
-            alt="Marcos com armação de acetato cinza translúcido, em um jardim com luz natural."
-            width={1942}
-            height={809}
-            sizes="(max-width: 599px) 240vw, 100vw"
-            preload
-            className={styles.heroArt}
-          />
+          <picture>
+            <source
+              media="(max-width: 599px)"
+              srcSet="/campanha/olhar-fino-mobile.webp"
+              width={1122}
+              height={1402}
+            />
+            <Image
+              src="/campanha/olhar-fino-desktop-original.webp"
+              alt="Marcos com armação de acetato cinza translúcido, em um jardim com luz natural."
+              width={1942}
+              height={809}
+              unoptimized
+              loading="eager"
+              fetchPriority="high"
+              className={styles.heroArt}
+            />
+          </picture>
         </div>
         <div className={`container ${styles.heroInner}`}>
           <div className={styles.heroCopy}>
