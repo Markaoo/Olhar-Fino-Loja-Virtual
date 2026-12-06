@@ -1,34 +1,43 @@
+/* Faixa discreta: ícone de traço fino, título curto e uma linha de apoio. */
 .strip {
-  background: var(--vinho);
-  color: var(--marfim);
+  border-bottom: 1px solid var(--areia-clara);
 }
 .list {
   list-style: none;
   margin: 0 auto;
-  padding-block: 1.25rem;
+  padding-block: 1.1rem;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 1rem 1.5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.25rem;
 }
 .list li {
   display: flex;
   align-items: center;
-  gap: 0.8rem;
+  gap: 0.65rem;
 }
 .list svg {
-  width: 30px;
-  height: 30px;
+  width: 22px;
+  height: 22px;
   flex: none;
-  color: #d9b878;
+  color: var(--vinho);
 }
 .list span {
   display: grid;
-  line-height: 1.35;
+  line-height: 1.3;
 }
 .list strong {
+  font-size: 0.86rem;
   font-weight: 600;
+  color: var(--grafite);
 }
 .list small {
-  font-size: 0.84rem;
-  color: var(--areia);
+  font-size: 0.78rem;
+  color: var(--grafite-suave);
+}
+
+@media (min-width: 900px) {
+  .list {
+    grid-template-columns: repeat(4, auto);
+    justify-content: space-around;
+  }
 }

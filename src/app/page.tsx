@@ -1,11 +1,19 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ClarityScene, GlassesOutline, SunScene } from "@/components/art/Scenes";
+import { ClarityScene } from "@/components/art/Scenes";
 import { ProductCard } from "@/components/ProductCard";
 import { TrustStrip } from "@/components/TrustStrip";
 import { products } from "@/lib/catalog";
 import { store, whatsappLink } from "@/lib/store";
 import styles from "./page.module.css";
+
+/* Fotos reais das armações da loja. */
+const categories = [
+  { label: "Óculos de grau", href: "/catalogo?categoria=grau", image: "/produtos/aurora-1.jpg" },
+  { label: "Óculos de sol", href: "/catalogo?categoria=sol", image: "/produtos/jundiai-1.jpg" },
+  { label: "Gatinho", href: "/catalogo?formato=gatinho", image: "/produtos/pompeia-1.jpg" },
+  { label: "Quadrados", href: "/catalogo?formato=quadrado", image: "/produtos/anastacio-1.jpg" },
+];
 
 const steps = [
   { title: "Escolha a armação", text: "Filtre por formato, material e estilo. Todas as fotos são das armações da loja." },
@@ -77,26 +85,27 @@ export default function HomePage() {
 
       <TrustStrip />
 
-      <section className="container section" aria-labelledby="categorias">
+      <section className={`container ${styles.categoriesSection}`} aria-labelledby="categorias">
         <h2 id="categorias" className="visually-hidden">
           Categorias
         </h2>
-        <div className={styles.categories}>
-          <Link href="/catalogo?categoria=grau" className={`${styles.category} ${styles.categoryGrau}`}>
-            <GlassesOutline className={styles.categoryDeco} />
-            <span className="eyebrow">Para enxergar bem</span>
-            <span className={styles.categoryTitle}>Óculos de grau</span>
-            <span className={styles.categoryLink}>Ver armações →</span>
-          </Link>
-          <Link href="/catalogo?categoria=sol" className={`${styles.category} ${styles.categorySol}`}>
-            <SunScene className={styles.categoryArt} title="" />
-            <span className={styles.categoryContent}>
-              <span className="eyebrow">Para os dias claros</span>
-              <span className={styles.categoryTitle}>Óculos de sol</span>
-              <span className={styles.categoryLink}>Ver modelos →</span>
-            </span>
-          </Link>
-        </div>
+        <ul className={styles.categories}>
+          {categories.map((c) => (
+            <li key={c.href}>
+              <Link href={c.href} className={styles.category}>
+                <span className={styles.categoryPhoto}>
+                  <Image src={c.image} alt="" fill sizes="(max-width: 899px) 50vw, 270px" />
+                </span>
+                <span className={styles.categoryLabel}>
+                  {c.label}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="container" aria-labelledby="destaques">
