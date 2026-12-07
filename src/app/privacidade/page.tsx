@@ -32,7 +32,7 @@ export default function PrivacyPage() {
         <h2>O que enviamos para fazer o pedido</h2>
         <ul>
           <li>Nome, e-mail e celular: para identificar o pedido e avisar quando estiver pronto.</li>
-          <li>Endereço, se você escolher receber em casa: para combinar a entrega.</li>
+          <li>Endereço: para enviar o pedido. Ele vai para a transportadora só na etiqueta de envio.</li>
           <li>Itens e valores: o preço é sempre recalculado pelo site, nunca aceito como veio do navegador.</li>
         </ul>
 
