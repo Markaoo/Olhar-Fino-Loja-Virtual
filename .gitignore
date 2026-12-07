@@ -7,3 +7,5 @@ dist/
 .vercel/
 next-env.d.ts
 *.tsbuildinfo
+# motor do provador: copiado do node_modules no dev/build (scripts/copiar-mediapipe.mjs)
+public/provador/mediapipe/vision_wasm_internal.*
