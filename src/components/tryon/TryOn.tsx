@@ -446,7 +446,7 @@ export function TryOn({ frames, initialSlug }: { frames: TryOnFrame[]; initialSl
 
         <p className={styles.note}>
           O tamanho é aproximado, calculado pela medida da armação e pelo seu rosto.
-          {!current.measured && " A medida deste modelo ainda está sendo conferida."} Para o ajuste exato, prove na loja da Lapa.
+          {!current.measured && " A medida deste modelo ainda está sendo conferida."} Na dúvida sobre o tamanho, fale com a equipe no WhatsApp.
         </p>
       </aside>
     </div>
