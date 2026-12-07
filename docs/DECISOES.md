@@ -2,6 +2,16 @@
 
 Registro das decisões do projeto. Cada item diz o que foi decidido, por quê e o que ainda falta.
 
+## 2026-12-07 · Só entrega em casa, frete grátis (decisão do dono)
+
+- **Todo pedido online vai para a casa do cliente.** A opção "retirar na loja" saiu do checkout; o endereço é obrigatório. O tipo `retirada` continua no código só para ler pedidos antigos.
+- **Frete grátis para todo o Brasil** (confirmado pelo dono em 07/12/2026). O custo do envio precisa estar embutido no preço; regiões distantes custam mais. Se a margem apertar, a alternativa é frete grátis acima de um valor mínimo.
+- **Prazo:** óculos com lente ficam prontos em uns 5 dias úteis; depois vem o transporte, que depende do CEP. O site não promete prazo de entrega fechado.
+- **Ajuste da armação só na loja.** A loja não presta ajuste a distância; se o cliente quiser, traz os óculos à loja na Lapa. DP e dúvidas de tamanho são orientadas pelo WhatsApp.
+- **Envio:** Melhor Envio (agregador de transportadoras), com coleta da Loggi na loja. Como o frete é grátis, o checkout não precisa cotar frete: a equipe compra a etiqueta no painel do Melhor Envio quando o pedido fica pronto e manda o rastreio pelo WhatsApp. Integração por API (gerar etiqueta sozinho) fica para depois.
+- **Embalagem:** óculos na flanela → estojo rígido → plástico bolha → caixa de papelão de parede dupla, com cartão da loja e nota fiscal, e a etiqueta por fora.
+- **Mercado Pago em teste (07/12/2026):** aplicação "Loja Olhar Fino" (Checkout Transparente, Orders API), webhook de teste em `/api/webhooks/mercadopago` com os eventos de pagamento e Order. Em teste, o e-mail do pagador precisa ser `test@testuser.com` (senão dá 402 `invalid_users_involved`). Pix testado de ponta a ponta (pendente → aprovado pelo webhook). **Atenção:** pedidos de teste ficam gravados com `mode = live`, porque o token de teste tem cara de produção; antes de abrir a loja, apagar ou marcar esses pedidos.
+
 ## 2026-12-06 · Checkout com Mercado Pago (Claude)
 
 - **Gateway: Mercado Pago.** Pix pela API de Orders (`POST /v1/orders`), com QR Code e copia e cola mostrados no próprio site. Cartão pelo Checkout Pro (`/checkout/preferences`): o cliente digita o cartão no ambiente do Mercado Pago, então o site nunca toca em dado de cartão. Parcelamento em até 12x; boleto excluído.
