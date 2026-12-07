@@ -1,0 +1,255 @@
+.layout {
+  display: grid;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+/* Palco da câmera: retrato no celular, paisagem no computador. */
+.stage {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  max-height: 78vh;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: radial-gradient(120% 100% at 50% 0%, #3a1622 0%, #1f0c12 75%);
+  color: #f7f3ed;
+}
+.media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.media[hidden] {
+  display: none;
+}
+.mirror {
+  transform: scaleX(-1);
+}
+.contain {
+  object-fit: contain;
+}
+
+.intro {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem 1.5rem;
+}
+.introIcon {
+  width: 72px;
+  height: 72px;
+  color: #e2bc6e;
+  margin-bottom: 1rem;
+}
+.introTitle {
+  color: #f7f3ed;
+  margin-bottom: 0.4rem;
+}
+.introText {
+  max-width: 34ch;
+  color: #ebe0d2;
+}
+.introActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+/* No palco escuro, os botões usam a paleta clara (também no modo noturno). */
+.introActions :global(.btn-primary) {
+  background: #f7f3ed;
+  color: #4a1f2d;
+}
+.introActions :global(.btn-primary):hover {
+  background: #fffdfa;
+}
+.introActions :global(.btn-outline) {
+  border-color: #f7f3ed;
+  color: #f7f3ed;
+}
+.introActions :global(.btn-outline):hover {
+  background: #f7f3ed;
+  color: #4a1f2d;
+}
+.fileButton:focus-within {
+  outline: 3px solid #e2bc6e;
+  outline-offset: 2px;
+}
+.error {
+  max-width: 38ch;
+  background: rgb(255 255 255 / 10%);
+  border: 1px solid rgb(255 255 255 / 25%);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.9rem;
+  font-size: 0.92rem;
+}
+
+.loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.9rem;
+  font-weight: 500;
+}
+.spinner {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid rgb(255 255 255 / 25%);
+  border-top-color: #e2bc6e;
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.hint {
+  position: absolute;
+  top: 1rem;
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  margin: 0;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  background: rgb(20 16 17 / 72%);
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+.controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1rem;
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem;
+}
+.control {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.5rem 1.1rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(20 16 17 / 72%);
+  color: #f7f3ed;
+  font-weight: 600;
+  font-size: 0.92rem;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+.control:hover {
+  background: rgb(20 16 17 / 88%);
+}
+.control svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Painel */
+.panel {
+  display: grid;
+  gap: 1.25rem;
+}
+.current {
+  display: grid;
+  justify-items: start;
+  gap: 0.25rem;
+}
+.currentName {
+  margin: 0;
+}
+.currentMeta {
+  margin: 0 0 0.6rem;
+  color: var(--grafite-suave);
+}
+.demo {
+  font-size: 0.85rem;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+.option {
+  width: 100%;
+  display: grid;
+  gap: 0.35rem;
+  justify-items: center;
+  padding: 0.55rem 0.4rem 0.5rem;
+  border: 1.5px solid var(--areia-clara);
+  border-radius: var(--radius-sm);
+  background: var(--branco);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.option img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 900 / 340;
+  object-fit: contain;
+  /* fundo claro para a armação aparecer também no modo noturno */
+  background: #ece9e4;
+  border-radius: 6px;
+  padding: 0.3rem;
+}
+.option[aria-pressed="true"] {
+  border-color: var(--vinho);
+  box-shadow: 0 0 0 1px var(--vinho);
+}
+
+.note {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--grafite-suave);
+}
+
+/* Celular: as armações ficam numa faixa logo abaixo da câmera, para trocar sem rolar a página. */
+@media (max-width: 899px) {
+  .list {
+    order: -1;
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 0.25rem;
+    margin-top: -0.5rem;
+  }
+  .list li {
+    flex: 0 0 31%;
+    scroll-snap-align: start;
+  }
+}
+
+@media (min-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+    gap: 2.5rem;
+  }
+  .stage {
+    aspect-ratio: 4 / 3;
+  }
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
