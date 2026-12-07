@@ -149,8 +149,8 @@ export type PrescriptionMethod = "digitar" | "whatsapp" | "loja";
 export const prescriptionMethods: { id: PrescriptionMethod; title: string; subtitle: string; summary: string }[] = [
   { id: "digitar", title: "Digitar os dados da receita", subtitle: "Preencha os graus como estão no papel", summary: "digitada no site" },
   { id: "whatsapp", title: "Enviar depois pelo WhatsApp", subtitle: "Depois do pedido, é só mandar uma foto da receita", summary: "envio pelo WhatsApp" },
-  { id: "loja", title: "Levar a receita na loja", subtitle: "Para quem vai retirar na Lapa", summary: "entrega na loja" },
 ];
+// "loja" (levar a receita na loja) saiu em 07/12/2026, quando a retirada deixou de existir. O tipo fica para pedidos antigos.
 
 /** Receita em texto, para o cliente mandar no WhatsApp. */
 export function prescriptionText(p: PrescriptionData): string {

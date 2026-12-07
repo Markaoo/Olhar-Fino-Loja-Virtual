@@ -5,6 +5,7 @@ import type { LensConfig } from "./lenses";
  * Sem "use client": a rota /api/checkout importa daqui.
  */
 
+/** "retirada" ficou só para pedidos antigos: desde 07/12/2026 todo pedido é entregue em casa. */
 export type Delivery = "retirada" | "entrega";
 export type PaymentMethod = "pix" | "cartao";
 
