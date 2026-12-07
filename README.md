@@ -27,16 +27,16 @@ Funcionalidades implementadas, com dados **de demonstração**:
 | Escolha de lentes em etapas (com grau, sem grau, leitura, só armação; multifocal com campo de visão; tratamentos; receita digitada com validação), com "saiba mais" interativo em cada etapa | Pronta, validada no navegador. **Preços de lente provisórios** |
 | Guia de lentes `/lentes`: comparador de espessura pelo grau, zonas do multifocal, simulador de tratamentos (antirreflexo, filtro azul, fotossensível) e "como ler a receita" | Pronto, validado (desktop e celular) |
 | Carrinho salvo no navegador | Pronto, validado |
-| Checkout: dados, retirada ou entrega para todo o Brasil (endereço preenchido pelo CEP via ViaCEP), Pix ou cartão | Pronto e validado em modo demonstração. Com o token do Mercado Pago, cobra de verdade (ou em teste, com token de teste) |
-| Pix: QR Code e copia e cola na tela, conferência automática do pagamento | Pronto. Falta testar com token de teste do Mercado Pago |
-| Cartão: ambiente seguro do Mercado Pago (Checkout Pro), até 12x | Pronto. Falta testar com token de teste do Mercado Pago |
+| Checkout: dados e endereço (obrigatório, preenchido pelo CEP via ViaCEP), Pix ou cartão. Só entrega em casa, frete grátis para todo o Brasil (decisão do dono, 07/12/2026) | Pronto, validado. Envio pelo Melhor Envio com coleta da Loggi, etiqueta comprada no painel (ver `docs/DECISOES.md`) |
+| Pix: QR Code e copia e cola na tela, conferência automática do pagamento | Testado com token de teste do Mercado Pago (07/12/2026): aprovado pelo webhook |
+| Cartão: ambiente seguro do Mercado Pago (Checkout Pro), até 12x | Página do Mercado Pago abre com token de teste; falta concluir um pagamento de teste |
 | Página do pedido `/pedido/[ref]`: situação do pagamento, resumo e envio da receita/pedido pelo WhatsApp | Pronta, validada em modo demonstração |
 | Dúvidas frequentes `/duvidas` e Privacidade `/privacidade` | Prontas. **Privacidade é rascunho para revisão do dono** |
 | Armações reais com fotos padronizadas (11 modelos, 19 fotos) | Prontas, validadas. **Nomes, preços e estoque provisórios**; algumas medidas a confirmar. |
 | Produtos reais (Supabase) | Pendente: migração proposta em `docs/DECISOES.md`, aguardando aprovação |
 | Pedidos gravados no banco e mostrados no sistema interno | Banco e tela "Pedidos online" prontos (06/12/2026), testados no banco com dados fictícios. **O site só grava quando `SUPABASE_URL` e `SUPABASE_SECRET_KEY` estiverem na Vercel** e o Mercado Pago estiver ligado. Ver `docs/PEDIDOS_ONLINE.md` |
 | Converter pedido online em venda do sistema interno, reservar estoque | Pendente (próxima etapa) |
-| Envio de foto/PDF da receita, frete automático | Pendente |
+| Envio de foto/PDF da receita pelo site, etiqueta automática pela API do Melhor Envio | Pendente (hoje: receita pelo WhatsApp, etiqueta no painel) |
 | Provador virtual `/provador` (câmera ou foto, rosto acompanhado no próprio aparelho) e botão "Provar no rosto" no produto | Primeira versão (06/12/2026) com 6 armações. Validado no computador com fotos. **Falta testar a câmera em Android e iPhone** |
 | Modo noturno (segue o sistema; botão no cabeçalho) | Pronto, validado |
 
