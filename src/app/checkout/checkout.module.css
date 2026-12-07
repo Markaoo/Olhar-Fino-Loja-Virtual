@@ -212,6 +212,15 @@
 .muted {
   color: var(--grafite-suave) !important;
 }
+/* Entrega única: não é escolha, então sem cursor de clique. */
+div.option {
+  cursor: default;
+  align-items: center;
+}
+.free {
+  color: var(--ok);
+  font-weight: 600;
+}
 
 .payIcon {
   width: 30px;
