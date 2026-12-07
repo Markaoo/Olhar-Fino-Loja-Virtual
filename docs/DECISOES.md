@@ -107,6 +107,14 @@ Quando o schema `store` for aprovado, o webhook do Mercado Pago passa a gravar o
 
 O provador virtual ficou para o fim (decisão do dono em 05/12/2026). Nova ordem: 1. fundação → 2. produtos reais e carrinho → 3. checkout em sandbox → 4. receita, lentes e retirada → 5. testes e publicação → 6. provador.
 
+## Provador virtual (06/12/2026)
+
+- **Como funciona:** o MediaPipe Face Landmarker (`@mediapipe/tasks-vision` 1.3.0) roda no navegador do cliente, com GPU quando houver. Nenhuma imagem da câmera ou foto vai para o servidor. Motor e modelo são servidos pelo próprio site (sem CDN): o modelo `face_landmarker.task` fica em `public/provador/mediapipe/`; o motor wasm (15 MB, acima do limite de upload pelo GitHub) é copiado do `node_modules` por `scripts/copiar-mediapipe.mjs` no `predev`/`prebuild` e está no `.gitignore`.
+- **Encaixe:** as pupilas (pontos 468 e 473) dão posição, inclinação e escala; o giro lateral vem da matriz de transformação do rosto. A escala usa o diâmetro da íris (~11,7 mm) para saber quantos pixels há por milímetro, e a armação é desenhada com a distância lente + ponte da gravação da haste (52 + 18 mm quando ainda não conferida).
+- **Armações:** frente recortada da foto real, com as lentes vazadas, por `scripts/recortar_provador.py` (fundo estimado, bordas Canny, lentes = as duas regiões fechadas maiores). A saída traz as âncoras (centro de cada lente) que vão em `src/lib/tryon.ts`. Entraram Perdizes, Sumaré, Barão, Anastácio, Pinheiros e Vila Romana (a Vila teve a linha da prateleira apagada à mão). Ficaram de fora Lapa, Aurora, Pompeia e Jundiaí, cujas fotos são de 3/4 ou o recorte não separou a lente do aro: precisam de uma foto de frente, em fundo liso.
+- **Limites conhecidos:** a armação é uma imagem plana (não acompanha bem rosto muito virado nem mostra as hastes); o tamanho é aproximado e a página diz isso. Não se deduz receita nem medida óptica pelo provador.
+- **Falta validar:** câmera em Android e iPhone (Safari) pelo endereço HTTPS; no computador foi validado só com fotos.
+
 ## Domínio
 
 Ainda não há. Por enquanto vale o endereço `*.vercel.app`.
