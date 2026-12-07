@@ -32,12 +32,13 @@ Funcionalidades implementadas, com dados **de demonstração**:
 | Cartão: ambiente seguro do Mercado Pago (Checkout Pro), até 12x | Pronto. Falta testar com token de teste do Mercado Pago |
 | Página do pedido `/pedido/[ref]`: situação do pagamento, resumo e envio da receita/pedido pelo WhatsApp | Pronta, validada em modo demonstração |
 | Dúvidas frequentes `/duvidas` e Privacidade `/privacidade` | Prontas. **Privacidade é rascunho para revisão do dono** |
-| Armações reais com fotos padronizadas (11 modelos, 19 fotos) | Prontas, validadas. **Nomes, preços e estoque provisórios**; algumas medidas a confirmar. **As fotos de `public/produtos/` ainda precisam ser enviadas ao GitHub** (arquivos binários) |
+| Armações reais com fotos padronizadas (11 modelos, 19 fotos) | Prontas, validadas. **Nomes, preços e estoque provisórios**; algumas medidas a confirmar. |
 | Produtos reais (Supabase) | Pendente: migração proposta em `docs/DECISOES.md`, aguardando aprovação |
 | Pedidos gravados no banco e mostrados no sistema interno | Banco e tela "Pedidos online" prontos (06/12/2026), testados no banco com dados fictícios. **O site só grava quando `SUPABASE_URL` e `SUPABASE_SECRET_KEY` estiverem na Vercel** e o Mercado Pago estiver ligado. Ver `docs/PEDIDOS_ONLINE.md` |
 | Converter pedido online em venda do sistema interno, reservar estoque | Pendente (próxima etapa) |
 | Envio de foto/PDF da receita, frete automático | Pendente |
-| Provador virtual | Pendente (última etapa) |
+| Provador virtual `/provador` (câmera ou foto, rosto acompanhado no próprio aparelho) e botão "Provar no rosto" no produto | Primeira versão (06/12/2026) com 6 armações. Validado no computador com fotos. **Falta testar a câmera em Android e iPhone** |
+| Modo noturno (segue o sistema; botão no cabeçalho) | Pronto, validado |
 
 O site está com `noindex` enquanto os dados forem de demonstração.
 
@@ -99,6 +100,7 @@ Com elas, o checkout grava o pedido **antes** de cobrar (se não gravar, não co
 - `src/lib/orders-db.ts` — gravação dos pedidos no Supabase (só servidor)
 - `src/lib/orders.ts` — resumo do pedido guardado no navegador do cliente
 - `public/produtos/` — fotos 1000×1000 padronizadas; `scripts/padronizar_fotos.py` gera novas no mesmo padrão
+- `src/app/provador`, `src/components/tryon`, `src/lib/tryon.ts` — provador virtual; `public/provador/armacoes/` tem os recortes e `public/provador/mediapipe/` o modelo do rosto (o motor wasm é copiado do `node_modules` no `dev`/`build`)
 - `src/lib/store.ts` — dados públicos da loja (endereço, WhatsApp)
 - `docs/DECISOES.md` — decisões técnicas, modelo de segurança do banco e pendências
 
@@ -128,8 +130,8 @@ Ver `docs/DECISOES.md`. Resumo:
 - Next.js 16 + React + TypeScript na Vercel; Supabase compartilhado com o sistema interno, com catálogo público por visão restrita e pedidos no schema `store`.
 - Pagamento: **Mercado Pago** (Pix pela API de Orders, cartão pelo Checkout Pro). Começar com credenciais de teste (pode ser conta PF); usar conta PJ para cobrar de verdade.
 - A receita digitada não vai para o servidor, para o banco nem para o Mercado Pago: só sai do aparelho na mensagem do WhatsApp para a loja.
-- Cada armação precisa de imagens, medidas e recursos próprios para o provador. Definir entre modelos 3D e integração especializada após prova técnica.
-- O provador depende de HTTPS e autorização de câmera. Processar imagens localmente sempre que possível e oferecer navegação quando a câmera for negada.
+- Provador: MediaPipe Face Landmarker rodando no navegador (nenhuma imagem sai do aparelho) e a frente de cada armação recortada da foto real (`scripts/recortar_provador.py`). Detalhes em `docs/DECISOES.md`.
+- O provador depende de HTTPS e autorização de câmera; quando a câmera é negada, dá para usar uma foto.
 - Pedidos de óculos graduados precisam de receita e revisão da equipe antes da fabricação.
 - Definir produtos, preços, estoque, frete, políticas comerciais (garantia, troca) e domínio.
 - Integração com o sistema interno: primeira etapa feita (ver `docs/PEDIDOS_ONLINE.md`); o contrato completo está em `docs/INTEGRACAO_PEDIDOS.md`.
@@ -141,7 +143,7 @@ Ver `docs/DECISOES.md`. Resumo:
 3. Checkout em sandbox, webhook idempotente, validação de preços no servidor e reserva de estoque. *Checkout, webhook, preço no servidor e gravação dos pedidos feitos em 06/12/2026; falta reservar estoque e converter em venda.*
 4. Fluxo de receita e lentes, montagem, retirada e envio. *Fluxo de lentes e guia feitos; falta envio de arquivo da receita e frete.*
 5. Testes ponta a ponta, acessibilidade, desempenho e publicação.
-6. Provador por câmera, validado em Android e iPhone.
+6. Provador por câmera, validado em Android e iPhone. *Primeira versão no ar em 06/12/2026 (6 armações); falta validar nos celulares e recortar as demais.*
 
 ## Colaboração
 
