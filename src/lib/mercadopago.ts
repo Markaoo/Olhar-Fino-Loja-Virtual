@@ -33,8 +33,12 @@ async function mp<T>(path: string, init: RequestInit & { idempotencyKey?: string
   const res = await fetch(`${API}${path}`, { ...init, headers, cache: "no-store" });
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
-    // Não registra o corpo inteiro: pode ter dados do cliente.
-    const message = (body as { message?: string }).message ?? res.statusText;
+    // Não registra o corpo inteiro: pode ter dados do cliente. Só a mensagem e os códigos de erro.
+    const b = body as { message?: string; errors?: { code?: string; message?: string; details?: unknown[] }[] };
+    const codes = (b.errors ?? [])
+      .map((e) => [e.code, ...(Array.isArray(e.details) ? e.details.filter((d) => typeof d === "string") : [])].filter(Boolean).join(" "))
+      .join("; ");
+    const message = [b.message, codes].filter(Boolean).join(" | ") || res.statusText;
     throw new Error(`Mercado Pago ${res.status}: ${message}`);
   }
   return body as T;
