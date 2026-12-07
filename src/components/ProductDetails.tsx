@@ -6,6 +6,7 @@ import { useCallback, useState } from "react";
 import { availabilityLabel, swatchBackground, type Product } from "@/lib/catalog";
 import { addToCart } from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
+import { hasTryOn } from "@/lib/tryon";
 import { whatsappLink } from "@/lib/store";
 import { LensFlow } from "./LensFlow";
 import { ProductPhoto } from "./ProductPhoto";
@@ -103,6 +104,14 @@ export function ProductDetails({ product }: { product: Product }) {
           <a className="btn btn-outline" href={whatsappLink(message)} target="_blank" rel="noopener noreferrer">
             Tirar dúvida no WhatsApp
           </a>
+          {hasTryOn(product.slug) && (
+            <Link className={`btn btn-outline ${styles.tryOn}`} href={`/provador?modelo=${product.slug}`}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3 12c0-2 1.5-3.5 4-3.5s4 1.5 4 3.5-1.5 3.5-4 3.5S3 14 3 12z M13 12c0-2 1.5-3.5 4-3.5s4 1.5 4 3.5-1.5 3.5-4 3.5-4-1.5-4-3.5z M11 11.7c.7-.4 1.3-.4 2 0" />
+              </svg>
+              Provar no rosto
+            </Link>
+          )}
         </div>
         {!isSun && (
           <p className={styles.small}>
