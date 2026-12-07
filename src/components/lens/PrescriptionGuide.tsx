@@ -30,7 +30,7 @@ const INFO: Record<Field, { title: string; text: string }> = {
   },
   dp: {
     title: "DP (distância pupilar)",
-    text: "Distância entre o centro das pupilas, em milímetros. Serve para centralizar a lente no seu olho. Se não estiver na receita, a equipe mede na loja.",
+    text: "Distância entre o centro das pupilas, em milímetros. Serve para centralizar a lente no seu olho. Se não estiver na receita, a equipe orienta pelo WhatsApp como medir.",
   },
 };
 
