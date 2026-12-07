@@ -359,7 +359,7 @@ export function LensFlow({ product, variant, open, onClose }: { product: Product
                 </span>
                 <input inputMode="decimal" placeholder="Ex.: 62" value={prescription.dp} onChange={(e) => setPrescription((p) => ({ ...p, dp: e.target.value }))} />
               </label>
-              <p className={styles.note}>Não sabe a DP? A equipe mede com você na loja ou orienta pelo WhatsApp.</p>
+              <p className={styles.note}>Não sabe a DP? A equipe orienta pelo WhatsApp como medir.</p>
               {formErrors.length > 0 && (
                 <ul className={styles.errors} role="alert">
                   {formErrors.map((err) => (

@@ -3,8 +3,8 @@ import styles from "./TrustStrip.module.css";
 /* Promessas que a loja já cumpre hoje. Não incluir prazo de garantia ou troca sem confirmação do dono. */
 const items = [
   {
-    title: "Entrega para todo o Brasil",
-    text: "Ou retire na Lapa",
+    title: "Frete grátis",
+    text: "Para todo o Brasil",
     icon: <path d="M3 7h11v9H3z M14 10h4l3 3v3h-7z M7 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z M17 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z" />,
   },
   {

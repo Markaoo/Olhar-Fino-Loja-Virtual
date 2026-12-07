@@ -20,7 +20,7 @@ import {
 import { formatPrice } from "@/lib/format";
 import { prescriptionText, productionDays } from "@/lib/lenses";
 import { saveOrder, type OrderSnapshot } from "@/lib/orders";
-import { store, whatsappLink } from "@/lib/store";
+import { whatsappLink } from "@/lib/store";
 import styles from "@/app/checkout/checkout.module.css";
 
 type Errors = Partial<Record<keyof CustomerForm, string>>;
@@ -29,7 +29,8 @@ export function CheckoutForm({ live }: { live: boolean }) {
   const router = useRouter();
   const { items, subtotalCents } = useCart();
   const [form, setForm] = useState<CustomerForm>(emptyCustomer);
-  const [delivery, setDelivery] = useState<Delivery>("retirada");
+  // Desde 07/12/2026 todo pedido é enviado para o endereço do cliente, com frete grátis (decisão do dono).
+  const delivery: Delivery = "entrega";
   const [payment, setPayment] = useState<PaymentMethod>("pix");
   const [errors, setErrors] = useState<Errors>({});
   const [sending, setSending] = useState(false);
@@ -128,18 +129,15 @@ export function CheckoutForm({ live }: { live: boolean }) {
       mode: data.mode,
       payment: data.payment,
       delivery,
-      address:
-        delivery === "entrega"
-          ? [
-              `${form.street.trim()}, ${form.number.trim()}`,
-              form.complement.trim(),
-              form.district.trim(),
-              `${form.city.trim()}/${form.state.trim().toUpperCase()}`,
-              `CEP ${maskCep(form.cep)}`,
-            ]
-              .filter(Boolean)
-              .join(" · ")
-          : undefined,
+      address: [
+        `${form.street.trim()}, ${form.number.trim()}`,
+        form.complement.trim(),
+        form.district.trim(),
+        `${form.city.trim()}/${form.state.trim().toUpperCase()}`,
+        `CEP ${maskCep(form.cep)}`,
+      ]
+        .filter(Boolean)
+        .join(" · "),
       firstName: form.name.trim().split(/\s+/)[0],
       totalCents: data.totalCents,
       items: items.map((i) => ({
@@ -221,30 +219,17 @@ export function CheckoutForm({ live }: { live: boolean }) {
 
           <section className={styles.card} aria-labelledby="s2">
             <h2 id="s2">
-              <span className={styles.num}>2</span> Entrega
+              <span className={styles.num}>2</span> Endereço de entrega
             </h2>
-            <div className={styles.options}>
-              <label className={styles.option} data-checked={delivery === "retirada"}>
-                <input type="radio" name="delivery" checked={delivery === "retirada"} onChange={() => setDelivery("retirada")} />
-                <span>
-                  <strong>Retirar na loja da Lapa</strong>
-                  <small>
-                    {store.address.street}. A equipe ajusta a armação no seu rosto na retirada.
-                  </small>
-                </span>
-                <em>Grátis</em>
-              </label>
-              <label className={styles.option} data-checked={delivery === "entrega"}>
-                <input type="radio" name="delivery" checked={delivery === "entrega"} onChange={() => setDelivery("entrega")} />
-                <span>
-                  <strong>Receber em casa, em todo o Brasil</strong>
-                  <small>O frete é combinado com a equipe pelo WhatsApp depois do pedido e pago à parte.</small>
-                </span>
-                <em className={styles.muted}>A combinar</em>
-              </label>
+            <div className={styles.option} data-checked="true">
+              <TruckIcon />
+              <span>
+                <strong>Entrega em casa, em todo o Brasil</strong>
+                <small>Enviamos depois que o pedido fica pronto. O código de rastreio chega pelo WhatsApp.</small>
+              </span>
+              <em>Frete grátis</em>
             </div>
-            {delivery === "entrega" && (
-              <div className={styles.fields}>
+            <div className={styles.fields}>
                 {field("cep", "CEP", { inputMode: "numeric", autoComplete: "postal-code", placeholder: "00000-000" })}
                 <p className={styles.cepHint} aria-live="polite">
                   {cepStatus === "buscando" && "Buscando endereço..."}
@@ -262,8 +247,7 @@ export function CheckoutForm({ live }: { live: boolean }) {
                 {field("district", "Bairro")}
                 {field("city", "Cidade", { autoComplete: "address-level2" })}
                 {field("state", "UF", { autoComplete: "address-level1", placeholder: "SP" })}
-              </div>
-            )}
+            </div>
           </section>
 
           <section className={styles.card} aria-labelledby="s3">
@@ -307,18 +291,19 @@ export function CheckoutForm({ live }: { live: boolean }) {
           </div>
           <div className={styles.row}>
             <span>Entrega</span>
-            <span>{delivery === "retirada" ? "Grátis" : "A combinar"}</span>
+            <span className={styles.free}>Grátis</span>
           </div>
           <div className={`${styles.row} ${styles.total}`}>
             <span>Total</span>
             <span>{formatPrice(total)}</span>
           </div>
-          {days && (
-            <p className={styles.small}>
-              Lentes prontas em {days[0]} a {days[1]} dias úteis depois da receita conferida.
-            </p>
-          )}
-          {needsPrescription && <p className={styles.small}>Depois do pagamento, mande a foto da receita no WhatsApp ou leve na loja.</p>}
+          <p className={styles.small}>
+            {days
+              ? `Lentes prontas em ${days[0]} a ${days[1]} dias úteis depois da receita conferida. Depois disso, enviamos para o seu endereço.`
+              : "Enviamos assim que o pedido for separado."}{" "}
+            O prazo do transporte depende do CEP.
+          </p>
+          {needsPrescription && <p className={styles.small}>Depois do pagamento, mande a foto da receita no WhatsApp.</p>}
           {serverError && (
             <p className={styles.serverError} role="alert">
               {serverError}
@@ -355,6 +340,14 @@ function CardIcon() {
     <svg className={styles.payIcon} viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
       <rect x="3" y="7" width="26" height="18" rx="3" />
       <path d="M3 13h26M8 20h6" />
+    </svg>
+  );
+}
+
+function TruckIcon() {
+  return (
+    <svg className={styles.payIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 7h11v9H3z M14 10h4l3 3v3h-7z M7 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z M17 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z" />
     </svg>
   );
 }

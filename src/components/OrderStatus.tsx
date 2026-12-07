@@ -23,7 +23,7 @@ function orderMessage(order: OrderSnapshot): string {
     `Olá! Sou ${order.firstName}. Meu pedido no site é o ${order.ref}${order.mode === "demo" ? " (teste)" : ""}.`,
     ...lines,
     `Total: ${formatPrice(order.totalCents)}`,
-    `Entrega: ${order.delivery === "retirada" ? "retirar na loja" : "entrega em casa (combinar frete)"}`,
+    `Entrega: ${order.delivery === "retirada" ? "retirar na loja" : "entrega em casa (frete grátis)"}`,
     order.delivery === "entrega" && order.address ? `Endereço: ${order.address}` : "",
     order.needsPrescription ? "Vou mandar a foto da receita aqui." : "",
   ]
@@ -132,7 +132,7 @@ export function OrderStatus({ orderRef }: { orderRef: string }) {
         <ol className={styles.next}>
           {order.needsPrescription && (
             <li>
-              <strong>Mande a receita.</strong> Pelo WhatsApp (foto nítida do papel) ou leve na loja. A equipe confere antes de fazer as lentes.
+              <strong>Mande a receita.</strong> Pelo WhatsApp, com uma foto nítida do papel. A equipe confere antes de fazer as lentes.
             </li>
           )}
           <li>
@@ -142,10 +142,10 @@ export function OrderStatus({ orderRef }: { orderRef: string }) {
               : "A equipe separa o seu pedido e avisa quando estiver pronto."}
           </li>
           <li>
-            <strong>{order.delivery === "retirada" ? "Retirada na Lapa." : "Entrega."}</strong>{" "}
+            <strong>{order.delivery === "retirada" ? "Retirada na Lapa." : "Envio grátis."}</strong>{" "}
             {order.delivery === "retirada"
               ? `A gente avisa pelo WhatsApp. Endereço: ${store.address.street}, ${store.address.district}.`
-              : "A equipe chama no WhatsApp para combinar o frete e o envio."}
+              : `Assim que ficar pronto, enviamos para o seu endereço${order.address ? ` (${order.address})` : ""} e mandamos o código de rastreio pelo WhatsApp.`}
           </li>
         </ol>
 

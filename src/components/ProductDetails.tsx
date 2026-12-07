@@ -120,7 +120,7 @@ export function ProductDetails({ product }: { product: Product }) {
         )}
         <ul className={styles.perks}>
           <li>Lentes montadas e conferidas pela nossa equipe</li>
-          <li>Entrega para todo o Brasil ou retirada grátis na Lapa, com ajuste no rosto</li>
+          <li>Frete grátis para todo o Brasil, com código de rastreio</li>
           <li>Pix ou cartão de crédito pelo Mercado Pago</li>
         </ul>
 

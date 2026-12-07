@@ -6,7 +6,7 @@ import styles from "./ProductHighlights.module.css";
  * Qualidades do produto, na página de compra.
  * Só afirmações verdadeiras: características gerais do material e do formato
  * cadastrados, e serviços que a loja já presta. Nada de garantia, prazo de
- * entrega ou proteção UV sem confirmação do dono.
+ * entrega ou proteção UV sem confirmação do dono. Frete grátis confirmado em 07/12/2026.
  */
 
 const MATERIAL: Record<Material, { headline: [string, string]; text: string; card: { title: string; text: string } }> = {
@@ -43,8 +43,7 @@ const SHAPE: Record<FrameShape, { title: string; text: string }> = {
 const SERVICES = [
   { label: "Montadas na loja", icon: <path d="M14.5 5.5l4 4-9 9H5.5v-4z M12.5 7.5l4 4" /> },
   { label: "Receita conferida", icon: <path d="M7 3h7l4 4v14H7z M14 3v4h4 M10 13l2 2 3-4" /> },
-  { label: "Ajuste no rosto", icon: <path d="M4 12c0-3 2-5 4.5-5S13 9 13 12s-2 5-4.5 5S4 15 4 12z M13 12h3 M16 10l4-2" /> },
-  { label: "Todo o Brasil", icon: <path d="M3 7h11v9H3z M14 10h4l3 3v3h-7z M7 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z M17 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z" /> },
+  { label: "Frete grátis", icon: <path d="M3 7h11v9H3z M14 10h4l3 3v3h-7z M7 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z M17 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z" /> },
   { label: "Pix ou cartão", icon: <path d="M3 7h18v11H3z M3 11h18 M7 15h4" /> },
 ];
 
