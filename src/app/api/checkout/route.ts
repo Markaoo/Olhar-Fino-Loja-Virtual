@@ -36,7 +36,8 @@ export async function POST(request: Request) {
     return fail("Pedido inválido.");
   }
 
-  const delivery = body.delivery === "entrega" ? "entrega" : "retirada";
+  // Todo pedido é entregue em casa (frete grátis). O endereço é sempre obrigatório.
+  const delivery = "entrega" as const;
   const payment = body.payment === "cartao" ? "cartao" : "pix";
   const customer = { ...(body.customer ?? {}) } as CustomerForm;
   for (const key of Object.keys(customer) as (keyof CustomerForm)[]) {
