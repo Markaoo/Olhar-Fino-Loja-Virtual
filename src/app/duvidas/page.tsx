@@ -5,12 +5,13 @@ import styles from "../texto.module.css";
 
 export const metadata: Metadata = {
   title: "Dúvidas frequentes",
-  description: "Como comprar óculos de grau pelo site, enviar a receita, pagar com Pix ou cartão e receber em todo o Brasil ou retirar na loja da Lapa.",
+  description: "Como comprar óculos de grau pelo site, enviar a receita, pagar com Pix ou cartão e receber em casa, com frete grátis para todo o Brasil.",
 };
 
 /*
- * Respostas só sobre o que o site e a loja já fazem. Prazos de garantia,
- * política de troca e frete entram quando o dono confirmar os valores.
+ * Respostas só sobre o que o site e a loja já fazem. Prazos de garantia e
+ * política de troca entram quando o dono confirmar. Frete grátis e envio só
+ * para o endereço do cliente confirmados pelo dono em 07/12/2026.
  */
 const groups: { title: string; items: { q: string; a: React.ReactNode }[] }[] = [
   {
@@ -27,7 +28,7 @@ const groups: { title: string; items: { q: string; a: React.ReactNode }[] }[] = 
       },
       {
         q: "Preciso ter a receita na hora da compra?",
-        a: "Não. Você pode digitar os valores, mandar uma foto pelo WhatsApp depois do pedido ou levar a receita na loja. As lentes só são feitas depois que a equipe confere a receita.",
+        a: "Não. Você pode digitar os valores ou mandar uma foto pelo WhatsApp depois do pedido. As lentes só são feitas depois que a equipe confere a receita.",
       },
       {
         q: "Não sei qual lente escolher. E agora?",
@@ -44,7 +45,7 @@ const groups: { title: string; items: { q: string; a: React.ReactNode }[] }[] = 
       },
       {
         q: "Não sei minha DP (distância pupilar).",
-        a: "Sem problema. Ela é opcional no site. A equipe mede na loja ou orienta pelo WhatsApp.",
+        a: "Sem problema. Ela é opcional no site. A equipe orienta pelo WhatsApp como medir.",
       },
     ],
   },
@@ -66,19 +67,19 @@ const groups: { title: string; items: { q: string; a: React.ReactNode }[] }[] = 
     ],
   },
   {
-    title: "Retirada e entrega",
+    title: "Entrega",
     items: [
       {
-        q: "Como funciona a retirada na loja?",
-        a: `Quando o pedido estiver pronto, a gente avisa pelo WhatsApp. A retirada é na ${store.address.street}, ${store.address.district}, e a equipe ajusta a armação no seu rosto sem custo.`,
-      },
-      {
-        q: "Vocês entregam?",
-        a: "Sim, para todo o Brasil. Escolha “Receber em casa” no checkout. O frete é combinado com a equipe pelo WhatsApp depois do pedido e pago à parte. O cálculo automático de frete vai entrar no site em breve.",
+        q: "Vocês entregam em todo o Brasil?",
+        a: "Sim, com frete grátis. Todos os pedidos são enviados para o endereço que você informa no checkout. Quando o pedido sai, você recebe o código de rastreio pelo WhatsApp.",
       },
       {
         q: "Quanto tempo demora?",
-        a: "Óculos de sol e armações sem lente ficam prontos para retirada assim que o pedido é confirmado. Para lentes, o prazo aparece em cada opção e conta a partir da receita conferida.",
+        a: "Óculos de sol e armações sem lente são enviados assim que o pedido é separado. Com lentes, o prazo de produção aparece em cada opção e conta a partir da receita conferida; depois disso, o pedido é enviado. O tempo do transporte depende do CEP.",
+      },
+      {
+        q: "E se a armação precisar de ajuste?",
+        a: `O ajuste não é feito pelo correio. Se precisar, traga os óculos na loja da ${store.address.district} (${store.address.street}) que a equipe ajusta.`,
       },
     ],
   },
@@ -89,7 +90,7 @@ export default function FaqPage() {
     <div className={`container section ${styles.page}`}>
       <span className="eyebrow">Ajuda</span>
       <h1>Dúvidas frequentes</h1>
-      <p className={styles.lead}>Respostas rápidas sobre receita, lentes, pagamento e retirada. Se faltar alguma coisa, fale com a gente.</p>
+      <p className={styles.lead}>Respostas rápidas sobre receita, lentes, pagamento e entrega. Se faltar alguma coisa, fale com a gente.</p>
 
       {groups.map((group) => (
         <section key={group.title} className={styles.group} aria-labelledby={`g-${group.title}`}>
