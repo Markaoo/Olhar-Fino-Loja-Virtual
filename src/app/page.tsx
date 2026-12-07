@@ -25,13 +25,13 @@ const steps = [
   { title: "Escolha a armação", text: "Filtre por formato, material e estilo. Todas as fotos são das armações da loja." },
   { title: "Monte suas lentes", text: "Escolha o tipo, o campo de visão e o tratamento, com simulações para comparar." },
   { title: "Pague com Pix ou cartão", text: "Pagamento pelo Mercado Pago. A receita pode ser digitada ou enviada depois." },
-  { title: "Receba em casa ou retire", text: "A equipe confere a receita e monta as lentes. Enviamos para todo o Brasil, ou retire na Lapa com ajuste no rosto." },
+  { title: "Receba em casa", text: "A equipe confere a receita e monta as lentes. Enviamos para todo o Brasil com frete grátis." },
 ];
 
 const faq = [
   {
     q: "Posso comprar sem ter a receita em mãos?",
-    a: "Pode. Escolha mandar a receita depois: pelo WhatsApp, com uma foto nítida, ou levando na loja. A equipe confere antes de fazer as lentes.",
+    a: "Pode. Escolha mandar a receita depois pelo WhatsApp, com uma foto nítida. A equipe confere antes de fazer as lentes.",
   },
   {
     q: "Qual lente é a certa para o meu grau?",
@@ -39,7 +39,7 @@ const faq = [
   },
   {
     q: "Vocês entregam fora de São Paulo?",
-    a: "Sim, entregamos para todo o Brasil. O frete é combinado pelo WhatsApp depois do pedido. Se preferir, retire na loja da Lapa e a equipe ajusta a armação no seu rosto sem custo.",
+    a: "Sim, enviamos para todo o Brasil com frete grátis. Quando o pedido sai, você recebe o código de rastreio pelo WhatsApp.",
   },
 ];
 
