@@ -45,7 +45,7 @@ export default function CartPage() {
             </div>
             <div className={styles.row}>
               <span>Entrega</span>
-              <span className="muted">escolha no próximo passo</span>
+              <span style={{ color: "var(--ok)", fontWeight: 600 }}>Frete grátis</span>
             </div>
             <Link href="/checkout" className="btn btn-primary" style={{ width: "100%", marginTop: "1rem" }}>
               Finalizar compra
