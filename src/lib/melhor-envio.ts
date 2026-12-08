@@ -10,10 +10,12 @@ export function shippingConfig() {
   const origin = process.env.MELHOR_ENVIO_CEP_ORIGEM?.replace("-", "");
   const environment = process.env.MELHOR_ENVIO_AMBIENTE;
   const services = process.env.MELHOR_ENVIO_SERVICOS?.trim();
-  const length = positive(process.env.MELHOR_ENVIO_COMPRIMENTO_CM);
-  const width = positive(process.env.MELHOR_ENVIO_LARGURA_CM);
-  const height = positive(process.env.MELHOR_ENVIO_ALTURA_CM);
-  const weight = positive(process.env.MELHOR_ENVIO_PESO_KG);
+  // Estimativa de um par embalado para simulação. As medidas informadas pela loja têm prioridade.
+  const sample = environment === "sandbox" ? { length: "21", width: "17", height: "8", weight: "0.30" } : undefined;
+  const length = positive(process.env.MELHOR_ENVIO_COMPRIMENTO_CM ?? sample?.length);
+  const width = positive(process.env.MELHOR_ENVIO_LARGURA_CM ?? sample?.width);
+  const height = positive(process.env.MELHOR_ENVIO_ALTURA_CM ?? sample?.height);
+  const weight = positive(process.env.MELHOR_ENVIO_PESO_KG ?? sample?.weight);
   if (!token || !email || !/^\S+@\S+\.\S+$/.test(email) || !origin || !/^\d{8}$/.test(origin)) return null;
   if (!length || !width || !height || !weight) return null;
   if (environment !== "sandbox" && environment !== "production") return null;

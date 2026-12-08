@@ -4,6 +4,8 @@ A loja oferece frete grátis. No checkout, a consulta mostra o prazo de trânsit
 
 ## Configuração da loja virtual
 
+Para a primeira simulação de um par, o sandbox usa **0,30 kg e 21 × 17 × 8 cm externos** quando as respectivas variáveis estão ausentes. A estimativa inclui óculos, estojo rígido, flanela, caixa, proteção e lacre. Como referência, há uma [caixa de 72 g](https://www.123caixas.com/caixa-mlt-201-19x16x7-cm) e um [estojo de 77 g](https://www.pepperone.com.br/brindes-personalizados/8994-estojo-rigido-para-oculos-em-pu-com-interior-aveludado-personalizado). Ao escolher a embalagem, substituir a estimativa pelas medidas e pelo peso de uma unidade fechada. Em produção as quatro variáveis continuam explícitas.
+
 Configurar as variáveis no servidor do site público e aplicar em um novo deploy. Para testar, usar o token do sandbox em Preview. Para vender, usar o token da conta real em Production. O token precisa de permissão de cotação (`shipping-calculate`). Escolher serviços que a loja consegue postar e que aceitam a mercadoria.
 
 | Variável | Valor |
