@@ -3,7 +3,7 @@ import Image, { getImageProps } from "next/image";
 import { ClarityScene } from "@/components/art/Scenes";
 import { ProductCard } from "@/components/ProductCard";
 import { TrustStrip } from "@/components/TrustStrip";
-import { products } from "@/lib/catalog";
+import { getCatalog } from "@/lib/catalog-server";
 import { store, whatsappLink } from "@/lib/store";
 import styles from "./page.module.css";
 
@@ -61,8 +61,8 @@ const {
   props: { srcSet: heroMobileSrcSet },
 } = getImageProps({ ...heroCommon, src: "/campanha/olhar-fino-mobile.webp", width: 1122, height: 1402 });
 
-export default function HomePage() {
-  const featured = products.slice(0, 4);
+export default async function HomePage() {
+  const featured = (await getCatalog()).slice(0, 4);
 
   return (
     <>

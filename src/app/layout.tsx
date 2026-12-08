@@ -11,6 +11,8 @@ import { Footer } from "@/components/Footer";
 import { WhatsAppFloat } from "@/components/WhatsAppFloat";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { themeScript } from "@/components/ThemeToggle";
+import { CatalogProvider } from "@/components/CatalogProvider";
+import { getCatalog } from "@/lib/catalog-server";
 import { store } from "@/lib/store";
 
 export const metadata: Metadata = {
@@ -51,7 +53,8 @@ const localBusiness = {
   sameAs: [`https://www.instagram.com/${store.instagram}/`],
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const catalog = await getCatalog();
   return (
     // suppressHydrationWarning: o script do tema marca o <html> antes do React.
     <html lang="pt-BR" suppressHydrationWarning>
@@ -65,11 +68,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <p className="demo-notice" role="note">
           Site em construção: produtos, preços e estoque desta versão são de demonstração.
         </p>
-        <Header />
-        <main id="conteudo">{children}</main>
-        <Footer />
-        <WhatsAppFloat />
-        <ScrollReveal />
+        <CatalogProvider products={catalog}>
+          <Header />
+          <main id="conteudo">{children}</main>
+          <Footer />
+          <WhatsAppFloat />
+          <ScrollReveal />
+        </CatalogProvider>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusiness) }} />
       </body>
     </html>
