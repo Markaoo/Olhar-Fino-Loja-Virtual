@@ -10,6 +10,8 @@ Continuam pendentes: preços e estoque reais, gravar pedidos no Supabase (schema
 
 Desde 07/12/2026 (decisão do dono): só entrega em casa, sem retirada; frete grátis para todo o Brasil; lente fica pronta em uns 5 dias úteis; ajuste só se o cliente levar à loja; envio pelo Melhor Envio com coleta da Loggi. Mercado Pago em teste com webhook configurado; Pix testado de ponta a ponta (ver `docs/DECISOES.md`). Catálogo no Supabase desde 07/12/2026 (`store.products`, `store.product_variants`, bucket `produtos`), lido no servidor por `src/lib/catalog-server.ts`; a lista em `src/lib/catalog.ts` é só reserva.
 
+Desde 08/12/2026: prazo do Melhor Envio no checkout (código do PR #2 do Codex, melhorado; precisa das variáveis da Vercel), home com atalhos por formato, vitrine maior, provador e tipos de lente, página `/trocas` e campos de CNPJ/razão social vazios em `src/lib/store.ts`.
+
 Regras que valem sempre: só fotos reais para produtos (ilustrações da marca só como ambiente); a receita digitada não vai para o servidor nem para o Mercado Pago; credenciais só em variável de ambiente; nada de prometer garantia, troca ou prazo de entrega sem confirmação do dono (frete grátis já confirmado).
 
 O usuário deseja colaborar entre Codex e Claude pelo GitHub. Consulte a branch atual e as alterações existentes antes de editar. Registre o que foi implementado e validado, incluindo dependências externas pendentes.

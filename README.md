@@ -36,6 +36,8 @@ Funcionalidades implementadas, com dados **de demonstração**:
 | Produtos no Supabase (`store.products`, fotos no bucket `produtos`) | Pronto (07/12/2026), testado em produção: mudança no banco aparece no site em até 1 minuto. **Preços ainda provisórios**; falta tela de cadastro no interno e ligar ao estoque. Ver `docs/DECISOES.md` |
 | Pedidos gravados no banco e mostrados no sistema interno | Banco e tela "Pedidos online" prontos (06/12/2026), testados no banco com dados fictícios. **O site só grava quando `SUPABASE_URL` e `SUPABASE_SECRET_KEY` estiverem na Vercel** e o Mercado Pago estiver ligado. Ver `docs/PEDIDOS_ONLINE.md` |
 | Converter pedido online em venda do sistema interno, reservar estoque | Pendente (próxima etapa) |
+| Prazo do transporte no checkout pelo Melhor Envio (`/api/frete`, consulta sozinho pelo CEP) | Pronto no código; liga quando o token e o CEP de origem estiverem na Vercel (`docs/MELHOR_ENVIO.md`) |
+| Página de trocas e devoluções (`/trocas`), dados da empresa no rodapé | Pronto; CNPJ e razão social a preencher em `src/lib/store.ts` |
 | Envio de foto/PDF da receita pelo site, etiqueta automática pela API do Melhor Envio | Pendente (hoje: receita pelo WhatsApp, etiqueta no painel) |
 | Provador virtual `/provador` (câmera ou foto, rosto acompanhado no próprio aparelho) e botão "Provar no rosto" no produto | Primeira versão (06/12/2026) com 6 armações. Validado no computador com fotos. **Falta testar a câmera em Android e iPhone** |
 | Modo noturno (segue o sistema; botão no cabeçalho) | Pronto, validado |
