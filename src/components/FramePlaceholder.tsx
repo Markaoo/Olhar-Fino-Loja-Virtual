@@ -13,6 +13,20 @@ const lens: Record<FrameShape, string> = {
   oval: "M0 0 m-32 0 a32 20 0 1 0 64 0 a32 20 0 1 0 -64 0",
 };
 
+/** Só o contorno do formato (ícone dos atalhos "compre pelo formato"). */
+export function FrameOutline({ shape, className }: { shape: FrameShape; className?: string }) {
+  const d = lens[shape];
+  return (
+    <svg viewBox="-120 -40 240 80" className={className} aria-hidden="true">
+      <g fill="none" stroke="currentColor" strokeWidth="5" strokeLinejoin="round" strokeLinecap="round">
+        <path d={d} transform="translate(-48 0)" />
+        <path d={d} transform="translate(48 0) scale(-1 1)" />
+        <path d="M-14 -6 q14 -10 28 0" />
+      </g>
+    </svg>
+  );
+}
+
 export function FramePlaceholder({ shape, color = "#76523D", label }: { shape: FrameShape; color?: string; label?: string }) {
   const d = lens[shape];
   return (

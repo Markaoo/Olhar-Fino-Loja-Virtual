@@ -61,6 +61,9 @@ export function Footer() {
           <Link className={styles.link} href="/duvidas">
             Dúvidas frequentes
           </Link>
+          <Link className={styles.link} href="/trocas">
+            Trocas e devoluções
+          </Link>
           <Link className={styles.link} href="/privacidade">
             Privacidade
           </Link>
@@ -68,7 +71,8 @@ export function Footer() {
       </div>
       <div className={`container ${styles.bottom}`}>
         <span>
-          © {new Date().getFullYear()} {store.name}
+          © {new Date().getFullYear()} {store.legalName || store.name}
+          {store.cnpj && ` · CNPJ ${store.cnpj}`}
         </span>
         <span>Versão de demonstração · imagens de ambiente ilustrativas</span>
       </div>
