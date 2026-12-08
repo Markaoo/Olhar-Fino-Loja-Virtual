@@ -2,6 +2,15 @@
 
 Registro das decisões do projeto. Cada item diz o que foi decidido, por quê e o que ainda falta.
 
+## 2026-12-07 · Catálogo no Supabase (aprovado pelo dono)
+
+- **Tabelas novas** `store.products` (chave = slug) e `store.product_variants` (cor, amostra, disponibilidade, fotos). Nada do sistema interno foi alterado. `internal_product_id` fica pronto para ligar ao estoque de `public.products` (hoje vazio). `demo = true` marca preço/estoque provisórios; `published = false` tira da vitrine.
+- **Fotos** no bucket público `produtos` (só jpeg/png/webp, até 5 MB, sem política de listagem). Na variação, `images` guarda o nome do arquivo no bucket (ex.: `barao-1.jpg`); a primeira é a principal. As 19 fotos de `public/produtos/` foram copiadas para lá.
+- **Acesso:** RLS ligado e sem políticas; o site lê só pela função `public.store_catalog()`, liberada apenas para a chave secreta, no servidor. O navegador nunca fala com o banco.
+- **No site:** `src/lib/catalog-server.ts` lê o catálogo (cache de 60 s), valida cada linha e monta a URL das fotos. O layout raiz entrega a lista ao navegador por `CatalogProvider` (carrinho, checkout, cabeçalho). O checkout recalcula o preço com o mesmo catálogo do banco. Sem `SUPABASE_URL`/`SUPABASE_SECRET_KEY`, ou se o banco falhar, vale a lista de reserva `localProducts` em `src/lib/catalog.ts`.
+- **Como mudar um produto hoje:** editar no Supabase (Table Editor → schema `store`). Aparece no site em até 1 minuto (testado em produção trocando um preço). Produto novo: criar a linha em `products`, a variação em `product_variants` e subir a foto no bucket; a página dele é gerada no primeiro acesso. Provador: só para armações com recorte em `src/lib/tryon.ts`.
+- **Falta:** tela de cadastro de produtos no sistema interno; ligar ao estoque real; preços reais (`demo = false`).
+
 ## 2026-12-07 · Só entrega em casa, frete grátis (decisão do dono)
 
 - **Todo pedido online vai para a casa do cliente.** A opção "retirar na loja" saiu do checkout; o endereço é obrigatório. O tipo `retirada` continua no código só para ler pedidos antigos.
