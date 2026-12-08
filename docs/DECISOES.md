@@ -137,3 +137,12 @@ O provador virtual ficou para o fim (decisão do dono em 05/12/2026). Nova ordem
 ## Domínio
 
 Ainda não há. Por enquanto vale o endereço `*.vercel.app`.
+
+## 2026-12-08 · Prazo do Melhor Envio, home de ótica e trocas
+
+- **Cotação do Melhor Envio (PR #2 do Codex):** os arquivos do PR entraram direto na main (o merge pelo botão do GitHub foi bloqueado na sessão do Claude; o PR pode ser fechado). Só consulta o prazo do transporte, sem comprar etiqueta. O frete continua grátis para o cliente.
+- **Mudança sobre o PR:** o checkout consulta o prazo sozinho quando o CEP fica completo (em vez do botão), com o estilo do checkout, e soma o prazo das lentes numa previsão total. Sem `MELHOR_ENVIO_TOKEN` e `MELHOR_ENVIO_CEP_ORIGEM` o bloco não aparece. Configuração em `docs/MELHOR_ENVIO.md`.
+- **Prazo das lentes:** nenhuma lente promete menos de 5 dias úteis (o dono informou ~5 dias); as opções que diziam 3 a 5 ou 4 a 6 passaram a 5 a 7.
+- **Home:** chamada sobre a foto (Ver armações / Provar no rosto), atalhos "compre pelo formato" com contagem do catálogo, vitrine com 8 armações, faixa do provador com a armação recortada real e tipos de lente em linguagem de balcão. Sem fotos novas: a campanha atual continua.
+- **Trocas e devoluções (`/trocas`):** só o que a lei garante (arrependimento em 7 dias, art. 49 do CDC; 90 dias para defeito, art. 26). Regras próprias da loja entram só com confirmação do dono.
+- **Dados da empresa:** `legalName` e `cnpj` em `src/lib/store.ts`, vazios até o dono informar. Quando preenchidos aparecem no rodapé (Decreto 7.962/2013).
