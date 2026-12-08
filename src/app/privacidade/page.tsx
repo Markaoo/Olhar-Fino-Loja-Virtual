@@ -43,7 +43,10 @@ export default function PrivacyPage() {
         </p>
 
         <h2>Consulta de CEP</h2>
-        <p>Ao digitar o CEP na entrega, o site consulta o serviço público ViaCEP para preencher o endereço. Só o CEP é enviado.</p>
+        <p>
+          Ao digitar o CEP na entrega, o site consulta o serviço público ViaCEP para preencher o endereço e o Melhor Envio para estimar o prazo do
+          transporte. Nessas consultas vão só o CEP e o valor dos itens, sem nome nem contato.
+        </p>
 
         <h2>Seus direitos</h2>
         <p>
