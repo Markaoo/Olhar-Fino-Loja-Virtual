@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getProduct } from "@/lib/catalog";
+import { getCatalog } from "@/lib/catalog-server";
 import { splitName, validateCustomer, type CheckoutRequest, type CheckoutResponse, type CustomerForm } from "@/lib/checkout";
 import { createCardPreference, createPixOrder, mercadoPagoConfigured } from "@/lib/mercadopago";
 import { attachProviderOrder, ordersDbConfigured, saveOnlineOrder } from "@/lib/orders-db";
@@ -51,14 +52,15 @@ export async function POST(request: Request) {
     return fail("Seu carrinho está vazio ou tem itens demais.");
   }
 
-  // Preço recalculado aqui, a partir do catálogo. O navegador não manda preço.
+  // Preço recalculado aqui, a partir do catálogo do banco. O navegador não manda preço.
+  const catalog = await getCatalog();
   const items: ResolvedItem[] = [];
   for (const [index, raw] of body.items.entries()) {
-    const product = typeof raw?.slug === "string" ? getProduct(raw.slug) : undefined;
+    const product = typeof raw?.slug === "string" ? getProduct(catalog, raw.slug) : undefined;
     if (!product || !product.variants.some((v) => v.id === raw.variantId)) return fail("Um dos produtos não está mais disponível.");
     const config = sanitizeConfig({ ...raw.config, prescription: undefined }, product);
     if (!config) return fail("Revise a escolha de lentes de um dos itens.");
-    const resolved = resolveItem({ id: String(index), slug: product.slug, variantId: raw.variantId, config });
+    const resolved = resolveItem({ id: String(index), slug: product.slug, variantId: raw.variantId, config }, catalog);
     if (!resolved) return fail("Um dos produtos não está mais disponível.");
     items.push(resolved);
   }
