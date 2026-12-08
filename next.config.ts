@@ -14,6 +14,8 @@ const nextConfig: NextConfig = {
     // 90 só para a campanha da home, que precisa de nitidez máxima; o resto usa 75.
     qualities: [75, 90],
     formats: ["image/avif", "image/webp"],
+    // Fotos dos produtos no Supabase Storage (bucket público "produtos").
+    remotePatterns: [{ protocol: "https", hostname: "jorwkvoimwfkwylstjbc.supabase.co", pathname: "/storage/v1/object/public/produtos/**" }],
   },
   async headers() {
     return [
