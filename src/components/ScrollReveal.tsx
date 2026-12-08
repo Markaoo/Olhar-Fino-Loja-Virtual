@@ -21,26 +21,33 @@ export function ScrollReveal() {
     }
 
     document.querySelectorAll<HTMLElement>("[data-reveal-stagger]").forEach((parent) => {
-      Array.from(parent.children).forEach((child, index) => {
-        const el = child as HTMLElement;
-        el.setAttribute("data-reveal", "");
-        el.style.setProperty("--reveal-i", String(index));
-      });
+      Array.from(parent.children).forEach((child) => child.setAttribute("data-reveal", ""));
     });
 
     let pending = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]:not([data-revealed])"));
     let frame = 0;
+    let first = true;
 
     const check = () => {
       frame = 0;
-      const limit = window.innerHeight * 0.92;
+      const limit = window.innerHeight * 0.9;
+      // O atraso em sequência vale só entre os itens que entram juntos, e tem teto:
+      // a última linha da grade não espera mais que a primeira.
+      let batch = 0;
       pending = pending.filter((el) => {
         if (el.getBoundingClientRect().top < limit) {
-          el.setAttribute("data-revealed", "");
+          if (first) {
+            // Já estava na tela ao abrir: aparece sem animação, nada pisca.
+            el.setAttribute("data-revealed", "instant");
+          } else {
+            el.style.setProperty("--reveal-i", String(Math.min(batch++, 4)));
+            el.setAttribute("data-revealed", "");
+          }
           return false;
         }
         return true;
       });
+      first = false;
       if (pending.length === 0) stop();
     };
     const schedule = () => {
