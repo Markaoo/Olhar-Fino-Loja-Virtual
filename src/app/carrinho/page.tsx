@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { CartLine } from "@/components/CartLine";
 import { ProductCard } from "@/components/ProductCard";
-import { products } from "@/lib/catalog";
+import { useCatalog } from "@/components/CatalogProvider";
 import { removeFromCart, useCart } from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
 import styles from "./carrinho.module.css";
 
 export default function CartPage() {
   const { items, subtotalCents } = useCart();
+  const products = useCatalog();
 
   return (
     <div className="container section" style={{ paddingTop: "2.5rem" }}>
