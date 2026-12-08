@@ -73,8 +73,8 @@ export function sanitizeConfig(config: LensConfig | undefined, product: Product)
   }
 }
 
-export function resolveItem(item: CartItem): ResolvedItem | null {
-  const product = getProduct(item.slug);
+export function resolveItem(item: CartItem, catalog: Product[]): ResolvedItem | null {
+  const product = getProduct(catalog, item.slug);
   if (!product) return null;
   const variant = product.variants.find((v) => v.id === item.variantId) ?? product.variants[0];
   return {

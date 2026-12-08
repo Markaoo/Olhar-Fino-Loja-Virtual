@@ -1,12 +1,13 @@
 import { normalize } from "./format";
 
 /*
- * CATÁLOGO PROVISÓRIO
- * As armações e as fotos são reais, da loja. As fotos foram padronizadas com
- * scripts/padronizar_fotos.py. Os nomes são provisórios. PREÇOS e
- * DISPONIBILIDADE ainda são de demonstração e precisam vir do sistema da loja.
- * As medidas saem da gravação na haste quando dá para ler na foto; null = confirmar.
- * Os produtos reais vão vir do Supabase (ver docs/DECISOES.md).
+ * CATÁLOGO
+ * Desde 07/12/2026 os produtos vêm do Supabase (store.products e
+ * store.product_variants; fotos no bucket público "produtos"), lidos no servidor
+ * por src/lib/catalog-server.ts. A lista deste arquivo (localProducts) é só a
+ * RESERVA: vale quando o banco não está configurado (desenvolvimento) ou falha.
+ * Ao mudar um produto, mude no banco; aqui só se quiser a reserva igual.
+ * Preços e disponibilidade ainda são de demonstração (coluna demo = true).
  */
 
 export const FRAME_SHAPES = ["gatinho", "quadrado", "retangular", "redondo", "oval"] as const;
@@ -59,17 +60,21 @@ export const availabilityLabel: Record<Availability, string> = {
   encomenda: "Sob encomenda",
 };
 
-/** Fundo da bolinha de cor: o desenho bicolor quando existe, senão a cor sólida. */
-export const swatchBackground = (v: Pick<Variant, "swatch" | "swatchStyle">) => v.swatchStyle ?? v.swatch;
+/**
+ * Fundo da bolinha de cor: o desenho bicolor quando existe, senão a cor sólida.
+ * No banco, "{tartaruga}" dentro do desenho vira a textura de tartaruga.
+ */
+export const swatchBackground = (v: Pick<Variant, "swatch" | "swatchStyle">) =>
+  v.swatchStyle ? v.swatchStyle.replaceAll("{tartaruga}", TARTARUGA) : v.swatch;
 
 /* Tartaruga (oncinha): manchas escuras sobre âmbar. */
-const TARTARUGA =
+export const TARTARUGA =
   "radial-gradient(ellipse 14% 10% at 34% 22%, #2b1508 55%, transparent 100%), radial-gradient(ellipse 9% 13% at 61% 33%, #3a1d0b 50%, transparent 100%), radial-gradient(ellipse 16% 9% at 44% 55%, #24110a 55%, transparent 100%), radial-gradient(ellipse 9% 12% at 66% 73%, #3a1d0b 50%, transparent 100%), radial-gradient(ellipse 12% 8% at 37% 82%, #4a2a12 45%, transparent 100%), radial-gradient(ellipse 8% 6% at 53% 41%, #e3a64c 35%, transparent 100%), linear-gradient(160deg, #c98a35, #9a5f22)";
 
 const img = (...names: string[]) => names.map((n) => `/produtos/${n}.jpg`);
 const p = (product: Omit<Product, "demo">): Product => ({ ...product, demo: true });
 
-export const products: Product[] = [
+export const localProducts: Product[] = [
   p({
     slug: "perdizes-gatinho-azul-tartaruga",
     name: "Perdizes",
@@ -210,12 +215,12 @@ export const products: Product[] = [
   }),
 ];
 
-export function getProduct(slug: string): Product | undefined {
-  return products.find((item) => item.slug === slug);
+export function getProduct(list: Product[], slug: string): Product | undefined {
+  return list.find((item) => item.slug === slug);
 }
 
-export function getRelated(product: Product, limit = 3): Product[] {
-  return products
+export function getRelated(list: Product[], product: Product, limit = 3): Product[] {
+  return list
     .filter((item) => item.slug !== product.slug)
     .sort(
       (a, b) =>

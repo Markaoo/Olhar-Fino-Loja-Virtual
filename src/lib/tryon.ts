@@ -1,4 +1,4 @@
-import { products, type Product } from "./catalog";
+import type { Product } from "./catalog";
 
 /*
  * PROVADOR VIRTUAL
@@ -66,4 +66,6 @@ function toFrame(product: Product): TryOnFrame | null {
   };
 }
 
-export const tryOnFrames: TryOnFrame[] = products.map(toFrame).filter((f): f is TryOnFrame => f !== null);
+/** Armações do catálogo que têm recorte para o provador. */
+export const tryOnFrames = (catalog: Product[]): TryOnFrame[] =>
+  catalog.map(toFrame).filter((f): f is TryOnFrame => f !== null);

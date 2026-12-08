@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { getProduct } from "./catalog";
+import { useCatalog } from "@/components/CatalogProvider";
 import { resolveItem, type CartItem, type ResolvedItem } from "./pricing";
 
 export type { CartItem, ResolvedItem } from "./pricing";
@@ -22,7 +22,8 @@ function read(): CartItem[] {
   try {
     const raw = window.localStorage.getItem(KEY);
     const parsed = raw ? (JSON.parse(raw) as CartItem[]) : [];
-    cache = Array.isArray(parsed) ? parsed.filter((i) => i && typeof i.slug === "string" && getProduct(i.slug)) : [];
+    // Produto que saiu do catálogo é ignorado na exibição (resolveItem devolve null).
+    cache = Array.isArray(parsed) ? parsed.filter((i) => i && typeof i.slug === "string") : [];
   } catch {
     cache = [];
   }
@@ -69,7 +70,8 @@ export function clearCart(): void {
 
 export function useCart() {
   const items = useSyncExternalStore(subscribe, read, () => EMPTY);
-  const resolved = items.map(resolveItem).filter((i): i is ResolvedItem => i !== null);
+  const catalog = useCatalog();
+  const resolved = items.map((item) => resolveItem(item, catalog)).filter((i): i is ResolvedItem => i !== null);
   const subtotalCents = resolved.reduce((sum, i) => sum + i.totalCents, 0);
   return { items: resolved, subtotalCents };
 }
