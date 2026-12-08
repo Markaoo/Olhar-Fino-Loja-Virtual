@@ -33,7 +33,7 @@ Funcionalidades implementadas, com dados **de demonstração**:
 | Página do pedido `/pedido/[ref]`: situação do pagamento, resumo e envio da receita/pedido pelo WhatsApp | Pronta, validada em modo demonstração |
 | Dúvidas frequentes `/duvidas` e Privacidade `/privacidade` | Prontas. **Privacidade é rascunho para revisão do dono** |
 | Armações reais com fotos padronizadas (11 modelos, 19 fotos) | Prontas, validadas. **Nomes, preços e estoque provisórios**; algumas medidas a confirmar. |
-| Produtos reais (Supabase) | Pendente: migração proposta em `docs/DECISOES.md`, aguardando aprovação |
+| Produtos no Supabase (`store.products`, fotos no bucket `produtos`) | Pronto (07/12/2026), testado em produção: mudança no banco aparece no site em até 1 minuto. **Preços ainda provisórios**; falta tela de cadastro no interno e ligar ao estoque. Ver `docs/DECISOES.md` |
 | Pedidos gravados no banco e mostrados no sistema interno | Banco e tela "Pedidos online" prontos (06/12/2026), testados no banco com dados fictícios. **O site só grava quando `SUPABASE_URL` e `SUPABASE_SECRET_KEY` estiverem na Vercel** e o Mercado Pago estiver ligado. Ver `docs/PEDIDOS_ONLINE.md` |
 | Converter pedido online em venda do sistema interno, reservar estoque | Pendente (próxima etapa) |
 | Envio de foto/PDF da receita pelo site, etiqueta automática pela API do Melhor Envio | Pendente (hoje: receita pelo WhatsApp, etiqueta no painel) |
