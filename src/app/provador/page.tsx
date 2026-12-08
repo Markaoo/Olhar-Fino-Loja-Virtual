@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { TryOn } from "@/components/tryon/TryOn";
+import { getCatalog } from "@/lib/catalog-server";
 import { tryOnFrames } from "@/lib/tryon";
 
 export const metadata: Metadata = {
@@ -13,7 +14,7 @@ export default async function TryOnPage({ searchParams }: { searchParams: Promis
     <div className="container section" style={{ paddingTop: "2rem" }}>
       <span className="eyebrow">Provador virtual</span>
       <h1 style={{ marginBottom: "1.25rem" }}>Veja como fica no seu rosto</h1>
-      <TryOn frames={tryOnFrames} initialSlug={modelo} />
+      <TryOn frames={tryOnFrames(await getCatalog())} initialSlug={modelo} />
     </div>
   );
 }
