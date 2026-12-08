@@ -4,19 +4,22 @@ import { notFound } from "next/navigation";
 import { ProductCard } from "@/components/ProductCard";
 import { ProductDetails } from "@/components/ProductDetails";
 import { ProductHighlights } from "@/components/ProductHighlights";
-import { getProduct, getRelated, products } from "@/lib/catalog";
+import { getProduct, getRelated } from "@/lib/catalog";
+import { getCatalog } from "@/lib/catalog-server";
 
 type Params = { slug: string };
 
-export function generateStaticParams(): Params[] {
-  return products.map((product) => ({ slug: product.slug }));
+export async function generateStaticParams(): Promise<Params[]> {
+  return (await getCatalog()).map((product) => ({ slug: product.slug }));
 }
 
-export const dynamicParams = false;
+// Produto cadastrado depois da publicação também ganha página (gerada no primeiro acesso).
+export const dynamicParams = true;
+export const revalidate = 60;
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { slug } = await params;
-  const product = getProduct(slug);
+  const product = getProduct(await getCatalog(), slug);
   if (!product) return {};
   const photo = product.variants[0].images[0];
   return {
@@ -29,9 +32,10 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 
 export default async function ProductPage({ params }: { params: Promise<Params> }) {
   const { slug } = await params;
-  const product = getProduct(slug);
+  const catalog = await getCatalog();
+  const product = getProduct(catalog, slug);
   if (!product) notFound();
-  const related = getRelated(product);
+  const related = getRelated(catalog, product);
 
   return (
     <div className="container section" style={{ paddingTop: "1.5rem" }}>
