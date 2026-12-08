@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { CartLine, lensSummary } from "@/components/CartLine";
+import { ShippingEstimate } from "@/components/ShippingEstimate";
 import { useCart } from "@/lib/cart";
 import {
   emptyCustomer,
@@ -25,7 +26,7 @@ import styles from "@/app/checkout/checkout.module.css";
 
 type Errors = Partial<Record<keyof CustomerForm, string>>;
 
-export function CheckoutForm({ live }: { live: boolean }) {
+export function CheckoutForm({ live, shippingEnabled }: { live: boolean; shippingEnabled: boolean }) {
   const router = useRouter();
   const { items, subtotalCents } = useCart();
   const [form, setForm] = useState<CustomerForm>(emptyCustomer);
@@ -248,6 +249,10 @@ export function CheckoutForm({ live }: { live: boolean }) {
                 {field("city", "Cidade", { autoComplete: "address-level2" })}
                 {field("state", "UF", { autoComplete: "address-level1", placeholder: "SP" })}
             </div>
+            {shippingEnabled && onlyDigits(form.cep).length === 8 && (
+              <ShippingEstimate key={[form.cep, ...items.map(i => i.totalCents)].join(":")}
+                cep={onlyDigits(form.cep)} itemValuesCents={items.map(i => i.totalCents)} />
+            )}
           </section>
 
           <section className={styles.card} aria-labelledby="s3">
