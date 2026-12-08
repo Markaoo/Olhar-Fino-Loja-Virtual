@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { CatalogBrowser } from "@/components/CatalogBrowser";
-import { products } from "@/lib/catalog";
+import { getCatalog } from "@/lib/catalog-server";
 
 export const metadata: Metadata = {
   title: "Catálogo",
   description: "Armações de grau e óculos de sol da Óticas Olhar Fino. Filtre por formato, material, estilo e preço.",
 };
 
-export default function CatalogPage() {
+export default async function CatalogPage() {
+  const products = await getCatalog();
   return (
     <div className="container section" style={{ paddingTop: "2.5rem" }}>
       <span className="eyebrow">Catálogo</span>
