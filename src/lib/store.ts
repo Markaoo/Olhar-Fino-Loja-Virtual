@@ -8,6 +8,9 @@ export const store = {
     city: "São Paulo",
     state: "SP",
   },
+  // Exigidos pelo Decreto 7.962/2013 em lojas online. Preencher com os dados oficiais (aparecem no rodapé).
+  legalName: "" as string,
+  cnpj: "" as string,
   whatsapp: "5511978900948",
   whatsappDisplay: "(11) 97890-0948",
   instagram: "oticasolharfino",

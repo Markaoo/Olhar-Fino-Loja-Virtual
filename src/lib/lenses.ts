@@ -32,7 +32,7 @@ export const prescriptionLenses: Option[] = [
     subtitle: "Monofocal para grau leve",
     bullets: ["Grau entre +3,00 e −3,00", "Proteção UV e antirrisco"],
     priceCents: 15990,
-    days: [3, 5],
+    days: [5, 7],
     badge: "Mais escolhida",
   },
   {
@@ -41,7 +41,7 @@ export const prescriptionLenses: Option[] = [
     subtitle: "Monofocal mais fina para grau moderado ou alto",
     bullets: ["Grau entre +6,00 e −6,00", "Proteção UV e antirrisco"],
     priceCents: 34990,
-    days: [4, 6],
+    days: [5, 7],
   },
   {
     id: "multifocal",
@@ -90,7 +90,7 @@ export const treatments: Option[] = [
     subtitle: "Tira reflexos e brilhos da lente",
     bullets: ["Visual mais limpo em fotos e à noite"],
     priceCents: 1990,
-    days: [3, 5],
+    days: [5, 7],
   },
   {
     id: "luz-azul",
@@ -98,7 +98,7 @@ export const treatments: Option[] = [
     subtitle: "Para quem passa o dia em telas",
     bullets: ["Filtra parte da luz azul-violeta", "Mais conforto no computador e celular"],
     priceCents: 9790,
-    days: [3, 5],
+    days: [5, 7],
     badge: "Mais escolhido",
   },
   {
@@ -119,7 +119,7 @@ export const plainLenses: Option[] = [
     subtitle: "Proteção para telas, antirreflexo incluso",
     bullets: ["Ideal para o dia a dia no computador"],
     priceCents: 11290,
-    days: [3, 5],
+    days: [5, 7],
     badge: "Mais escolhido",
   },
   {
@@ -128,7 +128,7 @@ export const plainLenses: Option[] = [
     subtitle: "Lente neutra, sem reflexos",
     bullets: ["Visual natural"],
     priceCents: 9090,
-    days: [3, 5],
+    days: [5, 7],
   },
 ];
 
@@ -139,7 +139,7 @@ export const readingLens: Option = {
   subtitle: "Mesmo grau nos dois olhos",
   bullets: ["Proteção UV e antirrisco"],
   priceCents: 9990,
-  days: [3, 5],
+  days: [5, 7],
 };
 
 export const readingPowers = ["+0,75", "+1,00", "+1,25", "+1,50", "+1,75", "+2,00", "+2,25", "+2,50", "+2,75", "+3,00", "+3,25", "+3,50"];
