@@ -3,9 +3,65 @@
   background: var(--marfim);
 }
 .heroPhoto {
+  position: relative;
   overflow: hidden;
   max-width: 1942px;
   margin-inline: auto;
+}
+/* Chamada sobre a foto, logo abaixo do slogan que já faz parte da arte.
+   Cores fixas: a foto é a mesma no modo claro e no noturno. */
+.heroCta {
+  position: absolute;
+  left: 3.2%;
+  top: 66%;
+  width: min(30%, 380px);
+  display: grid;
+  gap: 1rem;
+}
+.heroLead {
+  margin: 0;
+  color: #3a2a24;
+  font-size: clamp(0.92rem, 1.15vw, 1.08rem);
+  line-height: 1.5;
+}
+.heroButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.heroCta :global(.btn-primary) {
+  background: #4a1f2d;
+  color: #f7f3ed;
+}
+.heroCta :global(.btn-primary):hover {
+  background: #36151f;
+}
+.heroGhost {
+  border-color: #4a1f2d;
+  color: #4a1f2d;
+  background: rgb(247 243 237 / 55%);
+}
+.heroGhost:hover {
+  background: #4a1f2d;
+  color: #f7f3ed;
+}
+.mobileHero {
+  display: none;
+}
+/* Em telas médias a foto fica baixa demais para a chamada: ela vai para baixo da foto. */
+@media (max-width: 1023px) {
+  .heroCta {
+    display: none;
+  }
+  .mobileHero {
+    display: grid;
+    gap: 0.9rem;
+    padding-block: 1.25rem 1.5rem;
+  }
+}
+.mobileLead {
+  margin: 0;
+  color: var(--grafite-suave);
 }
 .heroArt {
   display: block;
@@ -32,6 +88,7 @@
   .heroArt {
     aspect-ratio: 1122 / 1402;
   }
+  /* A arte do celular não traz o slogan escrito: ele vem em texto. */
   .mobileSlogan {
     display: block;
     font-family: var(--font-serif);
@@ -40,7 +97,131 @@
     line-height: 1.15;
     color: var(--vinho);
     margin: 0;
-    padding-block: 1.25rem;
+  }
+  .mobileHero .heroButtons :global(.btn) {
+    flex: 1 1 0;
+  }
+}
+
+/* Compre pelo formato */
+.shapesSection {
+  padding-bottom: 1rem;
+}
+.shapes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+}
+.shape {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  padding: 1.25rem 0.75rem 1.1rem;
+  background: var(--branco);
+  border: 1px solid var(--areia-clara);
+  border-radius: var(--radius);
+  text-decoration: none;
+  color: var(--grafite);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.shape:hover,
+.shape:focus-visible {
+  border-color: var(--vinho);
+  transform: translateY(-2px);
+}
+.shapeIcon {
+  width: 92px;
+  height: 31px;
+  color: var(--vinho);
+  margin-bottom: 0.35rem;
+}
+.shapeName {
+  font-weight: 600;
+}
+.shapeCount {
+  font-size: 0.85rem;
+  color: var(--grafite-suave);
+}
+
+/* Provador */
+.tryOnBand {
+  background: var(--branco);
+  border-block: 1px solid var(--areia-clara);
+}
+.tryOnGrid {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+  padding-block: clamp(2.5rem, 6vw, 4rem);
+}
+.tryOnArt {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  background: var(--marfim);
+  border-radius: calc(var(--radius) + 6px);
+  padding: 8%;
+}
+.tryOnArt img {
+  width: 100%;
+  height: auto;
+}
+.tryOnGrid h2 {
+  margin-top: 0.25rem;
+}
+
+/* Tipos de lente */
+.lensGrid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+}
+.lensGrid > li {
+  display: grid;
+}
+.lensCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.5rem;
+  background: var(--branco);
+  border: 1px solid var(--areia-clara);
+  border-radius: var(--radius);
+  text-decoration: none;
+  color: var(--grafite);
+  transition: border-color 0.2s ease;
+}
+.lensCard:hover,
+.lensCard:focus-visible {
+  border-color: var(--vinho);
+}
+.lensCard h3 {
+  margin: 0;
+}
+.lensCard p {
+  margin: 0;
+  flex: 1;
+}
+.lensMore {
+  color: var(--vinho);
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.lensNote {
+  margin: 1.25rem 0 0;
+  font-size: 0.92rem;
+}
+
+@media (min-width: 860px) {
+  .tryOnGrid {
+    grid-template-columns: 1fr 1fr;
+    gap: 3.5rem;
   }
 }
 

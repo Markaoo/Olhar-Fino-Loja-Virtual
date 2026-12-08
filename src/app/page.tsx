@@ -1,11 +1,29 @@
 import Link from "next/link";
 import Image, { getImageProps } from "next/image";
-import { ClarityScene } from "@/components/art/Scenes";
+import { FrameOutline } from "@/components/FramePlaceholder";
 import { ProductCard } from "@/components/ProductCard";
 import { TrustStrip } from "@/components/TrustStrip";
+import { FRAME_SHAPES, type FrameShape } from "@/lib/catalog";
 import { getCatalog } from "@/lib/catalog-server";
 import { store, whatsappLink } from "@/lib/store";
+import { getTryOnAsset, hasTryOn } from "@/lib/tryon";
 import styles from "./page.module.css";
+
+const shapeLabel: Record<FrameShape, string> = {
+  gatinho: "Gatinho",
+  quadrado: "Quadrado",
+  retangular: "Retangular",
+  redondo: "Redondo",
+  oval: "Oval",
+};
+
+/* Tipos de lente, em linguagem de balcão. Detalhes e preços ficam no fluxo de lentes. */
+const lensTypes = [
+  { title: "Visão simples", text: "Para enxergar bem de longe ou de perto. A mais comum para miopia, hipermetropia e astigmatismo.", href: "/lentes#espessura" },
+  { title: "Multifocal", text: "Longe, meia distância e perto na mesma lente. Para vista cansada, com adição na receita.", href: "/lentes#multifocal" },
+  { title: "Leitura", text: "Grau pronto só para perto, para ler e usar o celular sem trocar de óculos o tempo todo.", href: "/lentes" },
+  { title: "Sem grau", text: "Filtro de luz azul e antirreflexo para quem passa o dia em telas e não usa grau.", href: "/lentes#tratamentos" },
+];
 
 /* Fotos de campanha (4:5). A segunda aparece ao passar o mouse. */
 const categories = [
@@ -62,22 +80,50 @@ const {
 } = getImageProps({ ...heroCommon, src: "/campanha/olhar-fino-mobile.webp", width: 1122, height: 1402 });
 
 export default async function HomePage() {
-  const featured = (await getCatalog()).slice(0, 4);
+  const catalog = await getCatalog();
+  const featured = catalog.slice(0, 8);
+  const shapes = FRAME_SHAPES.map((shape) => ({ shape, count: catalog.filter((p) => p.shape === shape).length })).filter((s) => s.count > 0);
+  const tryOnProduct = catalog.find((p) => hasTryOn(p.slug));
+  const tryOnArt = tryOnProduct ? getTryOnAsset(tryOnProduct.slug) : undefined;
 
   return (
     <>
       <section className={styles.hero} aria-labelledby="campanha-titulo">
-        <h1 id="campanha-titulo" className="visually-hidden">Olhar Fino — A elegância começa no olhar.</h1>
+        <h1 id="campanha-titulo" className="visually-hidden">
+          Óticas Olhar Fino: óculos de grau e de sol com lentes montadas pela nossa equipe
+        </h1>
         <div className={styles.heroPhoto}>
           <picture>
             <source media="(max-width: 599px)" srcSet={heroMobileSrcSet} sizes="100vw" width={1122} height={1402} />
             {/* eslint-disable-next-line @next/next/no-img-element -- props vêm do getImageProps (otimizado) */}
             <img {...heroDesktop} className={styles.heroArt} />
           </picture>
+          <div className={styles.heroCta}>
+            <p className={styles.heroLead}>Armação, lentes com o seu grau e entrega em casa, com frete grátis.</p>
+            <div className={styles.heroButtons}>
+              <Link href="/catalogo" className="btn btn-primary">
+                Ver armações
+              </Link>
+              <Link href="/provador" className={`btn ${styles.heroGhost}`}>
+                Provar no rosto
+              </Link>
+            </div>
+          </div>
         </div>
-        <p className={`container ${styles.mobileSlogan}`} aria-hidden="true">
-          A elegância começa no olhar.
-        </p>
+        <div className={`container ${styles.mobileHero}`}>
+          <p className={styles.mobileSlogan} aria-hidden="true">
+            A elegância começa no olhar.
+          </p>
+          <p className={styles.mobileLead}>Armação, lentes com o seu grau e entrega em casa, com frete grátis.</p>
+          <div className={styles.heroButtons}>
+            <Link href="/catalogo" className="btn btn-primary">
+              Ver armações
+            </Link>
+            <Link href="/provador" className="btn btn-outline">
+              Provar no rosto
+            </Link>
+          </div>
+        </div>
       </section>
 
       <TrustStrip />
@@ -107,14 +153,38 @@ export default async function HomePage() {
         </ul>
       </section>
 
-      <section className="container" aria-labelledby="destaques">
+      {shapes.length > 1 && (
+        <section className={`container ${styles.shapesSection}`} aria-labelledby="formatos">
+          <div className={styles.sectionHead} data-reveal>
+            <div>
+              <span className="eyebrow">Compre pelo formato</span>
+              <h2 id="formatos">Qual armação combina com você?</h2>
+            </div>
+          </div>
+          <ul className={styles.shapes} data-reveal-stagger>
+            {shapes.map(({ shape, count }) => (
+              <li key={shape}>
+                <Link href={`/catalogo?formato=${shape}`} className={styles.shape}>
+                  <FrameOutline shape={shape} className={styles.shapeIcon} />
+                  <span className={styles.shapeName}>{shapeLabel[shape]}</span>
+                  <span className={styles.shapeCount}>
+                    {count} {count === 1 ? "modelo" : "modelos"}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section className="container section" aria-labelledby="destaques">
         <div className={styles.sectionHead} data-reveal>
           <div>
-            <span className="eyebrow">Destaques</span>
-            <h2 id="destaques">Escolhidos da vitrine</h2>
+            <span className="eyebrow">Vitrine</span>
+            <h2 id="destaques">Armações da loja</h2>
           </div>
           <Link href="/catalogo" className="btn btn-outline">
-            Ver todos
+            Ver todas{catalog.length > featured.length ? ` (${catalog.length})` : ""}
           </Link>
         </div>
         <div className="product-grid" data-reveal-stagger>
@@ -124,29 +194,48 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="container section" aria-labelledby="guia">
-        <div className={styles.guide} data-reveal-stagger>
-          <div className={styles.guideArt}>
-            <ClarityScene className={styles.guideSvg} />
+      {tryOnProduct && tryOnArt && (
+        <section className={styles.tryOnBand} aria-labelledby="provador-titulo">
+          <div className={`container ${styles.tryOnGrid}`} data-reveal-stagger>
+            <div className={styles.tryOnArt}>
+              <Image src={tryOnArt.src} alt={`Armação ${tryOnProduct.name}, recortada para o provador virtual`} width={tryOnArt.width} height={tryOnArt.height} sizes="(max-width: 859px) 80vw, 460px" />
+            </div>
+            <div>
+              <span className="eyebrow">Provador virtual</span>
+              <h2 id="provador-titulo">Veja no seu rosto antes de comprar</h2>
+              <p className="muted">
+                Abra a câmera ou envie uma foto e troque de armação na hora. A imagem é processada no seu aparelho e não é enviada para ninguém.
+              </p>
+              <Link href="/provador" className="btn btn-primary">
+                Abrir o provador
+              </Link>
+            </div>
           </div>
-          <div className={styles.guideCopy}>
-            <span className="eyebrow">Guia de lentes</span>
-            <h2 id="guia">Entenda a lente antes de comprar</h2>
-            <p className="muted">
-              Arraste o grau e veja quanto cada lente afina. Compare os campos de visão do multifocal, simule antirreflexo, filtro de luz azul e
-              fotossensível e aprenda a ler a sua receita.
-            </p>
-            <ul className={styles.guideList}>
-              <li>Espessura da lente para o seu grau</li>
-              <li>Zonas de visão do multifocal</li>
-              <li>Simulador de tratamentos</li>
-              <li>Receita explicada campo a campo</li>
-            </ul>
-            <Link href="/lentes" className="btn btn-primary">
-              Abrir o guia interativo
-            </Link>
+        </section>
+      )}
+
+      <section className="container section" aria-labelledby="lentes-titulo">
+        <div className={styles.sectionHead} data-reveal>
+          <div>
+            <span className="eyebrow">Lentes</span>
+            <h2 id="lentes-titulo">A lente certa para a sua receita</h2>
           </div>
+          <Link href="/lentes" className="btn btn-outline">
+            Guia interativo de lentes
+          </Link>
         </div>
+        <ul className={styles.lensGrid} data-reveal-stagger>
+          {lensTypes.map((lens) => (
+            <li key={lens.title}>
+              <Link href={lens.href} className={styles.lensCard}>
+                <h3>{lens.title}</h3>
+                <p className="muted">{lens.text}</p>
+                <span className={styles.lensMore}>Saiba mais</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <p className={`muted ${styles.lensNote}`}>Toda receita é conferida pela equipe antes de as lentes serem feitas. Na dúvida sobre qual escolher, fale com a gente no WhatsApp.</p>
       </section>
 
       <section id="como-funciona" className={styles.howBand} aria-labelledby="como-funciona-titulo">
