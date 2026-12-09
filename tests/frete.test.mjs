@@ -16,6 +16,9 @@ test('considera personalizações, empates e serviços indisponíveis', () => {
   assert.equal(rankShipping([]), null);
   const single = rankShipping([service(7, '15.50', 2)]);
   assert.deepEqual(single.cheapest, single.fastest);
+  assert.equal(rankShipping(service(32, '31.28', 7)).cheapest.id, '32');
+  assert.equal(rankShipping({ ...service(32, null, 0), error: 'Indisponível' }), null);
+  assert.throws(() => rankShipping({ message: 'Unauthenticated.' }));
 });
 
 test('cota cada pacote, transmite somente dados de frete e trata falha do serviço', async t => {
