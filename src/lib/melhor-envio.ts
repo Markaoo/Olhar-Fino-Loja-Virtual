@@ -32,8 +32,15 @@ function numeric(value: unknown) {
   return Number(value);
 }
 
-export function rankShipping(rows: unknown) {
-  if (!Array.isArray(rows)) throw new Error("Resposta inesperada na cotação");
+export function rankShipping(response: unknown) {
+  // Com um único serviço em MELHOR_ENVIO_SERVICOS a API devolve o objeto do serviço, sem lista.
+  type Row = {
+    error?: unknown; id?: unknown; name?: unknown; company?: { name?: unknown };
+    price?: unknown; custom_price?: unknown; delivery_time?: unknown; custom_delivery_time?: unknown;
+  } | null;
+  const rows: Row[] | null = Array.isArray(response) ? response
+    : response && typeof response === "object" && "id" in response ? [response as Row] : null;
+  if (!rows) throw new Error("Resposta inesperada na cotação");
   const options = rows.flatMap(row => {
     if (!row || row.error || !row.id || typeof row.name !== "string" || typeof row.company?.name !== "string") return [];
     const priceCents = Math.round(numeric(row.custom_price ?? row.price) * 100);
