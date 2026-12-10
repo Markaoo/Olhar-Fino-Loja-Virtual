@@ -147,3 +147,12 @@ Ainda não há. Por enquanto vale o endereço `*.vercel.app`.
 - **Trocas e devoluções (`/trocas`):** só o que a lei garante (arrependimento em 7 dias, art. 49 do CDC; 90 dias para defeito, art. 26). Regras próprias da loja entram só com confirmação do dono.
 - **Dados da empresa:** `legalName` e `cnpj` em `src/lib/store.ts`, vazios até o dono informar. Quando preenchidos aparecem no rodapé (Decreto 7.962/2013).
 - **Melhor Envio ligado em produção (08/12):** conta real do dono (PF por enquanto, nome "Olhar Fino"), token e e-mail colocados por ele na Vercel; CEP de origem 05073010; caixa estimada 21×17×8 cm e 0,30 kg até medir a embalagem real. Por decisão do dono, só **Loggi Coleta** (`MELHOR_ENVIO_SERVICOS=32`). Com um único serviço a API devolve um objeto em vez de lista; `rankShipping` passou a aceitar os dois formatos. Testado no ar: SP 5 dias, Rio/BH/Curitiba 6, Porto Alegre 7, Recife 9, Manaus 13 dias de transporte. Sem cobertura para um CEP, o checkout diz que a entrega será confirmada pelo WhatsApp.
+## Segurança e provador 3D (10/12/2026)
+
+- Revisão de segurança: tabelas do `store` sem acesso anônimo nem de usuário logado (só funções com a chave secreta); funções do painel interno checam o papel na loja; o valor pago é conferido contra o total do pedido; bucket de receitas é privado.
+- Limite por conexão nas rotas: checkout 8 tentativas/10 min, frete 40/10 min, consulta de pagamento 300/10 min, webhook 300/min (`src/lib/rate-limit.ts`, em memória por instância).
+- Barreira no banco (gatilho `store.online_orders_throttle`): até 6 pedidos do mesmo e-mail/celular em 30 min e 120 pedidos da loja em 10 min.
+- Webhook do Mercado Pago confere a assinatura `x-signature` (HMAC-SHA256) quando existir `MP_WEBHOOK_SECRET` na Vercel. Pendente: o dono copiar a "assinatura secreta" do painel de Webhooks do MP para essa variável.
+- Cabeçalhos novos: HSTS e uma CSP enxuta (sem plugins, sem iframe de terceiros, formulários só para o próprio site).
+- Pendente no Supabase (sistema interno): ligar "Leaked password protection" em Auth.
+- Provador: a pose da cabeça agora sai em 3D dos pontos do rosto (eixos dos olhos e testa-queixo). A frente gira para os lados e para cima/baixo, e a haste do lado virado para a câmera aparece ao virar o rosto, na cor das pontas da armação. Testado com fotos de perfil da campanha; câmera de celular ainda a testar.
