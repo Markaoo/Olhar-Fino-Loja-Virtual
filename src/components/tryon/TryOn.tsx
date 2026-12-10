@@ -11,79 +11,166 @@ import styles from "./TryOn.module.css";
  * Provador virtual. O rosto é acompanhado no próprio aparelho (MediaPipe Face
  * Landmarker, arquivos servidos pelo site). Nenhuma imagem sai do navegador.
  * A armação é a frente recortada da foto real, encaixada pelos centros das
- * lentes sobre as pupilas, no tamanho calculado em milímetros.
+ * lentes sobre as pupilas, no tamanho calculado em milímetros. A pose da cabeça
+ * sai em 3D dos pontos do rosto: a frente gira junto e a haste do lado virado
+ * para a câmera aparece quando a pessoa vira o rosto.
  */
 
 type Status = "idle" | "loading" | "camera" | "photo" | "error";
 
+type Vec = [number, number, number];
+
+/*
+ * Pose da cabeça em 3D, em pixels da imagem (z na mesma escala de x).
+ * X vai do olho direito para o esquerdo de quem usa, Y desce da testa ao queixo,
+ * Z entra na cabeça (afastando da câmera). Com isso a armação gira para os lados
+ * (yaw), inclina para cima e para baixo (pitch) e acompanha a cabeça tombada (roll).
+ */
 interface Pose {
-  x: number;
-  y: number;
-  roll: number;
+  center: Vec;
+  X: Vec;
+  Y: Vec;
+  Z: Vec;
   /** pixels por milímetro no rosto */
   ppm: number;
-  /** encurtamento horizontal quando a cabeça gira */
-  squash: number;
-  /** deslocamento lateral da frente da armação quando a cabeça gira (px) */
-  shift: number;
 }
 
 const IRIS_MM = 11.7; // diâmetro médio da íris, quase igual em todos os adultos
 const AVERAGE_PD_MM = 63; // distância média entre pupilas, se a íris não der uma leitura confiável
 const DROP_MM = 1.5; // a pupila costuma ficar um pouco acima do centro da lente
+const LENS_FORWARD_MM = 12; // a frente da armação fica uns 12 mm à frente dos olhos
+const TEMPLE_MM = 92; // comprimento da haste até a curva da orelha
 const SMOOTH = 0.45;
 const MAX_PHOTO = 1600;
 
-function computePose(lm: NormalizedLandmark[], w: number, h: number, matrix?: number[]): Pose | null {
+const sub = (a: Vec, b: Vec): Vec => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const add = (a: Vec, b: Vec): Vec => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const mul = (a: Vec, k: number): Vec => [a[0] * k, a[1] * k, a[2] * k];
+const dot = (a: Vec, b: Vec) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a: Vec, b: Vec): Vec => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const norm = (a: Vec): Vec => mul(a, 1 / (Math.hypot(a[0], a[1], a[2]) || 1));
+const len = (a: Vec) => Math.hypot(a[0], a[1], a[2]);
+
+/** Base ortonormal a partir de X e de uma direção "para baixo" aproximada. */
+function basis(x: Vec, down: Vec) {
+  const X = norm(x);
+  const Y = norm(sub(down, mul(X, dot(down, X))));
+  return { X, Y, Z: cross(X, Y) };
+}
+
+function computePose(lm: NormalizedLandmark[], w: number, h: number): Pose | null {
   if (lm.length < 478) return null;
-  const p = (i: number) => ({ x: lm[i].x * w, y: lm[i].y * h });
-  const dist = (a: number, b: number) => Math.hypot(p(a).x - p(b).x, p(a).y - p(b).y);
+  const p = (i: number): Vec => [lm[i].x * w, lm[i].y * h, lm[i].z * w];
+  const flat = (a: number, b: number) => Math.hypot(p(a)[0] - p(b)[0], p(a)[1] - p(b)[1]);
   const right = p(468); // pupila direita de quem usa (à esquerda na imagem)
   const left = p(473);
-  const dx = left.x - right.x;
-  const dy = left.y - right.y;
-  const eyeDist = Math.hypot(dx, dy);
+  const eyeDist = len(sub(left, right));
   if (eyeDist < 8) return null;
 
-  const yaw = matrix ? Math.atan2(matrix[8], matrix[10]) : 0;
-  const squash = Math.max(Math.cos(yaw), 0.5);
-  const iris = Math.max((dist(469, 471) + dist(474, 476)) / 2, (dist(470, 472) + dist(475, 477)) / 2);
-  let ppm = iris / IRIS_MM;
-  const pd = eyeDist / squash / ppm;
-  if (!(pd > 52 && pd < 74)) ppm = eyeDist / squash / AVERAGE_PD_MM;
+  // Cantos externos dos olhos dão o eixo lateral; testa → queixo dá o vertical.
+  const { X, Y, Z } = basis(sub(p(263), p(33)), sub(p(152), p(10)));
 
-  const mid = { x: (right.x + left.x) / 2, y: (right.y + left.y) / 2 };
-  const nose = p(1);
-  // Ponta do nariz projetada no eixo dos olhos: mostra o giro da cabeça. A frente da
-  // armação fica à frente dos olhos e acompanha parte desse deslocamento.
-  const along = ((nose.x - mid.x) * dx + (nose.y - mid.y) * dy) / eyeDist;
-  return { x: mid.x, y: mid.y, roll: Math.atan2(dy, dx), ppm, squash, shift: along * 0.35 };
+  // A íris vista de lado fica estreita, mas a altura dela não muda: fica a maior das duas.
+  const iris = Math.max((flat(469, 471) + flat(474, 476)) / 2, (flat(470, 472) + flat(475, 477)) / 2);
+  let ppm = iris / IRIS_MM;
+  const pd = eyeDist / ppm;
+  if (!(pd > 52 && pd < 74)) ppm = eyeDist / AVERAGE_PD_MM;
+
+  return { center: mul(add(right, left), 0.5), X, Y, Z, ppm };
 }
 
 function smooth(prev: Pose | null, next: Pose): Pose {
   if (!prev) return next;
-  const mix = (a: number, b: number) => a + (b - a) * SMOOTH;
+  const mix = (a: Vec, b: Vec): Vec => add(a, mul(sub(b, a), SMOOTH));
+  const { X, Y, Z } = basis(mix(prev.X, next.X), mix(prev.Y, next.Y));
   return {
-    x: mix(prev.x, next.x),
-    y: mix(prev.y, next.y),
-    roll: mix(prev.roll, next.roll),
+    center: mix(prev.center, next.center),
+    X,
+    Y,
+    Z,
     ppm: prev.ppm + (next.ppm - prev.ppm) * 0.12, // o tamanho muda devagar: some o "pulsar"
-    squash: mix(prev.squash, next.squash),
-    shift: mix(prev.shift, next.shift),
   };
+}
+
+/** Cor média das pontas da armação (onde a haste encaixa), para desenhar as hastes. */
+const templeColors = new WeakMap<HTMLImageElement, string>();
+function templeColor(img: HTMLImageElement): string {
+  const cached = templeColors.get(img);
+  if (cached) return cached;
+  let color = "rgba(30,30,30,0.95)";
+  try {
+    const c = document.createElement("canvas");
+    c.width = img.naturalWidth;
+    c.height = img.naturalHeight;
+    const ctx = c.getContext("2d", { willReadFrequently: true })!;
+    ctx.drawImage(img, 0, 0);
+    const band = Math.max(4, Math.round(c.width * 0.06));
+    let r = 0, g = 0, b = 0, n = 0;
+    for (const x0 of [0, c.width - band]) {
+      const { data } = ctx.getImageData(x0, 0, band, c.height);
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i + 3] < 200) continue;
+        r += data[i]; g += data[i + 1]; b += data[i + 2]; n++;
+      }
+    }
+    if (n > 20) color = `rgb(${Math.round(r / n)},${Math.round(g / n)},${Math.round(b / n)})`;
+  } catch {
+    /* imagem ainda não pronta: usa o tom escuro padrão */
+  }
+  templeColors.set(img, color);
+  return color;
 }
 
 function drawFrame(ctx: CanvasRenderingContext2D, img: HTMLImageElement, frame: TryOnFrame, pose: Pose) {
   const [a, b] = frame.asset.lenses;
   const assetDist = Math.hypot(b.x - a.x, b.y - a.y);
   const scale = (frame.centerDistanceMm * pose.ppm) / assetDist;
+  const { X, Y, Z, ppm } = pose;
+  // Centro da frente: entre as pupilas, um pouco abaixo e à frente dos olhos.
+  const C = add(add(pose.center, mul(Y, DROP_MM * ppm)), mul(Z, -LENS_FORWARD_MM * ppm));
+  const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  const tilt = Math.atan2(b.y - a.y, b.x - a.x);
+
+  // Hastes: só a do lado que está virado para a câmera aparece (a outra fica atrás da cabeça).
+  const color = templeColor(img);
+  const hingeY = (frame.asset.height * 0.36 - mid.y) * scale;
+  for (const side of [-1, 1]) {
+    const facing = -side * X[2]; // > 0 quando esse lado do rosto aponta para a câmera
+    const alpha = Math.min(1, Math.max(0, (facing - 0.1) / 0.18));
+    if (alpha <= 0) continue;
+    const edgeX = (side < 0 ? 0 : frame.asset.width) - mid.x;
+    const hinge = add(C, add(mul(X, edgeX * scale * 0.97), mul(Y, hingeY)));
+    const back = add(hinge, add(mul(Z, TEMPLE_MM * ppm), mul(Y, 6 * ppm)));
+    const tip = add(back, add(mul(Z, 10 * ppm), mul(Y, 16 * ppm)));
+    const ctrl = add(hinge, add(mul(Z, TEMPLE_MM * 0.55 * ppm), mul(Y, 2 * ppm)));
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 3.4 * ppm;
+    ctx.beginPath();
+    ctx.moveTo(hinge[0], hinge[1]);
+    ctx.quadraticCurveTo(ctrl[0], ctrl[1], back[0], back[1]);
+    ctx.quadraticCurveTo(back[0] + (tip[0] - back[0]) * 0.2, tip[1], tip[0], tip[1]);
+    ctx.stroke();
+    // Brilho fino em cima da haste, para não parecer um traço chapado.
+    ctx.globalAlpha = alpha * 0.35;
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 0.8 * ppm;
+    ctx.beginPath();
+    ctx.moveTo(hinge[0], hinge[1] - 0.9 * ppm);
+    ctx.quadraticCurveTo(ctrl[0], ctrl[1] - 0.9 * ppm, back[0], back[1] - 0.9 * ppm);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Frente da armação: um plano girado em 3D e projetado na imagem.
   ctx.save();
-  ctx.translate(pose.x, pose.y);
-  ctx.rotate(pose.roll);
-  ctx.translate(pose.shift, DROP_MM * pose.ppm);
-  ctx.scale(scale * pose.squash, scale);
-  ctx.rotate(-Math.atan2(b.y - a.y, b.x - a.x));
-  ctx.drawImage(img, -(a.x + b.x) / 2, -(a.y + b.y) / 2);
+  ctx.transform(X[0], X[1], Y[0], Y[1], C[0], C[1]);
+  ctx.scale(scale, scale);
+  ctx.rotate(-tilt);
+  ctx.drawImage(img, -mid.x, -mid.y);
   ctx.restore();
 }
 
@@ -146,7 +233,6 @@ export function TryOn({ frames, initialSlug }: { frames: TryOnFrame[]; initialSl
           baseOptions: { modelAssetPath: `${base}/face_landmarker.task`, delegate },
           runningMode: mode,
           numFaces: 1,
-          outputFacialTransformationMatrixes: true,
         });
       try {
         landmarkerRef.current = await create("GPU");
@@ -197,7 +283,7 @@ export function TryOn({ frames, initialSlug }: { frames: TryOnFrame[]; initialSl
         lastTimeRef.current = video.currentTime;
         const result = landmarker.detectForVideo(video, performance.now());
         const face = result.faceLandmarks[0];
-        const pose = face ? computePose(face, w, h, result.facialTransformationMatrixes?.[0]?.data) : null;
+        const pose = face ? computePose(face, w, h) : null;
         if (pose) {
           poseRef.current = smooth(poseRef.current, pose);
           missesRef.current = 0;
@@ -261,7 +347,7 @@ export function TryOn({ frames, initialSlug }: { frames: TryOnFrame[]; initialSl
       const landmarker = await getLandmarker("IMAGE");
       const result = landmarker.detect(photo);
       const face = result.faceLandmarks[0];
-      poseRef.current = face ? computePose(face, photo.width, photo.height, result.facialTransformationMatrixes?.[0]?.data) : null;
+      poseRef.current = face ? computePose(face, photo.width, photo.height) : null;
       setFace(Boolean(poseRef.current));
       setStatus("photo");
     } catch {
@@ -364,7 +450,8 @@ export function TryOn({ frames, initialSlug }: { frames: TryOnFrame[]; initialSl
             </svg>
             <h2 className={styles.introTitle}>Prove no seu rosto</h2>
             <p className={styles.introText}>
-              Use a câmera ou uma foto de frente. A imagem é processada só no seu aparelho: nada é gravado nem enviado.
+              Use a câmera ou uma foto. Com a câmera, gire a cabeça devagar para os lados, para cima e para baixo: a armação
+              acompanha e você vê como fica de perfil. A imagem é processada só no seu aparelho: nada é gravado nem enviado.
             </p>
             {error && (
               <p className={styles.error} role="alert">
