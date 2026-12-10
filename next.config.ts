@@ -5,7 +5,14 @@ const securityHeaders = [
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "X-Frame-Options", value: "DENY" },
   // A câmera fica liberada só para o próprio site (provador virtual).
-  { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" },
+  { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(), payment=()" },
+  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+  // Política de conteúdo enxuta: sem plugins, sem <base> trocado, sem formulário enviado
+  // para fora e sem o site dentro de iframe de terceiros. Scripts seguem o padrão do Next.
+  {
+    key: "Content-Security-Policy",
+    value: "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
+  },
 ];
 
 const nextConfig: NextConfig = {

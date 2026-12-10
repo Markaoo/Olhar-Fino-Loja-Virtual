@@ -1,4 +1,5 @@
 import { quoteShipping, shippingConfig } from "@/lib/melhor-envio";
+import { allow } from "@/lib/rate-limit";
 
 const staffOrigin = process.env.FRETE_ORIGEM_PAINEL || "https://olhar-fino-loja-fisica.vercel.app";
 
@@ -18,6 +19,8 @@ export function OPTIONS(request: Request) {
 
 export async function POST(request: Request) {
   const send = (result: unknown, status = 200) => Response.json(result, { status, headers: headers(request) });
+  // A cotação usa a conta da loja no Melhor Envio: 40 consultas a cada 10 minutos por conexão.
+  if (!allow("frete", request, 40, 10 * 60_000)) return send({ error: "Muitas consultas seguidas. Tente de novo em alguns minutos." }, 429);
   const body = await request.json().catch(() => null);
   const cep = body?.cep;
   const values = body?.itemValuesCents;

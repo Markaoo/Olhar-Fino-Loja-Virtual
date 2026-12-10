@@ -5,6 +5,7 @@ import { splitName, validateCustomer, type CheckoutRequest, type CheckoutRespons
 import { createCardPreference, createPixOrder, mercadoPagoConfigured } from "@/lib/mercadopago";
 import { attachProviderOrder, ordersDbConfigured, saveOnlineOrder } from "@/lib/orders-db";
 import { resolveItem, sanitizeConfig, type ResolvedItem } from "@/lib/pricing";
+import { allow } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -30,6 +31,10 @@ function fail(error: string, status = 400, fields?: Partial<Record<keyof Custome
 }
 
 export async function POST(request: Request) {
+  // Até 8 tentativas de pedido a cada 10 minutos por conexão.
+  if (!allow("checkout", request, 8, 10 * 60_000)) {
+    return fail("Muitas tentativas seguidas. Espere alguns minutos ou feche pelo WhatsApp.", 429);
+  }
   let body: CheckoutRequest;
   try {
     body = (await request.json()) as CheckoutRequest;
@@ -76,7 +81,11 @@ export async function POST(request: Request) {
     try {
       await saveOnlineOrder({ ref, mode: "live", payment, delivery, customer, items, totalCents });
     } catch (error) {
-      console.error("[checkout] banco", ref, error instanceof Error ? error.message : error);
+      const message = error instanceof Error ? error.message : String(error);
+      console.error("[checkout] banco", ref, message);
+      if (message.includes("Muitos pedidos")) {
+        return fail("Já recebemos vários pedidos com estes dados agora há pouco. Fale com a gente pelo WhatsApp.", 429);
+      }
       return fail("Não conseguimos registrar seu pedido agora. Tente de novo em instantes ou feche pelo WhatsApp.", 503);
     }
   }

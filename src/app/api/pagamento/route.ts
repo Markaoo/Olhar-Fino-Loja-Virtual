@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCardPayment, getPixOrder, mercadoPagoConfigured, type ProviderResult } from "@/lib/mercadopago";
 import { recordPayment } from "@/lib/orders-db";
+import { allow } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,6 +13,10 @@ export const dynamic = "force-dynamic";
  * Só confirma se o pagamento é mesmo deste pedido (external_reference = ref).
  */
 export async function GET(request: Request) {
+  // A página do pedido consulta a cada 5 s (120 em 10 minutos); 300 cobre duas abas abertas.
+  if (!allow("pagamento", request, 300, 10 * 60_000)) {
+    return NextResponse.json({ error: "Muitas consultas seguidas." }, { status: 429 });
+  }
   const params = new URL(request.url).searchParams;
   const ref = params.get("ref") ?? "";
   const orderId = params.get("pedido");
