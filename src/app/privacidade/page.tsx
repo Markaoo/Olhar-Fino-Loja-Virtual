@@ -30,6 +30,7 @@ export default function PrivacyPage() {
         </p>
 
         <h2>O que enviamos para fazer o pedido</h2>
+        <p>A foto de receita anexada voluntariamente no checkout fica vinculada ao pedido em área privada. A equipe de atendimento e gestão da sua loja pode consultá-la para conferir o grau e preparar as lentes.</p>
         <ul>
           <li>Nome, e-mail e celular: para identificar o pedido e avisar quando estiver pronto.</li>
           <li>Endereço: para enviar o pedido. Ele vai para a transportadora só na etiqueta de envio.</li>

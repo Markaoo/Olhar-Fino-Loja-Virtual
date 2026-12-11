@@ -130,6 +130,7 @@ export function OrderStatus({ orderRef }: { orderRef: string }) {
         </p>
 
         <ol className={styles.next}>
+          {order.photoAttached && <li><strong>Receita recebida.</strong> A equipe vai conferir a foto antes da montagem.</li>}
           {order.needsPrescription && (
             <li>
               <strong>Mande a receita.</strong> Pelo WhatsApp, com uma foto nítida do papel. A equipe confere antes de fazer as lentes.

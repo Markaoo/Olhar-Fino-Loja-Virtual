@@ -37,6 +37,7 @@ export const emptyCustomer: CustomerForm = {
 
 /** O que o navegador manda para /api/checkout. Sem receita e sem preço. */
 export interface CheckoutRequest {
+  prescriptionPhoto?: string;
   items: { slug: string; variantId: string; config: Omit<LensConfig, "prescription"> }[];
   customer: CustomerForm;
   delivery: Delivery;

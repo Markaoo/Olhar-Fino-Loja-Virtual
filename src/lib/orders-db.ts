@@ -43,10 +43,12 @@ export async function saveOnlineOrder(input: {
   customer: CustomerForm;
   items: ResolvedItem[];
   totalCents: number;
+  photo?: string;
 }) {
   const c = input.customer;
   const subtotal = input.items.reduce((sum, i) => sum + i.totalCents, 0);
-  return rpc<{ id: string; ref: string; existing: boolean }>("store_create_online_order", {
+  return rpc<{ id: string; ref: string; existing: boolean }>(input.photo ? "store_create_order_with_photo" : "store_create_online_order", {
+    ...(input.photo ? { p_photo: input.photo } : {}),
     p: {
       ref: input.ref,
       mode: input.mode,

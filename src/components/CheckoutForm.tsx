@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { CartLine, lensSummary } from "@/components/CartLine";
 import { ShippingEstimate } from "@/components/ShippingEstimate";
+import { PrescriptionPhoto } from "@/components/PrescriptionPhoto";
 import { useCart } from "@/lib/cart";
 import {
   emptyCustomer,
@@ -26,7 +27,7 @@ import styles from "@/app/checkout/checkout.module.css";
 
 type Errors = Partial<Record<keyof CustomerForm, string>>;
 
-export function CheckoutForm({ live, shippingEnabled = false }: { live: boolean; shippingEnabled?: boolean }) {
+export function CheckoutForm({ live, shippingEnabled = false, photoEnabled = false }: { live: boolean; shippingEnabled?: boolean; photoEnabled?: boolean }) {
   const router = useRouter();
   const { items, subtotalCents } = useCart();
   const [form, setForm] = useState<CustomerForm>(emptyCustomer);
@@ -35,6 +36,8 @@ export function CheckoutForm({ live, shippingEnabled = false }: { live: boolean;
   const [payment, setPayment] = useState<PaymentMethod>("pix");
   const [errors, setErrors] = useState<Errors>({});
   const [sending, setSending] = useState(false);
+  const [photo, setPhoto] = useState("");
+  const [photoBusy, setPhotoBusy] = useState(false);
   const [serverError, setServerError] = useState("");
   const [cepStatus, setCepStatus] = useState<"" | "buscando" | "ok" | "erro">("");
   const lastCep = useRef("");
@@ -76,6 +79,8 @@ export function CheckoutForm({ live, shippingEnabled = false }: { live: boolean;
   }
 
   const total = subtotalCents;
+  const canAttach = photoEnabled && items.some(i => i.config.use === "grau");
+  const attached = canAttach && Boolean(photo);
   const needsPrescription = items.some((i) => i.config.use === "grau" && i.config.prescriptionMethod !== "digitar");
   const days = items
     .map((i) => productionDays(i.config))
@@ -88,6 +93,7 @@ export function CheckoutForm({ live, shippingEnabled = false }: { live: boolean;
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (photoBusy || sending) return;
     setServerError("");
     const found = validateCustomer(form, delivery);
     setErrors(found);
@@ -104,6 +110,7 @@ export function CheckoutForm({ live, shippingEnabled = false }: { live: boolean;
         return { slug: i.slug, variantId: i.variant.id, config };
       }),
       customer: form,
+      ...(attached ? { prescriptionPhoto: photo } : {}),
       delivery,
       payment,
     };
@@ -149,7 +156,8 @@ export function CheckoutForm({ live, shippingEnabled = false }: { live: boolean;
         totalCents: i.totalCents,
         prescription: i.config.prescription ? prescriptionText(i.config.prescription) : undefined,
       })),
-      needsPrescription,
+      needsPrescription: needsPrescription && !attached,
+      photoAttached: attached,
       productionDays: days,
       status: "pendente",
       ...(data.mode === "live" && data.payment === "pix" ? { orderId: data.orderId, pix: data.pix } : {}),
@@ -259,6 +267,7 @@ export function CheckoutForm({ live, shippingEnabled = false }: { live: boolean;
             )}
           </section>
 
+          {canAttach && <section className={styles.card} aria-label="Anexo do pedido"><PrescriptionPhoto photo={photo} onChange={setPhoto} onBusy={setPhotoBusy} disabled={sending} /></section>}
           <section className={styles.card} aria-labelledby="s3">
             <h2 id="s3">
               <span className={styles.num}>3</span> Pagamento
@@ -312,13 +321,13 @@ export function CheckoutForm({ live, shippingEnabled = false }: { live: boolean;
               : "Enviamos assim que o pedido for separado."}{" "}
             O prazo do transporte depende do CEP.
           </p>
-          {needsPrescription && <p className={styles.small}>Depois do pagamento, mande a foto da receita no WhatsApp.</p>}
+          {needsPrescription && !attached && <p className={styles.small}>Você também pode enviar a receita pelo WhatsApp após a compra.</p>}
           {serverError && (
             <p className={styles.serverError} role="alert">
               {serverError}
             </p>
           )}
-          <button type="submit" className="btn btn-primary" style={{ width: "100%" }} disabled={sending} aria-busy={sending}>
+          <button type="submit" className="btn btn-primary" style={{ width: "100%" }} disabled={sending || photoBusy} aria-busy={sending}>
             {sending ? "Gerando pagamento..." : payment === "pix" ? `Pagar ${formatPrice(total)} com Pix` : "Ir para o pagamento com cartão"}
           </button>
           <a className={styles.back} href={whatsappFallback()} target="_blank" rel="noopener noreferrer">

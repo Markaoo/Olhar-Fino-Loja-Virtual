@@ -21,6 +21,7 @@ export interface OrderSnapshot {
   totalCents: number;
   items: { name: string; color: string; image?: string; lines: string[]; totalCents: number; prescription?: string }[];
   needsPrescription: boolean;
+  photoAttached?: boolean;
   productionDays: [number, number] | null;
   orderId?: string;
   pix?: { qrCode: string | null; qrCodeBase64: string | null; ticketUrl: string | null };

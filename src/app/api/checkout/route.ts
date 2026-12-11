@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import sharp from "sharp";
 import { getProduct } from "@/lib/catalog";
 import { getCatalog } from "@/lib/catalog-server";
 import { splitName, validateCustomer, type CheckoutRequest, type CheckoutResponse, type CustomerForm } from "@/lib/checkout";
@@ -70,6 +71,22 @@ export async function POST(request: Request) {
     items.push(resolved);
   }
   const totalCents = items.reduce((sum, i) => sum + i.totalCents, 0);
+  let photo: string | undefined;
+  if (body.prescriptionPhoto !== undefined) {
+    if (!ordersDbConfigured() || !mercadoPagoConfigured()) return fail("O envio de fotos está indisponível.", 503);
+    const raw = body.prescriptionPhoto;
+    if (!items.some(i => i.config.use === "grau") || typeof raw !== "string" || raw.length > 2796204 || !raw.startsWith("/9j/")) {
+      return fail("Escolha uma foto válida da receita.", 422);
+    }
+    try {
+      const jpeg = await sharp(Buffer.from(raw, "base64"), { limitInputPixels: 12000000 })
+        .rotate().resize({ width: 2300, height: 2300, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 90 }).toBuffer();
+      if (jpeg.length > 2097152) return fail("A foto está muito grande. Escolha uma imagem menor.",422);
+      photo = jpeg.toString("base64");
+    } catch {
+      return fail("Não foi possível ler a foto da receita. Escolha outra imagem.", 422);
+    }
+  }
   const ref = newRef();
 
   if (!mercadoPagoConfigured()) {
@@ -79,7 +96,7 @@ export async function POST(request: Request) {
   // Com o banco configurado, o pedido é gravado ANTES de cobrar: se não gravar, não cobra.
   if (ordersDbConfigured()) {
     try {
-      await saveOnlineOrder({ ref, mode: "live", payment, delivery, customer, items, totalCents });
+      await saveOnlineOrder({ ref, mode: "live", payment, delivery, customer, items, totalCents, photo });
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       console.error("[checkout] banco", ref, message);
