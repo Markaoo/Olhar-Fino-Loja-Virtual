@@ -62,12 +62,12 @@ const faq = [
 ];
 
 /*
- * Campanha com direção de arte (uma composição por tela). Os originais pesam
- * ~1,4 MB; o otimizador do Next entrega WebP/AVIF na largura da tela, com
- * qualidade alta para manter a nitidez.
+ * Campanha com direção de arte (uma composição por tela), montada a partir
+ * das fotos reais do dono (scripts/campanha.py). O otimizador do Next entrega
+ * WebP/AVIF na largura da tela, com qualidade alta para manter a nitidez.
  */
 const heroCommon = {
-  alt: "Marcos com armação de acetato cinza translúcido, em um jardim com luz natural.",
+  alt: "Marcos sorrindo, com a armação Oceano em azul-marinho, num estúdio de fundo claro.",
   quality: 90,
   sizes: "100vw",
   // Sem "priority": o preload dela não respeita o <source> e baixaria as duas versões no celular.
