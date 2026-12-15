@@ -32,21 +32,28 @@ const lensTypes = [
  * as páginas de produto continuam só com fotos reais das armações.
  */
 const HERO_SLIDES: HeroSlide[] = [
-  { src: "/campanha/abertura-gatinho-verde.webp", alt: "Mulher de cabelo cacheado usando óculos de grau gatinho verde, sobre fundo vinho", position: "78% 30%" },
-  { src: "/campanha/abertura-jardim.webp", alt: "Mulher sorrindo com óculos de grau translúcido claro, num jardim", position: "75% 30%" },
-  { src: "/campanha/abertura-aviador-mar.webp", alt: "Homem de barba com óculos de sol aviador dourado, de frente para o mar", position: "80% 35%" },
-  { src: "/campanha/abertura-gatinho-sol.webp", alt: "Mulher com óculos de sol gatinho preto, cabelo ao vento, contra uma parede de pedra", position: "72% 30%" },
+  {
+    desktop: "/campanha/abertura-mulher-desktop.webp",
+    mobile: "/campanha/abertura-mulher-mobile.webp",
+    alt: "Mulher de cabelo cacheado usando óculos de grau gatinho verde, sobre fundo vinho",
+    position: "85% 35%",
+  },
+  {
+    desktop: "/campanha/abertura-promo-desktop.webp",
+    mobile: "/campanha/abertura-promo-mobile.webp",
+    alt: "Homem com óculos de grau quadrado em degradê. Promoção: armação por R$ 99 na compra de duas",
+    position: "85% 40%",
+  },
 ];
-
 const categories: { label: string; href: string; photos: string[] }[] = [
-  { label: "Óculos de grau", href: "/catalogo?categoria=grau", photos: ["/campanha/retrato-gatinho-verde.webp"] },
+  { label: "Óculos de grau", href: "/catalogo?categoria=grau", photos: ["/campanha/abertura-mulher-mobile.webp", "/campanha/retrato-parque.webp"] },
   { label: "Óculos de sol", href: "/catalogo?categoria=sol", photos: ["/campanha/retrato-aviador.webp", "/campanha/retrato-gatinho-sol.webp"] },
 ];
 
 const styleLooks = [
-  { src: "/campanha/retrato-redondo-metal.webp", title: "Redondo em metal", text: "Fino, leve e com ar intelectual.", href: "/catalogo?formato=redondo" },
-  { src: "/campanha/retrato-degrade.webp", title: "Quadrado em degradê", text: "Firme em cima, leve embaixo.", href: "/catalogo?formato=quadrado" },
-  { src: "/campanha/retrato-tartaruga.webp", title: "Tartaruga", text: "O clássico que esquenta o rosto.", href: "/catalogo?q=tartaruga" },
+  { src: "/campanha/retrato-parque.webp", title: "Acetato mel", text: "Leve e solar, para o dia a dia.", href: "/catalogo?categoria=grau&material=acetato" },
+  { src: "/campanha/retrato-janela.webp", title: "Quadrado em degradê", text: "Firme em cima, leve embaixo.", href: "/catalogo?formato=quadrado" },
+  { src: "/campanha/retrato-colunas.webp", title: "Tartaruga", text: "O clássico que esquenta o rosto.", href: "/catalogo?q=tartaruga" },
 ];
 const steps = [
   { title: "Escolha a armação", text: "Filtre por formato, material e estilo. Todas as fotos são das armações da loja." },
