@@ -259,15 +259,6 @@ select {
 }
 
 /* Aviso de demonstração */
-.demo-notice {
-  background: var(--areia-clara);
-  color: var(--grafite);
-  font-size: 0.85rem;
-  text-align: center;
-  padding: 0.45rem var(--gutter);
-  border-bottom: 1px solid var(--areia);
-}
-
 .tag {
   display: inline-block;
   font-size: 0.72rem;

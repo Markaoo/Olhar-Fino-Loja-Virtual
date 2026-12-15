@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import "@fontsource/dm-sans/400.css";
 import "@fontsource/dm-sans/500.css";
 import "@fontsource/dm-sans/600.css";
 import "@fontsource/cormorant-garamond/500.css";
 import "@fontsource/cormorant-garamond/600.css";
 import "@fontsource/cormorant-garamond/600-italic.css";
+import "@/vendor/liquid-glass.min.css";
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -65,9 +67,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <a className="skip-link" href="#conteudo">
           Pular para o conteúdo
         </a>
-        <p className="demo-notice" role="note">
-          Site em construção: produtos, preços e estoque desta versão são de demonstração.
-        </p>
         <CatalogProvider products={catalog}>
           <Header />
           <main id="conteudo">{children}</main>
@@ -76,6 +75,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <ScrollReveal />
         </CatalogProvider>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusiness) }} />
+        {/* Vidro líquido do cabeçalho (asimov-academy/liquid-glass-skill, MIT). Sem chamadas externas. */}
+        <Script src="/vendor/liquid-glass/liquid-glass.min.js" strategy="afterInteractive" />
       </body>
     </html>
   );
