@@ -120,7 +120,7 @@ export const localProducts: Product[] = [
     priceCents: 29990,
     measurements: { lens: 53, bridge: 16, temple: 140 },
     description: "Meio aro com a parte de cima em preto e ponte dourada com plaquetas. Leve, elegante e discreto.",
-    variants: [{ id: "lapa-preto-dourado", colorName: "Preto com dourado", swatch: "#1F1B1A", swatchStyle: "linear-gradient(180deg, #1F1B1A 0 52%, #C9A45C 52%)", availability: "disponivel", images: img("lapa-1", "lapa-2") }],
+    variants: [{ id: "lapa-preto-dourado", colorName: "Preto com dourado", swatch: "#1F1B1A", swatchStyle: "linear-gradient(180deg, #1F1B1A 0 52%, #C9A45C 52%)", availability: "disponivel", images: img("lapa-foto-1", "lapa-foto-2", "lapa-foto-3"), spin: img("lapa-foto-1", "lapa-foto-2", "lapa-foto-3", "lapa-giro-5", "lapa-giro-4") }],
   }),
   p({
     slug: "sumare-degrade-verde-rosa",
@@ -133,7 +133,7 @@ export const localProducts: Product[] = [
     priceCents: 27990,
     measurements: { lens: 53, bridge: 18, temple: 143 },
     description: "Degradê do verde-petróleo ao rosé, com as pontas levemente erguidas. Cor sem exagero.",
-    variants: [{ id: "sumare-verde-rosa", colorName: "Verde com rosé", swatch: "#1F5E5B", swatchStyle: "linear-gradient(180deg, #1F5E5B 15%, #9E7A88 85%)", availability: "disponivel", images: img("sumare-1") }],
+    variants: [{ id: "sumare-verde-rosa", colorName: "Verde com rosé", swatch: "#1F5E5B", swatchStyle: "linear-gradient(180deg, #1F5E5B 15%, #9E7A88 85%)", availability: "disponivel", images: img("sumare-foto-1", "sumare-foto-2", "sumare-foto-3"), spin: img("sumare-foto-1", "sumare-foto-2", "sumare-foto-3") }],
   }),
   p({
     slug: "barao-gatinho-preto",
@@ -158,7 +158,7 @@ export const localProducts: Product[] = [
     priceCents: 26990,
     measurements: null,
     description: "Quadrado em acetato translúcido champanhe, da D'Lucca. Clarinho no rosto e fácil de usar.",
-    variants: [{ id: "anastacio-champanhe", colorName: "Champanhe translúcido", swatch: "#C9A884", availability: "disponivel", images: img("anastacio-1", "anastacio-2") }],
+    variants: [{ id: "anastacio-champanhe", colorName: "Champanhe translúcido", swatch: "#C9A884", availability: "disponivel", images: img("anastacio-foto-1", "anastacio-foto-2", "anastacio-foto-3"), spin: img("anastacio-foto-1", "anastacio-foto-2", "anastacio-foto-3", "anastacio-giro-5", "anastacio-giro-4") }],
   }),
   p({
     slug: "pinheiros-quadrado-cristal",
@@ -171,7 +171,7 @@ export const localProducts: Product[] = [
     priceCents: 26990,
     measurements: { lens: 54, bridge: 18, temple: 145 },
     description: "Quadrado em cinza cristal com detalhe preto nos cantos e hastes trabalhadas, da D'Lucca.",
-    variants: [{ id: "pinheiros-cristal", colorName: "Cinza cristal", swatch: "#9C9A96", availability: "ultimas", images: img("pinheiros-1", "pinheiros-2") }],
+    variants: [{ id: "pinheiros-cristal", colorName: "Cinza cristal", swatch: "#9C9A96", availability: "ultimas", images: img("pinheiros-foto-1", "pinheiros-foto-2", "pinheiros-foto-3"), spin: img("pinheiros-foto-1", "pinheiros-foto-2", "pinheiros-foto-3", "pinheiros-giro-4") }],
   }),
   p({
     slug: "aurora-gatinho-fume",
@@ -184,7 +184,7 @@ export const localProducts: Product[] = [
     priceCents: 22990,
     measurements: { lens: 55, bridge: 17, temple: 145 },
     description: "Gatinho translúcido em fumê acinzentado, com hastes de metal. Leve, em nylon.",
-    variants: [{ id: "aurora-fume", colorName: "Fumê translúcido", swatch: "#8D8580", availability: "disponivel", images: img("aurora-1", "aurora-2") }],
+    variants: [{ id: "aurora-fume", colorName: "Fumê translúcido", swatch: "#8D8580", availability: "disponivel", images: img("aurora-foto-1", "aurora-foto-2", "aurora-foto-3"), spin: img("aurora-foto-1", "aurora-foto-2", "aurora-foto-3", "aurora-giro-5", "aurora-giro-4") }],
   }),
   p({
     slug: "pompeia-gatinho-verde",
@@ -196,7 +196,7 @@ export const localProducts: Product[] = [
     priceCents: 24990,
     measurements: null,
     description: "Gatinho em verde esmeralda, com hastes de metal trabalhado. Um verde fechado e sofisticado.",
-    variants: [{ id: "pompeia-verde", colorName: "Verde esmeralda", swatch: "#1D4A3A", availability: "disponivel", images: img("pompeia-1", "pompeia-2") }],
+    variants: [{ id: "pompeia-verde", colorName: "Verde esmeralda", swatch: "#1D4A3A", availability: "disponivel", images: img("pompeia-foto-1", "pompeia-foto-2", "pompeia-foto-3"), spin: img("pompeia-foto-1", "pompeia-foto-2", "pompeia-foto-3", "pompeia-giro-5", "pompeia-giro-4") }],
   }),
   p({
     slug: "vila-gatinho-azul-marinho",
@@ -233,7 +233,7 @@ export const localProducts: Product[] = [
     priceCents: 21990,
     measurements: null,
     description: "Óculos de sol oval sem aro, com ponte e hastes douradas e lente degradê. Tendência que vai com tudo.",
-    variants: [{ id: "jundiai-dourado", colorName: "Dourado com lente degradê", swatch: "#B8924A", availability: "disponivel", images: img("jundiai-1", "jundiai-2") }],
+    variants: [{ id: "jundiai-dourado", colorName: "Dourado com lente degradê", swatch: "#B8924A", availability: "disponivel", images: img("jundiai-foto-1", "jundiai-foto-2", "jundiai-foto-3"), spin: img("jundiai-foto-1", "jundiai-foto-2", "jundiai-foto-3", "jundiai-giro-5", "jundiai-giro-4") }],
   }),
 ];
 
