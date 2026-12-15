@@ -1,25 +1,62 @@
+/*
+ * Cabeçalho em cápsula de vidro líquido flutuando sobre a página (referência:
+ * asimov-academy/liquid-glass-skill). A faixa do <header> é transparente e não
+ * recebe cliques; só a cápsula e o menu do celular recebem.
+ * Regra da biblioteca: nenhum ancestral do vidro pode ter opacity < 1, filter,
+ * backdrop-filter, mask ou clip-path, senão o vidro some no Chrome.
+ * Altura total: 10px de respiro + 60px da cápsula = 70px (a abertura da home
+ * sobe essa medida para a foto passar por baixo).
+ */
 .header {
   position: sticky;
   top: 0;
   z-index: 50;
-  /* Translúcido: a foto da abertura e a página aparecem por trás, desfocadas. */
-  background: color-mix(in srgb, var(--marfim) 68%, transparent);
-  -webkit-backdrop-filter: saturate(150%) blur(14px);
-  backdrop-filter: saturate(150%) blur(14px);
-  border-bottom: 1px solid color-mix(in srgb, var(--areia) 60%, transparent);
-  transition: box-shadow 0.35s ease, background-color 0.35s ease, border-color 0.35s ease;
+  padding-top: 10px;
+  pointer-events: none;
 }
-.header[data-scrolled="true"] {
-  background: color-mix(in srgb, var(--marfim) 74%, transparent);
-  border-bottom-color: transparent;
-  box-shadow: 0 1px 0 rgb(41 37 36 / 6%), 0 10px 30px -18px rgb(41 37 36 / 35%);
+.shell {
+  position: relative;
 }
 
 .bar {
+  position: relative;
+  isolation: isolate;
+  pointer-events: auto;
   display: flex;
   align-items: center;
   gap: 1.5rem;
-  min-height: 72px;
+  min-height: 60px;
+  padding-inline: 1rem 0.45rem;
+  border-radius: 999px;
+}
+.bar > .glass {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  /* Véu do material: mais firme que o padrão para o texto vinho ficar legível sobre a foto. */
+  --lg-frost: color-mix(in srgb, var(--marfim) 62%, transparent);
+  --lg-shadow: 0 8px 28px -16px rgb(41 37 36 / 45%);
+}
+.bar > .glass > :global(.lg-layers) > :global(.lg-fill) {
+  background: color-mix(in srgb, var(--marfim) 34%, transparent);
+}
+/* Modo claro: véu marfim mais forte, para o vinho do logo ler bem sobre a foto escura. */
+.bar > .glass[data-lg-appearance="light"] > :global(.lg-layers) > :global(.lg-fill) {
+  background: color-mix(in srgb, var(--marfim) 58%, transparent);
+}
+.bar > .glass[data-lg-mode="fallback"] > :global(.lg-layers) > :global(.lg-fill) {
+  background: var(--lg-frost);
+}
+/* Antes de a biblioteca carregar (ou sem JavaScript): vidro fosco simples. */
+.bar > .glass:not(:global(.lg-ready)) {
+  background: color-mix(in srgb, var(--marfim) 70%, transparent);
+  -webkit-backdrop-filter: saturate(150%) blur(14px);
+  backdrop-filter: saturate(150%) blur(14px);
+  box-shadow: var(--lg-shadow);
+}
+.header[data-scrolled="true"] .bar > .glass {
+  --lg-shadow: 0 12px 34px -14px rgb(41 37 36 / 55%);
 }
 /* Ícones do topo (tema e carrinho) mais juntos */
 .bar > .cart + .cart {
@@ -158,10 +195,17 @@
   transform: translateY(-7px) rotate(-45deg);
 }
 
+/* Menu do celular: cartão sólido logo abaixo da cápsula (sem vidro sobre vidro). */
 .mobileNav {
-  border-top: 1px solid var(--areia);
+  pointer-events: auto;
+  margin-top: 8px;
   background: var(--marfim);
-  padding-block: 0.5rem 1.25rem;
+  border: 1px solid var(--areia);
+  border-radius: 22px;
+  box-shadow: 0 18px 40px -20px rgb(41 37 36 / 45%);
+  padding: 0.25rem 1.2rem 1.2rem;
+  max-height: calc(100svh - 100px);
+  overflow-y: auto;
 }
 .mobileNav > div {
   display: flex;
@@ -181,16 +225,24 @@
 /* Celular: logo, tema, carrinho e menu numa linha só */
 @media (max-width: 479px) {
   .bar {
-    gap: 0.35rem;
+    gap: 0.15rem;
+    padding-inline: 0.75rem 0.25rem;
+  }
+  .menuButton {
+    width: 44px;
+    height: 44px;
   }
   .bar > .cart + .cart {
     margin-left: 0;
   }
   .mark {
-    width: 46px;
+    width: 40px;
   }
   .brandName {
-    font-size: 1.55rem;
+    font-size: 1.45rem;
+  }
+  .brandSmall {
+    font-size: 0.6rem;
   }
 }
 

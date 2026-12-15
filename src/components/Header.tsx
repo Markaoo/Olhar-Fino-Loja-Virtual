@@ -44,7 +44,14 @@ export function Header() {
 
   return (
     <header className={styles.header} data-scrolled={scrolled}>
-      <div className={`container ${styles.bar}`}>
+      <div className={`container ${styles.shell}`}>
+      <div className={styles.bar}>
+        {/*
+          Vidro líquido (biblioteca em public/vendor/liquid-glass, MIT). Fica num
+          elemento vazio atrás do conteúdo: a biblioteca injeta as camadas dela aqui
+          dentro e o React nunca mexe nos filhos nem na classe deste span.
+        */}
+        <span className={`glass ${styles.glass}`} aria-hidden="true" />
         <Link href="/" className={styles.brand} aria-label="Óticas Olhar Fino, página inicial">
           <LogoMark className={styles.mark} />
           <span className={styles.brandText}>
@@ -93,7 +100,7 @@ export function Header() {
       </div>
 
       <nav id="menu-mobile" aria-label="Menu" className={styles.mobileNav} hidden={!open}>
-        <div className="container">
+        <div>
           {links.map((link) => (
             <Link key={link.href} href={link.href} className={styles.mobileLink} onClick={() => setOpen(false)}>
               {link.label}
@@ -109,6 +116,7 @@ export function Header() {
           </a>
         </div>
       </nav>
+      </div>
     </header>
   );
 }

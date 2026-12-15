@@ -8,12 +8,14 @@ type Theme = "light" | "dark";
  * Roda no <head>, antes de pintar a página: aplica o tema escolhido (ou o do
  * celular/computador) para não piscar branco ao abrir no modo noturno.
  */
-export const themeScript = `(function(){try{var t=localStorage.getItem("tema");if(t!=="dark"&&t!=="light"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}})()`;
+export const themeScript = `(function(){try{var t=localStorage.getItem("tema");if(t!=="dark"&&t!=="light"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t;document.documentElement.setAttribute("data-glass-appearance",t)}catch(e){}})()`;
 
 function applyTheme(next: Theme, save: boolean) {
   const root = document.documentElement;
   root.classList.add("tema-trocando");
   root.dataset.theme = next;
+  // O vidro líquido do cabeçalho acompanha o tema (a biblioteca observa este atributo).
+  root.setAttribute("data-glass-appearance", next);
   if (save) {
     try {
       localStorage.setItem("tema", next);
