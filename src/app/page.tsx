@@ -33,20 +33,20 @@ const lensTypes = [
  */
 const HERO_SLIDES: HeroSlide[] = [
   {
-    desktop: "/campanha/abertura-mulher-desktop.webp",
-    mobile: "/campanha/abertura-mulher-mobile.webp",
-    alt: "Mulher de cabelo cacheado usando óculos de grau gatinho verde, sobre fundo vinho",
-    position: "85% 35%",
+    desktop: "/campanha/lia-desktop-hd.webp",
+    mobile: "/campanha/lia-mobile-hd.webp",
+    alt: "Mulher de cabelo liso e curto usando óculos de grau gatinho verde, sobre fundo vinho",
+    position: "74% 30%",
   },
   {
-    desktop: "/campanha/abertura-promo-desktop.webp",
-    mobile: "/campanha/abertura-promo-mobile.webp",
-    alt: "Homem com óculos de grau quadrado em degradê. Promoção: armação por R$ 99 na compra de duas",
-    position: "85% 40%",
+    desktop: "/campanha/grafite-desktop-hd.webp",
+    mobile: "/campanha/grafite-mobile-hd.webp",
+    alt: "Homem com óculos de grau quadrado em degradê",
+    position: "74% 30%",
   },
 ];
 const categories: { label: string; href: string; photos: string[] }[] = [
-  { label: "Óculos de grau", href: "/catalogo?categoria=grau", photos: ["/campanha/abertura-mulher-mobile.webp", "/campanha/retrato-parque.webp"] },
+  { label: "Óculos de grau", href: "/catalogo?categoria=grau", photos: ["/campanha/lia-mobile-hd.webp", "/campanha/retrato-parque.webp"] },
   { label: "Óculos de sol", href: "/catalogo?categoria=sol", photos: ["/campanha/retrato-aviador.webp", "/campanha/retrato-gatinho-sol.webp"] },
 ];
 
