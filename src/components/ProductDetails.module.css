@@ -59,20 +59,44 @@
 .buy {
   flex: 1 1 260px;
 }
+/* Incluso na compra: três itens com ícone, separados por linhas finas */
 .perks {
   list-style: none;
   padding: 0;
-  margin: 0.8rem 0 0;
-  font-size: 0.9rem;
+  margin: 1.4rem 0 0;
   display: grid;
-  gap: 0.3rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-block: 1px solid var(--areia-clara);
 }
-.perks li::before {
-  content: "✓ ";
-  color: var(--ok);
+.perks li {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.55rem;
+  padding: 1.1rem 0.6rem;
+  text-align: center;
+}
+.perks li + li {
+  border-left: 1px solid var(--areia-clara);
+}
+.perks svg {
+  width: 26px;
+  height: 26px;
+  color: var(--vinho);
+}
+.perks strong {
+  display: block;
+  font-size: 0.88rem;
   font-weight: 600;
+  line-height: 1.25;
 }
-
+.perks small {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: var(--grafite-suave);
+}
 .description {
   font-size: 1.05rem;
   max-width: 52ch;
@@ -126,32 +150,79 @@
   max-width: 56ch;
 }
 
-.specs {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1px;
-  background: var(--areia);
-  border: 1px solid var(--areia);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  margin: 1.6rem 0 0.6rem;
-}
-.specs div {
+/* Ficha da armação: linhas com rótulo à esquerda e valor à direita */
+.sheet {
+  margin: 1.8rem 0 0.8rem;
+  padding: 1.3rem 1.4rem 0.4rem;
   background: var(--branco);
-  padding: 0.75rem 1rem;
+  border: 1px solid var(--areia-clara);
+  border-radius: 20px;
+}
+.sheetTitle {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.35rem;
+  color: var(--vinho);
+}
+.specs {
+  margin: 0;
+}
+.specs > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 0;
+}
+.specs > div + div {
+  border-top: 1px solid var(--areia-clara);
 }
 .specs dt {
-  font-size: 0.74rem;
-  letter-spacing: 0.1em;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--nogueira);
+  color: var(--grafite-suave);
 }
 .specs dd {
   margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
   font-weight: 500;
-  text-transform: capitalize;
+  text-align: right;
 }
-
+.specShape {
+  width: 46px;
+  height: 16px;
+  color: var(--vinho);
+}
+.specMeasures {
+  font-variant-numeric: tabular-nums;
+  gap: 0.35rem !important;
+}
+.specMeasures i {
+  font-style: normal;
+  color: var(--grafite-suave);
+  font-size: 0.8rem;
+}
+.specMeasures em {
+  font-style: normal;
+  font-size: 0.8rem;
+  color: var(--grafite-suave);
+}
+.specColors > span:not(.specColorName) {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--branco);
+  box-shadow: 0 0 0 1px rgb(128 118 112 / 35%);
+}
+.specColorName {
+  font-weight: 500;
+}
 @media (min-width: 880px) {
   .grid {
     grid-template-columns: 1.1fr 1fr;

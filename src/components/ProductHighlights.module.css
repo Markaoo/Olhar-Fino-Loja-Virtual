@@ -17,6 +17,14 @@
   max-width: 34rem;
   text-align: center;
 }
+.kicker {
+  margin: 0 0 0.9rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #c9a45c;
+}
 .title {
   font-family: var(--font-serif);
   font-weight: 500;
@@ -63,7 +71,7 @@
 }
 
 .stage {
-  background: #ece9e4;
+  background: radial-gradient(75% 65% at 50% 50%, #f6f2ed 0%, #e6dfd6 100%);
   padding: 2.5rem 1.25rem;
   display: grid;
   gap: 1.5rem;
@@ -88,41 +96,81 @@
 }
 .card {
   display: flex;
-  gap: 0.9rem;
-  align-items: center;
-  background: var(--branco);
+  gap: 1rem;
+  align-items: flex-start;
+  background: rgb(253 251 248 / 92%);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   color: var(--grafite);
-  border-radius: var(--radius);
-  padding: 0.9rem 1rem;
-  box-shadow: 0 10px 30px rgb(41 37 36 / 8%);
+  border: 1px solid rgb(255 255 255 / 70%);
+  border-radius: 20px;
+  padding: 1.05rem 1.15rem 1.1rem;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 80%) inset, 0 18px 40px rgb(41 37 36 / 10%);
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 80%) inset, 0 24px 48px rgb(41 37 36 / 14%);
+}
+.cardBody {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+.cardEyebrow {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #9b6b3d;
 }
 .card strong {
   display: block;
+  font-family: var(--font-serif);
   font-weight: 600;
-  font-size: 0.98rem;
+  font-size: 1.32rem;
+  line-height: 1.1;
+  color: #2b1a17;
 }
 .card small {
   display: block;
   color: var(--grafite-suave);
-  font-size: 0.84rem;
-  line-height: 1.4;
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+.cardExtra {
+  justify-self: start;
+  margin-top: 0.35rem;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  background: #f3ece3;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #4a1f2d;
+  font-variant-numeric: tabular-nums;
 }
 .cardIcon {
   flex: none;
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
   display: grid;
   place-items: center;
-  background: var(--marfim);
-  border: 1px solid var(--areia-clara);
-  color: var(--vinho);
+  background: linear-gradient(145deg, #4a1f2d, #2b1219);
+  border: 1px solid transparent;
+  color: #e2bc6e;
+  box-shadow: 0 6px 14px rgb(74 31 45 / 25%);
+}
+.cardIcon[data-swatch] {
+  border-width: 3px;
+  border-color: #fff !important;
+  box-shadow: 0 0 0 1px rgb(41 37 36 / 14%), 0 6px 14px rgb(41 37 36 / 18%);
 }
 .cardIcon svg {
-  width: 26px;
-  height: 26px;
+  width: 22px;
+  height: 22px;
 }
-
 /* Giro 360°: seção própria, abaixo dos cartões */
 .spinBlock {
   background: var(--marfim);
@@ -195,79 +243,156 @@
   color: var(--grafite);
 }
 
-/* Personalidade: o que a armação transmite, ocasiões e com o que combina */
+/* Personalidade: uma frase de efeito, as ocasiões com ícone e com o que combina */
 .persona {
-  background: var(--branco);
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #fbf8f4 0%, #f4eee6 100%);
   color: var(--grafite);
-  padding: clamp(2.5rem, 5vw, 3.5rem) 1.5rem;
+  padding: clamp(3rem, 7vw, 5.5rem) 1.5rem;
+  border-top: 1px solid var(--areia-clara);
 }
-.personaEyebrow {
-  text-align: center;
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--vinho);
-  margin: 0 0 1.8rem;
-}
-.personaGrid {
-  display: grid;
-  gap: 1rem;
-  max-width: 1080px;
-  margin: 0 auto;
-}
-.personaItem {
-  border: 1px solid var(--areia-clara);
-  border-radius: var(--radius);
-  padding: 1.4rem 1.3rem;
-  background: var(--marfim);
-}
-.personaItem p {
-  margin: 0;
-  color: var(--grafite-suave);
-  line-height: 1.55;
-}
-.personaLabel {
-  display: block;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--grafite-suave);
-  margin-bottom: 0.6rem;
-}
-.personaWord {
-  display: block;
+.personaWatermark {
+  position: absolute;
+  right: -0.08em;
+  bottom: -0.22em;
   font-family: var(--font-serif);
   font-style: italic;
   font-weight: 600;
-  font-size: 2rem;
-  line-height: 1.1;
-  color: var(--vinho);
-  margin-bottom: 0.4rem;
+  font-size: clamp(6rem, 17vw, 15rem);
+  line-height: 1;
+  color: #4a1f2d;
+  opacity: 0.05;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
 }
-.chips {
-  list-style: none;
-  padding: 0;
+.personaInner {
+  position: relative;
+  max-width: 1080px;
+  margin: 0 auto;
+  display: grid;
+  gap: 2.5rem;
+}
+.personaLead {
+  display: grid;
+  gap: 0.9rem;
+  align-content: start;
+}
+.personaEyebrow {
   margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #9b6b3d;
 }
-.chips li {
-  padding: 0.4rem 0.8rem;
-  border-radius: 999px;
-  background: var(--branco);
-  border: 1px solid var(--areia-clara);
-  font-size: 0.88rem;
+.personaStatement {
+  margin: 0;
+  font-family: var(--font-serif);
   font-weight: 500;
+  font-size: clamp(2.4rem, 5.4vw, 4rem);
+  line-height: 1;
+  color: #2b1a17;
 }
-@media (min-width: 760px) {
-  .personaGrid {
-    grid-template-columns: 1.1fr 1fr 1fr;
+.personaStatement em {
+  display: block;
+  font-weight: 600;
+  color: #4a1f2d;
+}
+.personaQuote {
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+  border-left: 2px solid #c9a45c;
+  max-width: 30rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.3rem, 2.2vw, 1.6rem);
+  line-height: 1.35;
+  color: #4b3a36;
+}
+.personaBrand {
+  margin: 0.2rem 0 0;
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  color: var(--grafite-suave);
+}
+.personaSide {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+}
+.personaBlock {
+  background: rgb(255 255 255 / 75%);
+  border: 1px solid #eadfd2;
+  border-radius: 22px;
+  padding: 1.4rem 1.5rem 1.5rem;
+}
+.personaLabel {
+  margin: 0 0 1rem;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--grafite-suave);
+}
+.occasions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.occasions li {
+  display: grid;
+  justify-items: center;
+  gap: 0.55rem;
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #2b1a17;
+}
+.occasionIcon {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #f6efe6;
+  border: 1px solid #eadfd2;
+  color: #4a1f2d;
+}
+.occasionIcon svg {
+  width: 24px;
+  height: 24px;
+}
+.pairs {
+  margin: 0;
+  font-size: 1.02rem;
+  line-height: 1.55;
+  color: #3d302c;
+}
+.pairsSwatches {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 1rem;
+}
+.pairsSwatches span {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px rgb(41 37 36 / 16%);
+}
+@media (min-width: 820px) {
+  .personaInner {
+    grid-template-columns: 1fr 1.05fr;
+    gap: 4rem;
+    align-items: center;
   }
 }
-
 /* Desktop: cartões flutuando em volta da foto. Texto e foto lado a lado
    só em tela larga; abaixo disso a foto ocupa a largura toda, para os
    cartões terem espaço. */

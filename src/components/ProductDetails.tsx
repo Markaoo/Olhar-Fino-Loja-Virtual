@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
-import { unavailable, availabilityLabel, swatchBackground, type Product } from "@/lib/catalog";
+import { unavailable, availabilityLabel, swatchBackground, AUDIENCE_LABEL, MATERIAL_LABEL, SHAPE_LABEL, type Product } from "@/lib/catalog";
 import { addToCart } from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
 import { hasTryOn } from "@/lib/tryon";
@@ -11,7 +11,21 @@ import { whatsappLink } from "@/lib/store";
 import { RestockForm } from "./RestockForm";
 import { LensFlow } from "./LensFlow";
 import { ProductPhoto } from "./ProductPhoto";
+import { FrameOutline } from "./FramePlaceholder";
 import styles from "./ProductDetails.module.css";
+
+const TRUCK = "M3 7h11v9H3z M14 10h4l3 3v3h-7z M7 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z M17 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z";
+const CARD = "M3 6h18v12H3z M3 10h18 M7 15h4";
+const PERKS = [
+  { title: "Lentes montadas na loja", text: "Receita conferida pela equipe", icon: "M14.5 5.5l4 4-9 9H5.5v-4z M12.5 7.5l4 4" },
+  { title: "Frete grátis", text: "Todo o Brasil, com rastreio", icon: TRUCK },
+  { title: "Pix ou cartão", text: "Pelo Mercado Pago", icon: CARD },
+];
+const PERKS_SUN = [
+  { title: "Pronto para usar", text: "Já vem com as lentes solares", icon: "M12 4v2 M12 18v2 M4 12h2 M18 12h2 M6.3 6.3l1.4 1.4 M16.3 16.3l1.4 1.4 M6.3 17.7l1.4-1.4 M16.3 7.7l1.4-1.4 M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" },
+  PERKS[1],
+  PERKS[2],
+];
 
 export function ProductDetails({ product }: { product: Product }) {
   const router = useRouter();
@@ -123,29 +137,69 @@ export function ProductDetails({ product }: { product: Product }) {
           </p>
         )}
         <ul className={styles.perks}>
-          <li>Lentes montadas e conferidas pela nossa equipe</li>
-          <li>Frete grátis para todo o Brasil, com código de rastreio</li>
-          <li>Pix ou cartão de crédito pelo Mercado Pago</li>
+          {(isSun ? PERKS_SUN : PERKS).map((perk) => (
+            <li key={perk.title}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d={perk.icon} />
+              </svg>
+              <span>
+                <strong>{perk.title}</strong>
+                <small>{perk.text}</small>
+              </span>
+            </li>
+          ))}
         </ul>
 
-        <dl className={styles.specs}>
-          <div>
-            <dt>Formato</dt>
-            <dd>{product.shape}</dd>
-          </div>
-          <div>
-            <dt>Material</dt>
-            <dd>{product.material}</dd>
-          </div>
-          <div>
-            <dt>Estilo</dt>
-            <dd>{product.audience}</dd>
-          </div>
-          <div>
-            <dt>Cores</dt>
-            <dd>{product.variants.length}</dd>
-          </div>
-        </dl>
+        <section className={styles.sheet} aria-labelledby="ficha">
+          <h2 id="ficha" className={styles.sheetTitle}>
+            Ficha da armação
+          </h2>
+          <dl className={styles.specs}>
+            <div>
+              <dt>Formato</dt>
+              <dd>
+                <FrameOutline shape={product.shape} className={styles.specShape} />
+                {SHAPE_LABEL[product.shape]}
+              </dd>
+            </div>
+            <div>
+              <dt>Material</dt>
+              <dd>{MATERIAL_LABEL[product.material]}</dd>
+            </div>
+            <div>
+              <dt>Estilo</dt>
+              <dd>{AUDIENCE_LABEL[product.audience]}</dd>
+            </div>
+            {product.details?.brand && (
+              <div>
+                <dt>Marca</dt>
+                <dd>{product.details.brand}</dd>
+              </div>
+            )}
+            {product.measurements && (
+              <div>
+                <dt>Medidas</dt>
+                <dd className={styles.specMeasures}>
+                  <span title="Largura da lente">{product.measurements.lens}</span>
+                  <i aria-hidden="true">▢</i>
+                  <span title="Ponte">{product.measurements.bridge}</span>
+                  <i aria-hidden="true">—</i>
+                  <span title="Haste">{product.measurements.temple}</span>
+                  <em>mm</em>
+                </dd>
+              </div>
+            )}
+            <div>
+              <dt>{product.variants.length > 1 ? `${product.variants.length} cores` : "Cor"}</dt>
+              <dd className={styles.specColors}>
+                {product.variants.map((v) => (
+                  <span key={v.id} title={v.colorName} style={{ background: swatchBackground(v) }} />
+                ))}
+                {product.variants.length === 1 && <span className={styles.specColorName}>{product.variants[0].colorName}</span>}
+              </dd>
+            </div>
+          </dl>
+        </section>
         <p className={styles.small}>Ficou na dúvida se combina com o seu rosto? Mande uma foto no WhatsApp que a equipe ajuda a escolher.</p>
         {product.demo && <p className={styles.small}>Preço e disponibilidade de teste: o site ainda está em construção.</p>}
       </div>
