@@ -33,21 +33,21 @@ const lensTypes = [
  */
 const HERO_SLIDES: HeroSlide[] = [
   {
-    desktop: "/campanha/lia-desktop-hd.webp",
-    mobile: "/campanha/lia-mobile-hd.webp",
-    alt: "Mulher de cabelo liso e curto usando óculos de grau gatinho verde, sobre fundo vinho",
-    position: "74% 30%",
+    desktop: "/campanha/estojo-tartaruga.webp",
+    mobile: "/campanha/estojo-tartaruga.webp",
+    alt: "Mãos segurando óculos ovais tartaruga e estojo vinho da Óticas Olhar Fino",
+    position: "50% 56%",
   },
   {
-    desktop: "/campanha/grafite-desktop-hd.webp",
-    mobile: "/campanha/grafite-mobile-hd.webp",
-    alt: "Homem com óculos de grau quadrado em degradê",
-    position: "74% 30%",
+    desktop: "/campanha/estojo-solar.webp",
+    mobile: "/campanha/estojo-solar.webp",
+    alt: "Mãos segurando óculos de sol geométricos e estojo vinho da Óticas Olhar Fino",
+    position: "50% 56%",
   },
 ];
 const categories: { label: string; href: string; photos: string[] }[] = [
-  { label: "Óculos de grau", href: "/catalogo?categoria=grau", photos: ["/campanha/cat-grau-maos.webp"] },
-  { label: "Óculos de sol", href: "/catalogo?categoria=sol", photos: ["/campanha/cat-sol-maos.webp"] },
+  { label: "Óculos de grau", href: "/catalogo?categoria=grau", photos: ["/campanha/cat-grau-hd.webp", "/campanha/cat-parque-hd.webp"] },
+  { label: "Óculos de sol", href: "/catalogo?categoria=sol", photos: ["/campanha/cat-sol-hd.webp", "/campanha/cat-gatinho-hd.webp"] },
 ];
 
 const styleLooks = [
