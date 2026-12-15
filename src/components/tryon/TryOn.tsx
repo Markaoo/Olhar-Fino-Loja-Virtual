@@ -33,14 +33,20 @@ interface Pose {
   Z: Vec;
   /** pixels por milímetro no rosto */
   ppm: number;
+  /** Ponto do rosto junto da orelha, direita e esquerda de quem usa. */
+  ears: [Vec, Vec];
+  /** Altura da sobrancelha em relação às pupilas, em mm (negativo = acima). */
+  browMm: number;
 }
 
 const IRIS_MM = 11.7; // diâmetro médio da íris, quase igual em todos os adultos
-const AVERAGE_PD_MM = 63; // distância média entre pupilas, se a íris não der uma leitura confiável
+const AVERAGE_PD_MM = 63; // distância média entre pupilas
+const FACE_MM = 136; // largura média do rosto na altura das têmporas (pontos 127 e 356)
 const DROP_MM = 1.5; // a pupila costuma ficar um pouco acima do centro da lente
 const LENS_FORWARD_MM = 12; // a frente da armação fica uns 12 mm à frente dos olhos
-const TEMPLE_MM = 92; // comprimento da haste até a curva da orelha
-const SMOOTH = 0.45;
+const TEMPLE_MM = 92; // comprimento da haste até a curva da orelha (sem pontos da orelha)
+const SMOOTH_MIN = 0.22; // parado: segura firme, sem tremer
+const SMOOTH_MAX = 0.8; // mexendo rápido: acompanha sem atraso
 const MAX_PHOTO = 1600;
 
 const sub = (a: Vec, b: Vec): Vec => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -70,18 +76,24 @@ function computePose(lm: NormalizedLandmark[], w: number, h: number): Pose | nul
   // Cantos externos dos olhos dão o eixo lateral; testa → queixo dá o vertical.
   const { X, Y, Z } = basis(sub(p(263), p(33)), sub(p(152), p(10)));
 
+  // Escala (pixels por mm) por três caminhos independentes; vale a do meio, que
+  // descarta a leitura que der errado (íris mal vista, rosto muito largo ou estreito).
   // A íris vista de lado fica estreita, mas a altura dela não muda: fica a maior das duas.
   const iris = Math.max((flat(469, 471) + flat(474, 476)) / 2, (flat(470, 472) + flat(475, 477)) / 2);
-  let ppm = iris / IRIS_MM;
-  const pd = eyeDist / ppm;
-  if (!(pd > 52 && pd < 74)) ppm = eyeDist / AVERAGE_PD_MM;
+  const estimates = [iris / IRIS_MM, eyeDist / AVERAGE_PD_MM, len(sub(p(356), p(127))) / FACE_MM].sort((a, b) => a - b);
+  const ppm = estimates[1];
 
-  return { center: mul(add(right, left), 0.5), X, Y, Z, ppm };
+  const center = mul(add(right, left), 0.5);
+  const brow = mul(add(p(105), p(334)), 0.5);
+  return { center, X, Y, Z, ppm, ears: [p(234), p(454)], browMm: dot(sub(brow, center), Y) / ppm };
 }
 
+/** Suavização que se adapta: firme quando a cabeça está parada, rápida quando ela se mexe. */
 function smooth(prev: Pose | null, next: Pose): Pose {
   if (!prev) return next;
-  const mix = (a: Vec, b: Vec): Vec => add(a, mul(sub(b, a), SMOOTH));
+  const moved = len(sub(next.center, prev.center)) / prev.ppm + len(sub(next.X, prev.X)) * 40; // mm + giro
+  const k = Math.min(SMOOTH_MAX, SMOOTH_MIN + moved * 0.06);
+  const mix = (a: Vec, b: Vec, t = k): Vec => add(a, mul(sub(b, a), t));
   const { X, Y, Z } = basis(mix(prev.X, next.X), mix(prev.Y, next.Y));
   return {
     center: mix(prev.center, next.center),
@@ -89,15 +101,17 @@ function smooth(prev: Pose | null, next: Pose): Pose {
     Y,
     Z,
     ppm: prev.ppm + (next.ppm - prev.ppm) * 0.12, // o tamanho muda devagar: some o "pulsar"
+    ears: [mix(prev.ears[0], next.ears[0]), mix(prev.ears[1], next.ears[1])],
+    browMm: prev.browMm + (next.browMm - prev.browMm) * 0.2,
   };
 }
 
-/** Cor média das pontas da armação (onde a haste encaixa), para desenhar as hastes. */
+/** Cor média das pontas da armação (onde a haste encaixa), em "r,g,b", para desenhar as hastes. */
 const templeColors = new WeakMap<HTMLImageElement, string>();
 function templeColor(img: HTMLImageElement): string {
   const cached = templeColors.get(img);
   if (cached) return cached;
-  let color = "rgba(30,30,30,0.95)";
+  let color = "30,30,30";
   try {
     const c = document.createElement("canvas");
     c.width = img.naturalWidth;
@@ -113,7 +127,9 @@ function templeColor(img: HTMLImageElement): string {
         r += data[i]; g += data[i + 1]; b += data[i + 2]; n++;
       }
     }
-    if (n > 20) color = `rgb(${Math.round(r / n)},${Math.round(g / n)},${Math.round(b / n)})`;
+    // Hastes de armação cristal saem quase brancas e somem na pele: escurece um pouco.
+    const k = n > 20 ? Math.min(1, 150 / Math.max(1, (r + g + b) / n / 3)) : 1;
+    if (n > 20) color = `${Math.round((r / n) * k)},${Math.round((g / n) * k)},${Math.round((b / n) * k)}`;
   } catch {
     /* imagem ainda não pronta: usa o tom escuro padrão */
   }
@@ -121,52 +137,109 @@ function templeColor(img: HTMLImageElement): string {
   return color;
 }
 
+/** Desenha uma haste afinando do encaixe até a orelha, com borda e brilho, sumindo atrás da orelha. */
+function drawTemple(ctx: CanvasRenderingContext2D, pts: Vec[], color: string, width: number, alpha: number) {
+  const n = pts.length;
+  const left: [number, number][] = [];
+  const right: [number, number][] = [];
+  for (let i = 0; i < n; i++) {
+    const a = pts[Math.max(0, i - 1)];
+    const b = pts[Math.min(n - 1, i + 1)];
+    let dx = b[0] - a[0];
+    let dy = b[1] - a[1];
+    const d = Math.hypot(dx, dy) || 1;
+    dx /= d;
+    dy /= d;
+    const w = (width * (1 - 0.45 * (i / (n - 1)))) / 2; // mais grossa no encaixe
+    left.push([pts[i][0] - dy * w, pts[i][1] + dx * w]);
+    right.push([pts[i][0] + dy * w, pts[i][1] - dx * w]);
+  }
+  const start = pts[0];
+  const end = pts[n - 1];
+  const fade = ctx.createLinearGradient(start[0], start[1], end[0], end[1]);
+  fade.addColorStop(0, `rgba(${color},1)`);
+  fade.addColorStop(0.72, `rgba(${color},1)`);
+  fade.addColorStop(1, `rgba(${color},0)`);
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.beginPath();
+  ctx.moveTo(left[0][0], left[0][1]);
+  left.forEach(([x, y]) => ctx.lineTo(x, y));
+  for (let i = n - 1; i >= 0; i--) ctx.lineTo(right[i][0], right[i][1]);
+  ctx.closePath();
+  ctx.shadowColor = "rgba(0,0,0,0.28)";
+  ctx.shadowBlur = width * 0.9;
+  ctx.shadowOffsetY = width * 0.35;
+  ctx.fillStyle = fade;
+  ctx.fill();
+  ctx.shadowColor = "transparent";
+  // contorno escuro: separa a haste da pele e do cabelo
+  const edge = ctx.createLinearGradient(start[0], start[1], end[0], end[1]);
+  edge.addColorStop(0, "rgba(0,0,0,0.35)");
+  edge.addColorStop(0.72, "rgba(0,0,0,0.3)");
+  edge.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.strokeStyle = edge;
+  ctx.lineWidth = Math.max(0.6, width * 0.1);
+  ctx.stroke();
+  // brilho fino na parte de cima
+  const shine = ctx.createLinearGradient(start[0], start[1], end[0], end[1]);
+  shine.addColorStop(0, "rgba(255,255,255,0.45)");
+  shine.addColorStop(0.6, "rgba(255,255,255,0.15)");
+  shine.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.strokeStyle = shine;
+  ctx.lineWidth = Math.max(0.5, width * 0.16);
+  ctx.beginPath();
+  const top = left[0][1] < right[0][1] ? left : right;
+  ctx.moveTo(top[0][0], top[0][1]);
+  top.forEach(([x, y]) => ctx.lineTo(x, y));
+  ctx.stroke();
+  ctx.restore();
+}
+
+/** Ponto de uma curva quadrática. */
+const bezier = (a: Vec, c: Vec, b: Vec, t: number): Vec => add(add(mul(a, (1 - t) * (1 - t)), mul(c, 2 * t * (1 - t))), mul(b, t * t));
+
 function drawFrame(ctx: CanvasRenderingContext2D, img: HTMLImageElement, frame: TryOnFrame, pose: Pose) {
   const [a, b] = frame.asset.lenses;
   const assetDist = Math.hypot(b.x - a.x, b.y - a.y);
   const scale = (frame.centerDistanceMm * pose.ppm) / assetDist;
   const { X, Y, Z, ppm } = pose;
-  // Centro da frente: entre as pupilas, um pouco abaixo e à frente dos olhos.
-  const C = add(add(pose.center, mul(Y, DROP_MM * ppm)), mul(Z, -LENS_FORWARD_MM * ppm));
   const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
   const tilt = Math.atan2(b.y - a.y, b.x - a.x);
 
-  // Hastes: só a do lado que está virado para a câmera aparece (a outra fica atrás da cabeça).
+  // Enquadramento: a armação apoia no nariz, com a borda de cima perto da sobrancelha.
+  // Se a frente subir demais (passar 4 mm da sobrancelha), desce até no máximo 4 mm.
+  const topMm = -(mid.y * scale) / ppm + DROP_MM;
+  const lower = Math.min(4, Math.max(0, pose.browMm - 4 - topMm));
+  const C = add(add(pose.center, mul(Y, (DROP_MM + lower) * ppm)), mul(Z, -LENS_FORWARD_MM * ppm));
+
+  // Hastes: só a do lado virado para a câmera aparece (a outra fica atrás da cabeça).
+  // Saem do encaixe na lateral da frente e vão até o ponto do rosto junto da orelha.
   const color = templeColor(img);
+  const halfSpan = Math.min(mid.x, frame.asset.width - mid.x) * 0.97; // recorte pode ter um toco de haste num lado só
   const hingeY = (frame.asset.height * 0.36 - mid.y) * scale;
-  for (const side of [-1, 1]) {
+  for (const side of [-1, 1] as const) {
     const facing = -side * X[2]; // > 0 quando esse lado do rosto aponta para a câmera
     const alpha = Math.min(1, Math.max(0, (facing - 0.1) / 0.18));
     if (alpha <= 0) continue;
-    const edgeX = (side < 0 ? 0 : frame.asset.width) - mid.x;
-    const hinge = add(C, add(mul(X, edgeX * scale * 0.97), mul(Y, hingeY)));
-    const back = add(hinge, add(mul(Z, TEMPLE_MM * ppm), mul(Y, 6 * ppm)));
-    const tip = add(back, add(mul(Z, 10 * ppm), mul(Y, 16 * ppm)));
-    const ctrl = add(hinge, add(mul(Z, TEMPLE_MM * 0.55 * ppm), mul(Y, 2 * ppm)));
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 3.4 * ppm;
-    ctx.beginPath();
-    ctx.moveTo(hinge[0], hinge[1]);
-    ctx.quadraticCurveTo(ctrl[0], ctrl[1], back[0], back[1]);
-    ctx.quadraticCurveTo(back[0] + (tip[0] - back[0]) * 0.2, tip[1], tip[0], tip[1]);
-    ctx.stroke();
-    // Brilho fino em cima da haste, para não parecer um traço chapado.
-    ctx.globalAlpha = alpha * 0.35;
-    ctx.strokeStyle = "#fff";
-    ctx.lineWidth = 0.8 * ppm;
-    ctx.beginPath();
-    ctx.moveTo(hinge[0], hinge[1] - 0.9 * ppm);
-    ctx.quadraticCurveTo(ctrl[0], ctrl[1] - 0.9 * ppm, back[0], back[1] - 0.9 * ppm);
-    ctx.stroke();
-    ctx.restore();
+    const hinge = add(C, add(mul(X, side * halfSpan * scale), mul(Y, hingeY)));
+    const ear = pose.ears[side < 0 ? 0 : 1];
+    // a haste passa um pouco acima do ponto da orelha e termina logo atrás dele
+    let end = add(ear, add(mul(Y, -5 * ppm), mul(Z, 6 * ppm)));
+    const reach = dot(sub(end, hinge), Z) / ppm;
+    if (!(reach > 50 && reach < 130)) end = add(hinge, add(mul(Z, TEMPLE_MM * ppm), mul(Y, 4 * ppm)));
+    const ctrl = add(mul(add(hinge, end), 0.5), mul(Y, -1.5 * ppm));
+    const pts = Array.from({ length: 14 }, (_, i) => bezier(hinge, ctrl, end, i / 13));
+    drawTemple(ctx, pts, color, 3.6 * ppm, alpha);
   }
 
-  // Frente da armação: um plano girado em 3D e projetado na imagem.
+  // Frente da armação: um plano girado em 3D e projetado na imagem, com sombra
+  // suave no rosto e um pouco mais de contraste, para ler bem em qualquer pele.
   ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.3)";
+  ctx.shadowBlur = 2.6 * ppm;
+  ctx.shadowOffsetY = 1.6 * ppm;
+  ctx.filter = "contrast(1.12) saturate(1.08)";
   ctx.transform(X[0], X[1], Y[0], Y[1], C[0], C[1]);
   ctx.scale(scale, scale);
   ctx.rotate(-tilt);
