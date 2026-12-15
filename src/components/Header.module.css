@@ -28,35 +28,74 @@
   min-height: 60px;
   padding-inline: 1rem 0.45rem;
   border-radius: 999px;
+  /* Sobre o vidro bordô o conteúdo é claro, nos dois temas. */
+  color: #f7f3ed;
 }
+/*
+ * Vidro bordô translúcido: a cor da marca (#4a1f2d, fixa nos dois temas) com a
+ * página aparecendo por trás. Aparência "dark" da biblioteca (definida no span),
+ * que escurece em vez de clarear e combina com o texto claro.
+ */
 .bar > .glass {
   position: absolute;
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  /* Véu do material: mais firme que o padrão para o texto vinho ficar legível sobre a foto. */
-  --lg-frost: color-mix(in srgb, var(--marfim) 62%, transparent);
-  --lg-shadow: 0 8px 28px -16px rgb(41 37 36 / 45%);
+  --lg-frost: rgb(74 31 45 / 72%);
+  --lg-shadow: 0 8px 28px -16px rgb(54 21 31 / 60%);
 }
 .bar > .glass > :global(.lg-layers) > :global(.lg-fill) {
-  background: color-mix(in srgb, var(--marfim) 34%, transparent);
-}
-/* Modo claro: véu marfim mais forte, para o vinho do logo ler bem sobre a foto escura. */
-.bar > .glass[data-lg-appearance="light"] > :global(.lg-layers) > :global(.lg-fill) {
-  background: color-mix(in srgb, var(--marfim) 58%, transparent);
+  background: rgb(74 31 45 / 64%);
 }
 .bar > .glass[data-lg-mode="fallback"] > :global(.lg-layers) > :global(.lg-fill) {
   background: var(--lg-frost);
 }
 /* Antes de a biblioteca carregar (ou sem JavaScript): vidro fosco simples. */
 .bar > .glass:not(:global(.lg-ready)) {
-  background: color-mix(in srgb, var(--marfim) 70%, transparent);
+  background: rgb(74 31 45 / 76%);
   -webkit-backdrop-filter: saturate(150%) blur(14px);
   backdrop-filter: saturate(150%) blur(14px);
   box-shadow: var(--lg-shadow);
 }
 .header[data-scrolled="true"] .bar > .glass {
-  --lg-shadow: 0 12px 34px -14px rgb(41 37 36 / 55%);
+  --lg-shadow: 0 12px 34px -14px rgb(54 21 31 / 70%);
+}
+
+/* Cores do conteúdo da cápsula (marfim e dourado sobre o bordô) */
+.bar .brand,
+.bar .cart,
+.bar .navLink {
+  color: #f7f3ed;
+}
+.bar .brandSmall {
+  color: #e2bc6e;
+}
+.bar .cart:hover {
+  background: rgb(247 243 237 / 14%);
+}
+.bar .badge {
+  background: #e2bc6e;
+  color: #24100f;
+}
+.bar .navLink:hover {
+  border-bottom-color: #e2bc6e;
+}
+.bar .menuIcon,
+.bar .menuIcon::before,
+.bar .menuIcon::after {
+  background: #f7f3ed;
+}
+.bar .menuIcon[data-open="true"] {
+  background: transparent;
+}
+.bar .cta {
+  background: #e2bc6e;
+  border-color: #e2bc6e;
+  color: #24100f;
+}
+.bar .cta:hover {
+  background: #f0cf8a;
+  border-color: #f0cf8a;
 }
 /* Ícones do topo (tema e carrinho) mais juntos */
 .bar > .cart + .cart {

@@ -51,9 +51,9 @@ export function Header() {
           elemento vazio atrás do conteúdo: a biblioteca injeta as camadas dela aqui
           dentro e o React nunca mexe nos filhos nem na classe deste span.
         */}
-        <span className={`glass ${styles.glass}`} aria-hidden="true" />
+        <span className={`glass ${styles.glass}`} data-glass-appearance="dark" aria-hidden="true" />
         <Link href="/" className={styles.brand} aria-label="Óticas Olhar Fino, página inicial">
-          <LogoMark className={styles.mark} />
+          <LogoMark variant="dark" className={styles.mark} />
           <span className={styles.brandText}>
             <span className={styles.brandSmall}>Óticas</span>
             <span className={styles.brandName}>Olhar Fino</span>
