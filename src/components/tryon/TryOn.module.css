@@ -28,6 +28,16 @@
 .mirror {
   transform: scaleX(-1);
 }
+/* Vídeo da câmera: invisível, só alimenta o canvas (display:none pausaria a câmera no iPhone). */
+.feed {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2px;
+  height: 2px;
+  opacity: 0;
+  pointer-events: none;
+}
 .contain {
   object-fit: contain;
 }

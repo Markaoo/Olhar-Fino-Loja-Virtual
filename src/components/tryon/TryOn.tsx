@@ -366,8 +366,11 @@ export function TryOn({ frames, initialSlug }: { frames: TryOnFrame[]; initialSl
           setFace(false);
         }
       }
+      // O quadro da câmera é desenhado no mesmo canvas da armação: rosto e armação
+      // ficam sempre no mesmo sistema de coordenadas. (No iPhone, o <video> exibido
+      // à parte podia ficar com outro tamanho e a armação aparecia fora do rosto.)
       const ctx = canvas.getContext("2d")!;
-      ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(video, 0, 0, w, h);
       const img = image(currentRef.current);
       if (poseRef.current && img.complete) drawFrame(ctx, img, currentRef.current, poseRef.current);
     }
@@ -462,17 +465,15 @@ export function TryOn({ frames, initialSlug }: { frames: TryOnFrame[]; initialSl
 
   const savePicture = async () => {
     const canvas = canvasRef.current;
-    const video = videoRef.current;
     if (!canvas) return;
     const out = document.createElement("canvas");
     out.width = canvas.width;
     out.height = canvas.height;
     const ctx = out.getContext("2d")!;
-    if (status === "camera" && video) {
-      // A prévia é espelhada (como um espelho); a foto salva também.
+    if (status === "camera") {
+      // A prévia é espelhada (como um espelho); a foto salva também. O canvas já tem o vídeo e a armação.
       ctx.translate(out.width, 0);
       ctx.scale(-1, 1);
-      ctx.drawImage(video, 0, 0, out.width, out.height);
       ctx.drawImage(canvas, 0, 0);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
     } else {
@@ -507,7 +508,8 @@ export function TryOn({ frames, initialSlug }: { frames: TryOnFrame[]; initialSl
   return (
     <div className={styles.layout}>
       <div className={styles.stage} data-status={status}>
-        <video ref={videoRef} className={`${styles.media} ${styles.mirror}`} playsInline muted hidden={status !== "camera"} />
+        {/* O vídeo só alimenta o canvas: fica invisível, mas não com display:none, que pausa a câmera no iPhone. */}
+        <video ref={videoRef} className={styles.feed} playsInline muted autoPlay aria-hidden="true" />
         <canvas
           ref={canvasRef}
           className={`${styles.media} ${status === "camera" ? styles.mirror : styles.contain}`}
