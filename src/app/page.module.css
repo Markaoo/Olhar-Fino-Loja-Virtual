@@ -1,104 +1,101 @@
-/* Cada tela recebe sua composição, sem recorte nem compressão adicional. */
+/* Faixa de abertura sem foto de modelo: slogan, chamada e uma armação real.
+   Cores fixas (tema-fixo): a mesma no modo claro e no noturno. */
 .hero {
-  background: var(--marfim);
-}
-.heroPhoto {
-  position: relative;
+  background: radial-gradient(120% 120% at 80% 40%, #3a1622 0%, #24100f 55%, #1a0b0e 100%);
+  color: var(--marfim);
   overflow: hidden;
-  max-width: 1942px;
-  margin-inline: auto;
 }
-/* Chamada sobre a foto, logo abaixo do slogan que já faz parte da arte.
-   Cores fixas: a foto é a mesma no modo claro e no noturno. */
-.heroCta {
-  position: absolute;
-  left: 3.2%;
-  top: 66%;
-  width: min(30%, 380px);
+.heroGrid {
   display: grid;
-  gap: 1rem;
+  gap: 2rem;
+  align-items: center;
+  padding-block: clamp(2.75rem, 7vw, 5.5rem);
+}
+.heroText {
+  display: grid;
+  gap: 1.1rem;
+  max-width: 30rem;
+}
+.heroSlogan {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(2.3rem, 5vw, 3.8rem);
+  line-height: 1.05;
+  color: var(--marfim);
 }
 .heroLead {
   margin: 0;
-  color: #3a2a24;
-  font-size: clamp(0.92rem, 1.15vw, 1.08rem);
+  color: var(--areia);
+  font-size: clamp(1rem, 1.4vw, 1.12rem);
   line-height: 1.5;
 }
 .heroButtons {
   display: flex;
   flex-wrap: wrap;
   gap: 0.6rem;
+  margin-top: 0.4rem;
 }
-.heroCta :global(.btn-primary) {
-  background: #4a1f2d;
-  color: #f7f3ed;
+.heroPrimary {
+  background: #e2bc6e;
+  border-color: #e2bc6e;
+  color: #24100f;
 }
-.heroCta :global(.btn-primary):hover {
-  background: #36151f;
+.heroPrimary:hover {
+  background: #f0cf8a;
+  border-color: #f0cf8a;
 }
 .heroGhost {
-  border-color: #4a1f2d;
-  color: #4a1f2d;
-  background: rgb(247 243 237 / 55%);
+  border-color: rgb(247 243 237 / 55%);
+  color: var(--marfim);
+  background: transparent;
 }
 .heroGhost:hover {
-  background: #4a1f2d;
-  color: #f7f3ed;
+  background: var(--marfim);
+  color: #24100f;
 }
-.mobileHero {
-  display: none;
+.heroFrame {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.8rem;
+  padding: 8% 6% 6%;
+  border-radius: 28px;
+  background: radial-gradient(70% 60% at 50% 45%, #f4ede4 0%, #e3d6c6 100%);
+  box-shadow: 0 30px 80px rgb(0 0 0 / 35%);
+  text-decoration: none;
+  animation: hero-settle 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
-/* Em telas médias a foto fica baixa demais para a chamada: ela vai para baixo da foto. */
-@media (max-width: 1023px) {
-  .heroCta {
-    display: none;
-  }
-  .mobileHero {
-    display: grid;
-    gap: 0.9rem;
-    padding-block: 1.25rem 1.5rem;
-  }
-}
-.mobileLead {
-  margin: 0;
-  color: var(--grafite-suave);
-}
-.heroArt {
-  display: block;
+.heroFrame img {
   width: 100%;
   height: auto;
-  animation: hero-settle 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  filter: drop-shadow(0 14px 16px rgb(41 37 36 / 22%));
 }
-/* A foto "assenta" ao abrir a página: começa um pouco ampliada e volta ao tamanho. */
+.heroFrameName {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.15rem;
+  color: #4a1f2d;
+}
 @keyframes hero-settle {
   from {
-    opacity: 0.6;
-    scale: 1.045;
+    opacity: 0.4;
+    translate: 0 12px;
   }
   to {
     opacity: 1;
-    scale: 1;
+    translate: 0 0;
   }
 }
-.mobileSlogan {
-  display: none;
+@media (min-width: 860px) {
+  .heroGrid {
+    grid-template-columns: 1fr 1.1fr;
+    gap: 4rem;
+  }
 }
-
 @media (max-width: 599px) {
-  .heroArt {
-    aspect-ratio: 1122 / 1402;
-  }
-  /* A arte do celular não traz o slogan escrito: ele vem em texto. */
-  .mobileSlogan {
-    display: block;
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-size: clamp(1.75rem, 7vw, 2.25rem);
-    line-height: 1.15;
-    color: var(--vinho);
-    margin: 0;
-  }
-  .mobileHero .heroButtons :global(.btn) {
+  .heroButtons :global(.btn) {
     flex: 1 1 0;
   }
 }
@@ -225,7 +222,7 @@
   }
 }
 
-/* Categorias: só grau e sol, foto de campanha e nome. A segunda foto aparece no hover. */
+/* Categorias: só grau e sol, foto de produto e nome. A segunda foto aparece no hover. */
 .categoriesSection {
   padding-block: clamp(1.75rem, 4vw, 2.75rem) clamp(3rem, 7vw, 4.5rem);
 }
@@ -245,19 +242,25 @@
 }
 .categoryPhoto {
   position: relative;
-  display: block;
+  display: grid;
+  place-items: center;
   aspect-ratio: 4 / 5;
   overflow: hidden;
   border-radius: var(--radius-sm);
-  background: var(--areia-clara);
+  background: #ece9e4;
 }
 .categoryPhoto img {
   object-fit: cover;
-  object-position: center 40%;
+  object-position: center;
   transition: opacity 0.6s ease, transform 0.8s ease;
 }
 .categoryPhoto img + img {
   opacity: 0;
+}
+.categoryOutline {
+  width: 60%;
+  height: auto;
+  color: var(--vinho);
 }
 .category:hover .categoryPhoto img,
 .category:focus-visible .categoryPhoto img {

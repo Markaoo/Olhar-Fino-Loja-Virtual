@@ -1,9 +1,9 @@
 import Link from "next/link";
-import Image, { getImageProps } from "next/image";
+import Image from "next/image";
 import { FrameOutline } from "@/components/FramePlaceholder";
 import { ProductCard } from "@/components/ProductCard";
 import { TrustStrip } from "@/components/TrustStrip";
-import { FRAME_SHAPES, type FrameShape } from "@/lib/catalog";
+import { FRAME_SHAPES, type Category, type FrameShape, type Product } from "@/lib/catalog";
 import { getCatalog } from "@/lib/catalog-server";
 import { store, whatsappLink } from "@/lib/store";
 import { getTryOnAsset, hasTryOn } from "@/lib/tryon";
@@ -25,19 +25,24 @@ const lensTypes = [
   { title: "Sem grau", text: "Filtro de luz azul e antirreflexo para quem passa o dia em telas e não usa grau.", href: "/lentes#tratamentos" },
 ];
 
-/* Fotos de campanha (4:5). A segunda aparece ao passar o mouse. */
-const categories = [
-  {
-    label: "Óculos de grau",
-    href: "/catalogo?categoria=grau",
-    images: ["/campanha/categoria-grau-1.webp", "/campanha/categoria-grau-2.webp"],
-  },
-  {
-    label: "Óculos de sol",
-    href: "/catalogo?categoria=sol",
-    images: ["/campanha/categoria-sol-1.webp", "/campanha/categoria-sol-2.webp"],
-  },
+/*
+ * Fotos de modelo saíram em 15/12/2026, a pedido do dono (novas fotos a caminho).
+ * Enquanto isso a home só mostra armações reais: a da faixa de abertura é um
+ * recorte do provador e as categorias usam a foto dos próprios produtos.
+ */
+const categories: { label: string; href: string; category: Category }[] = [
+  { label: "Óculos de grau", href: "/catalogo?categoria=grau", category: "grau" },
+  { label: "Óculos de sol", href: "/catalogo?categoria=sol", category: "sol" },
 ];
+
+/** Até duas fotos de produtos da categoria (a segunda aparece ao passar o mouse). */
+function categoryPhotos(catalog: Product[], category: Category): string[] {
+  const photos = catalog.filter((p) => p.category === category).map((p) => p.variants[0]?.images[0]).filter((src): src is string => Boolean(src));
+  const local = photos.filter((src) => src.startsWith("/"));
+  return (local.length >= 2 ? local : photos).slice(0, 2);
+}
+
+const HERO_FRAMES = ["bossa-browline", "oceano-retangular-marinho", "seda-quadrado-grafite"];
 
 const steps = [
   { title: "Escolha a armação", text: "Filtre por formato, material e estilo. Todas as fotos são das armações da loja." },
@@ -61,47 +66,27 @@ const faq = [
   },
 ];
 
-/*
- * Campanha com direção de arte (uma composição por tela), montada a partir
- * das fotos reais do dono (scripts/campanha.py). O otimizador do Next entrega
- * WebP/AVIF na largura da tela, com qualidade alta para manter a nitidez.
- */
-const heroCommon = {
-  alt: "Marcos sorrindo, com a armação Oceano em azul-marinho, num estúdio de fundo claro.",
-  quality: 90,
-  sizes: "100vw",
-  // Sem "priority": o preload dela não respeita o <source> e baixaria as duas versões no celular.
-  loading: "eager" as const,
-  fetchPriority: "high" as const,
-};
-const { props: heroDesktop } = getImageProps({ ...heroCommon, src: "/campanha/olhar-fino-desktop-original.webp", width: 1942, height: 809 });
-const {
-  props: { srcSet: heroMobileSrcSet },
-} = getImageProps({ ...heroCommon, src: "/campanha/olhar-fino-mobile.webp", width: 1122, height: 1402 });
-
 export default async function HomePage() {
   const catalog = await getCatalog();
   const featured = catalog.slice(0, 8);
   const shapes = FRAME_SHAPES.map((shape) => ({ shape, count: catalog.filter((p) => p.shape === shape).length })).filter((s) => s.count > 0);
   const tryOnProduct = catalog.find((p) => hasTryOn(p.slug));
   const tryOnArt = tryOnProduct ? getTryOnAsset(tryOnProduct.slug) : undefined;
+  const heroProduct = HERO_FRAMES.map((slug) => catalog.find((p) => p.slug === slug)).find((p): p is Product => Boolean(p)) ?? tryOnProduct;
+  const heroArt = heroProduct ? getTryOnAsset(heroProduct.slug) : undefined;
 
   return (
     <>
-      <section className={styles.hero} aria-labelledby="campanha-titulo">
+      <section className={`tema-fixo ${styles.hero}`} aria-labelledby="campanha-titulo">
         <h1 id="campanha-titulo" className="visually-hidden">
           Óticas Olhar Fino: óculos de grau e de sol com lentes montadas pela nossa equipe
         </h1>
-        <div className={styles.heroPhoto}>
-          <picture>
-            <source media="(max-width: 599px)" srcSet={heroMobileSrcSet} sizes="100vw" width={1122} height={1402} />
-            {/* eslint-disable-next-line @next/next/no-img-element -- props vêm do getImageProps (otimizado) */}
-            <img {...heroDesktop} className={styles.heroArt} />
-          </picture>
-          <div className={styles.heroCta}>
+        <div className={`container ${styles.heroGrid}`}>
+          <div className={styles.heroText}>
+            <p className={styles.heroSlogan}>A elegância começa no olhar.</p>
             <p className={styles.heroLead}>Armação, lentes com o seu grau e entrega em casa, com frete grátis.</p>
             <div className={styles.heroButtons}>
-              <Link href="/catalogo" className="btn btn-primary">
+              <Link href="/catalogo" className={`btn ${styles.heroPrimary}`}>
                 Ver armações
               </Link>
               <Link href="/provador" className={`btn ${styles.heroGhost}`}>
@@ -109,20 +94,12 @@ export default async function HomePage() {
               </Link>
             </div>
           </div>
-        </div>
-        <div className={`container ${styles.mobileHero}`}>
-          <p className={styles.mobileSlogan} aria-hidden="true">
-            A elegância começa no olhar.
-          </p>
-          <p className={styles.mobileLead}>Armação, lentes com o seu grau e entrega em casa, com frete grátis.</p>
-          <div className={styles.heroButtons}>
-            <Link href="/catalogo" className="btn btn-primary">
-              Ver armações
+          {heroProduct && heroArt && (
+            <Link href={`/produto/${heroProduct.slug}`} className={styles.heroFrame}>
+              <Image src={heroArt.src} alt={`Armação ${heroProduct.name}`} width={heroArt.width} height={heroArt.height} sizes="(max-width: 859px) 85vw, 560px" priority />
+              <span className={styles.heroFrameName}>{heroProduct.name}</span>
             </Link>
-            <Link href="/provador" className="btn btn-outline">
-              Provar no rosto
-            </Link>
-          </div>
+          )}
         </div>
       </section>
 
@@ -133,23 +110,28 @@ export default async function HomePage() {
           Categorias
         </h2>
         <ul className={styles.categories} data-reveal-stagger>
-          {categories.map((c) => (
-            <li key={c.href}>
-              <Link href={c.href} className={styles.category}>
-                <span className={styles.categoryPhoto}>
-                  {c.images.map((src) => (
-                    <Image key={src} src={src} alt="" fill sizes="(max-width: 1179px) 50vw, 580px" />
-                  ))}
-                </span>
-                <span className={styles.categoryLabel}>
-                  {c.label}
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M5 12h14M13 6l6 6-6 6" />
-                  </svg>
-                </span>
-              </Link>
-            </li>
-          ))}
+          {categories.map((c) => {
+            const photos = categoryPhotos(catalog, c.category);
+            return (
+              <li key={c.href}>
+                <Link href={c.href} className={styles.category}>
+                  <span className={styles.categoryPhoto}>
+                    {photos.length ? (
+                      photos.map((src) => <Image key={src} src={src} alt="" fill sizes="(max-width: 1179px) 50vw, 580px" />)
+                    ) : (
+                      <FrameOutline shape={c.category === "sol" ? "oval" : "quadrado"} className={styles.categoryOutline} />
+                    )}
+                  </span>
+                  <span className={styles.categoryLabel}>
+                    {c.label}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M5 12h14M13 6l6 6-6 6" />
+                    </svg>
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       </section>
 
