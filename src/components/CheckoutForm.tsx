@@ -8,6 +8,7 @@ import { ShippingEstimate } from "@/components/ShippingEstimate";
 import { PrescriptionPhoto } from "@/components/PrescriptionPhoto";
 import { unavailable } from "@/lib/catalog";
 import { useCart } from "@/lib/cart";
+import { FramePromo } from "./FramePromo";
 import {
   emptyCustomer,
   maskCep,
@@ -221,6 +222,7 @@ export function CheckoutForm({ live, shippingEnabled = false, photoEnabled = fal
 
       <form className={styles.grid} onSubmit={submit} noValidate>
         <div className={styles.steps}>
+          <FramePromo items={items} />
           <section className={styles.card} aria-labelledby="s1">
             <h2 id="s1">
               <span className={styles.num}>1</span> Seus dados

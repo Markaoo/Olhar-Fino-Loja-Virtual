@@ -20,8 +20,13 @@
   opacity: 0;
   transition: opacity 1.4s ease;
 }
+.slide picture {
+  position: absolute;
+  inset: 0;
+}
 .slide img {
   object-fit: cover;
+  object-position: center 30%;
   transform: scale(1.06);
   transition: transform 7s ease-out;
 }
@@ -34,14 +39,14 @@
 .shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgb(26 11 14 / 0%) 55%, rgb(26 11 14 / 92%) 100%);
+  background: linear-gradient(180deg, rgb(26 11 14 / 0%) 80%, rgb(26 11 14 / 95%) 100%);
 }
 
 .content {
   position: relative;
   display: grid;
   gap: 1rem;
-  margin-top: -5.5rem;
+  margin-top: -2.5rem;
   padding-bottom: 2.6rem;
 }
 .kicker {
@@ -150,6 +155,9 @@
   }
   .shade {
     background: linear-gradient(90deg, rgb(20 8 11 / 78%) 0%, rgb(20 8 11 / 48%) 30%, rgb(20 8 11 / 0%) 58%);
+  }
+  .slide img {
+    object-position: var(--pos, 80% 40%);
   }
   .content {
     margin-top: 0;

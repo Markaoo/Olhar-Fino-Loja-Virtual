@@ -7,6 +7,7 @@ import { addToCart } from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
 import {
   emptyEye,
+  findOption,
   lensLines,
   lensUseLabel,
   multifocalFields,
@@ -15,6 +16,7 @@ import {
   prescriptionMethods,
   productionDays,
   readingPowers,
+  treatmentPrice,
   treatments,
   useOptions,
   type EyeValues,
@@ -104,11 +106,12 @@ export function LensFlow({ product, variant, open, onClose }: { product: Product
   const submitForm = () => {
     const check = checkPrescription(prescription, isMultifocal);
     const warnings = [...check.errors];
-    if (!warnings.length && config.lensId === "mono-fina" && (check.maxAbsSphere > 3 || check.maxAbsCylinder > 2)) {
-      warnings.push("Seu grau passa do indicado para a lente fina. Volte e escolha a superfina, ou fale com a gente no WhatsApp.");
+    // A Basic aceita qualquer grau (o cliente vê o aviso de espessura na escolha da lente).
+    if (!warnings.length && config.lensId === "lente-plus" && check.maxAbsSphere > 6) {
+      warnings.push("Seu grau passa de 6,00: a Plus ficaria grossa. Volte e escolha a Premium, ou fale com a gente no WhatsApp.");
     }
-    if (!warnings.length && config.lensId === "mono-superfina" && check.maxAbsSphere > 6) {
-      warnings.push("Seu grau passa de 6,00. Fale com a gente no WhatsApp para indicarmos a lente certa.");
+    if (!warnings.length && config.lensId === "lente-premium" && check.maxAbsSphere > 10) {
+      warnings.push("Seu grau passa de 10,00. Fale com a gente no WhatsApp para indicarmos a lente certa.");
     }
     setFormErrors(warnings);
     if (!warnings.length) goNext({ ...config, prescription });
@@ -197,7 +200,7 @@ export function LensFlow({ product, variant, open, onClose }: { product: Product
           </button>
         </header>
         <p className={styles.trust}>
-          Valores de lente em demonstração · a equipe confere tudo antes de produzir ·{" "}
+          A equipe confere a receita e a lente antes de produzir ·{" "}
           <a href="/lentes" target="_blank" rel="noopener noreferrer">
             Guia de lentes
           </a>
@@ -267,8 +270,16 @@ export function LensFlow({ product, variant, open, onClose }: { product: Product
               <LensMore title="Simule a diferença de cada tratamento">
                 <TreatmentDemo compact />
               </LensMore>
+              {findOption(config.lensId)?.includesTreatment && (
+                <p className={styles.hint}>
+                  A lente {findOption(config.lensId)?.title.split(" ·")[0]} já inclui o tratamento: antirreflexo ou luz azul saem sem custo.
+                </p>
+              )}
               <ul className={styles.list}>
-                {treatments.map((o) => choice(o, config.treatmentId === o.id, () => goNext({ ...config, treatmentId: o.id }), `+ ${formatPrice(o.priceCents)}`))}
+                {treatments.map((o) => {
+                  const price = treatmentPrice(config.lensId, o);
+                  return choice(o, config.treatmentId === o.id, () => goNext({ ...config, treatmentId: o.id }), price ? `+ ${formatPrice(price)}` : "Incluso");
+                })}
               </ul>
             </>
           )}

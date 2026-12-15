@@ -35,7 +35,16 @@ export function CartLine({ item, onRemove, compact = false }: { item: ResolvedIt
           <span> · {item.variant.colorName}</span>
         </p>
         {unavailable(item.variant) && <strong>{availabilityLabel[item.variant.availability]} · <Link href={`/produto/${item.product.slug}`}>Avise-me quando chegar</Link></strong>}
-        <p className={styles.detail}>Armação · {formatPrice(item.framePriceCents)}</p>
+        <p className={styles.detail}>
+          Armação ·{" "}
+          {item.frameListCents ? (
+            <>
+              <s>{formatPrice(item.frameListCents)}</s> <strong className={styles.promo}>{formatPrice(item.framePriceCents)} na promoção</strong>
+            </>
+          ) : (
+            formatPrice(item.framePriceCents)
+          )}
+        </p>
         <ul className={styles.lenses}>
           {lensSummary(item).map((text) => (
             <li key={text}>{text}</li>

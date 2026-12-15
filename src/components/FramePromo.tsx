@@ -1,0 +1,75 @@
+"use client";
+
+import Link from "next/link";
+import { unavailable } from "@/lib/catalog";
+import type { ResolvedItem } from "@/lib/cart";
+import { formatPrice } from "@/lib/format";
+import { FRAME_PROMO, inFramePromo } from "@/lib/pricing";
+import { useCatalog } from "./CatalogProvider";
+import { ProductPhoto } from "./ProductPhoto";
+import styles from "./FramePromo.module.css";
+
+/*
+ * Aviso da promoção "armação por R$ 99 na compra de duas" no fechamento da venda.
+ * Com uma armação da promoção no carrinho, oferece a segunda; com duas ou mais,
+ * mostra quanto o cliente economizou. O desconto em si é calculado em pricing.ts.
+ */
+export function FramePromo({ items, picker = true }: { items: ResolvedItem[]; picker?: boolean }) {
+  const catalog = useCatalog();
+  const eligible = items.filter((i) => inFramePromo(i.product));
+  const saved = eligible.reduce((sum, i) => sum + (i.frameListCents ? i.frameListCents - i.framePriceCents : 0), 0);
+  const promo = formatPrice(FRAME_PROMO.promoCents);
+
+  if (saved > 0) {
+    return (
+      <div className={styles.box} data-state="applied" role="status">
+        <span className={styles.icon} aria-hidden="true">✓</span>
+        <p>
+          <strong>Promoção aplicada:</strong> {eligible.length} armações por {promo} cada. Você economizou {formatPrice(saved)}.
+        </p>
+      </div>
+    );
+  }
+  if (eligible.length !== 1) return null;
+
+  const inCart = new Set(items.map((i) => i.product.slug));
+  const options = catalog
+    .filter((p) => inFramePromo(p) && !inCart.has(p.slug) && !p.variants.every(unavailable) && p.slug !== "produto-teste-1-real")
+    .slice(0, 8);
+  const economy = formatPrice((FRAME_PROMO.listCents - FRAME_PROMO.promoCents) * FRAME_PROMO.minFrames);
+
+  return (
+    <section className={styles.box} data-state="offer" aria-labelledby="promo-segunda">
+      <div className={styles.head}>
+        <span className={styles.tag}>Promoção</span>
+        <h2 id="promo-segunda" className={styles.title}>
+          Leve a segunda armação: as duas saem por {promo} cada
+        </h2>
+        <p className={styles.text}>
+          Com duas armações de {formatPrice(FRAME_PROMO.listCents)} no pedido, cada uma sai por {promo}. Você economiza {economy}. Escolha a
+          segunda e monte as lentes dela normalmente.
+        </p>
+      </div>
+      {picker && options.length > 0 && (
+        <ul className={styles.options}>
+          {options.map((p) => (
+            <li key={p.slug}>
+              <Link href={`/produto/${p.slug}`} className={styles.option}>
+                <span className={styles.thumb}>
+                  <ProductPhoto src={p.variants[0].images[0]} alt="" shape={p.shape} color={p.variants[0].swatch} sizes="140px" />
+                </span>
+                <span className={styles.name}>{p.name}</span>
+                <span className={styles.price}>
+                  <s>{formatPrice(p.priceCents)}</s> {promo}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+      <Link href="/catalogo" className={`btn btn-outline ${styles.more}`}>
+        Escolher a segunda armação
+      </Link>
+    </section>
+  );
+}

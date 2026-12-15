@@ -11,6 +11,7 @@ import { whatsappLink } from "@/lib/store";
 import { RestockForm } from "./RestockForm";
 import { LensFlow } from "./LensFlow";
 import { ProductPhoto } from "./ProductPhoto";
+import { FRAME_PROMO, inFramePromo } from "@/lib/pricing";
 import { FrameOutline } from "./FramePlaceholder";
 import styles from "./ProductDetails.module.css";
 
@@ -77,6 +78,11 @@ export function ProductDetails({ product }: { product: Product }) {
           {formatPrice(product.priceCents)}
           <span className={styles.priceNote}>{isSun ? "com lentes solares" : "só a armação · lentes na próxima etapa"}</span>
         </p>
+        {inFramePromo(product) && (
+          <p className={styles.promo}>
+            <strong>Leve duas:</strong> cada armação sai por {formatPrice(FRAME_PROMO.promoCents)}
+          </p>
+        )}
         <p className={styles.description}>{product.description}</p>
 
         <fieldset className={styles.variants}>
