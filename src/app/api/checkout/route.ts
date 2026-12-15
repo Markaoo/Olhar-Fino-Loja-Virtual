@@ -5,7 +5,7 @@ import { getCatalog } from "@/lib/catalog-server";
 import { splitName, validateCustomer, type CheckoutRequest, type CheckoutResponse, type CustomerForm } from "@/lib/checkout";
 import { createCardPreference, createPixOrder, mercadoPagoConfigured } from "@/lib/mercadopago";
 import { abortCheckout, attachProviderOrder, ordersDbConfigured, saveOnlineOrder } from "@/lib/orders-db";
-import { resolveItem, sanitizeConfig, type ResolvedItem } from "@/lib/pricing";
+import { applyFramePromo, resolveItem, sanitizeConfig, type ResolvedItem } from "@/lib/pricing";
 import { allow } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
@@ -72,6 +72,7 @@ export async function POST(request: Request) {
     if (items.some(i => i.variant.id === resolved.variant.id)) return fail("Cada armação é única. Mantenha apenas uma unidade no carrinho.", 409);
     items.push(resolved);
   }
+  items.splice(0, items.length, ...applyFramePromo(items));
   const totalCents = items.reduce((sum, i) => sum + i.totalCents, 0);
   let photo: string | undefined;
   if (body.prescriptionPhoto !== undefined) {
