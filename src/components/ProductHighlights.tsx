@@ -1,5 +1,6 @@
 import { swatchBackground, type FrameShape, type Material, type Product } from "@/lib/catalog";
 import { ProductPhoto } from "./ProductPhoto";
+import { Spin360, type SpinColor } from "./Spin360";
 import styles from "./ProductHighlights.module.css";
 
 /*
@@ -60,6 +61,10 @@ export function ProductHighlights({ product }: { product: Product }) {
   const shape = SHAPE[product.shape];
   const variant = product.variants[0];
   const isSun = product.category === "sol";
+  const details = product.details;
+  const spin: SpinColor[] = product.variants
+    .filter((v) => (v.spin?.length ?? 0) >= 3)
+    .map((v) => ({ id: v.id, name: v.colorName, swatch: v.swatch, swatchBg: swatchBackground(v), frames: v.spin! }));
 
   const cards = [
     { ...material.card, icon: <path d="M12 3l7 4v10l-7 4-7-4V7z M12 3v18 M5 7l7 4 7-4" /> },
@@ -90,8 +95,12 @@ export function ProductHighlights({ product }: { product: Product }) {
       </div>
 
       <div className={styles.stage}>
-        <div className={styles.photo}>
-          <ProductPhoto src={variant.images[1] ?? variant.images[0]} alt={`${product.name}, ${variant.colorName}`} shape={product.shape} color={variant.swatch} sizes="(max-width: 900px) 80vw, 420px" />
+        <div className={`${styles.photo} ${spin.length ? styles.photoSpin : ""}`}>
+          {spin.length ? (
+            <Spin360 colors={spin} alt={`${product.name} em 360 graus`} />
+          ) : (
+            <ProductPhoto src={variant.images[1] ?? variant.images[0]} alt={`${product.name}, ${variant.colorName}`} shape={product.shape} color={variant.swatch} sizes="(max-width: 900px) 80vw, 420px" />
+          )}
         </div>
         <ul className={styles.cards}>
           {cards.map((card, i) => (
@@ -107,6 +116,34 @@ export function ProductHighlights({ product }: { product: Product }) {
           ))}
         </ul>
       </div>
+
+      {details && (
+        <div className={styles.persona} aria-labelledby="personalidade">
+          <p className={styles.personaEyebrow} id="personalidade">
+            Personalidade · {product.name}
+            {details.brand ? ` · ${details.brand}` : ""}
+          </p>
+          <div className={styles.personaGrid}>
+            <div className={styles.personaItem}>
+              <span className={styles.personaLabel}>Transmite</span>
+              <strong className={styles.personaWord}>{details.conveys.word}</strong>
+              <p>{details.conveys.text}</p>
+            </div>
+            <div className={styles.personaItem}>
+              <span className={styles.personaLabel}>Ocasiões</span>
+              <ul className={styles.chips}>
+                {details.occasions.map((o) => (
+                  <li key={o}>{o}</li>
+                ))}
+              </ul>
+            </div>
+            <div className={styles.personaItem}>
+              <span className={styles.personaLabel}>Combina com</span>
+              <p>{details.pairsWith}</p>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

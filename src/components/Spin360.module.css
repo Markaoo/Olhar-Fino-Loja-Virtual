@@ -1,0 +1,131 @@
+.wrap {
+  display: grid;
+  gap: 0.8rem;
+  justify-items: center;
+  width: 100%;
+}
+
+.viewer {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  border-radius: 28px;
+  overflow: hidden;
+  background: #ece9e4;
+  box-shadow: 0 24px 60px rgb(41 37 36 / 14%);
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.viewer:active {
+  cursor: grabbing;
+}
+.viewer:focus-visible {
+  outline: 3px solid var(--vinho);
+  outline-offset: 3px;
+}
+
+.frame {
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.badge {
+  position: absolute;
+  z-index: 3;
+  top: 0.8rem;
+  left: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.65rem 0.3rem 0.5rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 88%);
+  color: var(--vinho);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: 0 4px 14px rgb(41 37 36 / 12%);
+}
+.badge svg {
+  width: 18px;
+  height: 18px;
+}
+
+.hint {
+  position: absolute;
+  z-index: 3;
+  bottom: 0.8rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  background: rgb(41 37 36 / 62%);
+  color: #fff;
+  font-size: 0.78rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.arrow {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--areia-clara);
+  background: var(--branco);
+  color: var(--grafite);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.arrow:hover {
+  border-color: var(--vinho);
+  color: var(--vinho);
+}
+.dots {
+  display: flex;
+  gap: 5px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.dots li {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--areia-clara);
+  transition: background 0.2s, transform 0.2s;
+}
+.dots .dotOn {
+  background: var(--vinho);
+  transform: scale(1.25);
+}
+.angle {
+  min-width: 6.5rem;
+  font-size: 0.85rem;
+  color: var(--grafite-suave);
+  text-align: center;
+}
+
+.colors {
+  display: flex;
+  gap: 0.5rem;
+}
+.swatch {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid;
+  cursor: pointer;
+  padding: 0;
+}
+.swatch[aria-checked="true"] {
+  outline: 2px solid var(--vinho);
+  outline-offset: 2px;
+}

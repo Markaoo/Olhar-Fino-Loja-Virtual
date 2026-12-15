@@ -24,6 +24,21 @@ const assets: Record<string, Omit<TryOnAsset, "src">> = {
   "anastacio-quadrado-champanhe": { width: 900, height: 323, lenses: [{ x: 206.6, y: 149.4 }, { x: 656.0, y: 154.1 }] },
   "pinheiros-quadrado-cristal": { width: 900, height: 347, lenses: [{ x: 236.1, y: 163.7 }, { x: 699.9, y: 165.3 }] },
   "vila-romana-gatinho-degrade": { width: 900, height: 358, lenses: [{ x: 231.4, y: 179.0 }, { x: 676.2, y: 179.8 }] },
+  // Recortes de 12/2026, das fotos tratadas por scripts/tratar_fotos.py (corte 0.012)
+  "pompeia-gatinho-verde": { width: 900, height: 314, lenses: [{ x: 218.3, y: 158.8 }, { x: 671.4, y: 158.6 }] },
+  "safira-gatinho-metal": { width: 900, height: 302, lenses: [{ x: 235.4, y: 140.5 }, { x: 677.6, y: 142.0 }] },
+  "lirio-geometrico": { width: 900, height: 310, lenses: [{ x: 284.5, y: 159.5 }, { x: 701.4, y: 158.7 }] },
+  "canela-oval-tartaruga": { width: 900, height: 251, lenses: [{ x: 253.7, y: 131.9 }, { x: 690.0, y: 130.4 }] },
+  "mel-gatinho-tartaruga": { width: 900, height: 270, lenses: [{ x: 277.9, y: 137.8 }, { x: 692.7, y: 137.5 }] },
+  "ambar-gatinho-tartaruga": { width: 900, height: 313, lenses: [{ x: 227.4, y: 156.0 }, { x: 665.5, y: 158.5 }] },
+  "camelia-quadrado-preto-rose": { width: 900, height: 277, lenses: [{ x: 251.4, y: 136.4 }, { x: 649.8, y: 137.5 }] },
+  "bruma-gatinho-degrade": { width: 900, height: 308, lenses: [{ x: 216.8, y: 160.6 }, { x: 667.9, y: 163.4 }] },
+  "alma-quadrado-cinza": { width: 900, height: 305, lenses: [{ x: 214.0, y: 150.4 }, { x: 659.2, y: 155.1 }] },
+  "bossa-browline": { width: 900, height: 322, lenses: [{ x: 209.9, y: 162.6 }, { x: 674.8, y: 163.4 }] },
+  "eclipse-quadrado-clip-polarizado": { width: 900, height: 280, lenses: [{ x: 258.3, y: 140.1 }, { x: 650.6, y: 139.5 }] },
+  "oceano-retangular-marinho": { width: 900, height: 281, lenses: [{ x: 229.2, y: 142.0 }, { x: 662.9, y: 143.4 }] },
+  "lua-redondo-metal": { width: 900, height: 318, lenses: [{ x: 222.4, y: 152.3 }, { x: 670.8, y: 154.5 }] },
+  "seda-quadrado-grafite": { width: 900, height: 301, lenses: [{ x: 214.6, y: 154.3 }, { x: 629.4, y: 155.0 }] },
 };
 
 /** Medida padrão quando a armação ainda não teve a gravação da haste conferida. */

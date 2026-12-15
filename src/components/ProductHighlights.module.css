@@ -72,7 +72,7 @@
 .photo {
   width: min(420px, 85%);
 }
-.photo > div {
+.photo:not(.photoSpin) > div {
   border-radius: 28px;
   box-shadow: 0 24px 60px rgb(41 37 36 / 14%);
 }
@@ -123,6 +123,79 @@
   height: 26px;
 }
 
+/* Personalidade: o que a armação transmite, ocasiões e com o que combina */
+.persona {
+  background: var(--branco);
+  color: var(--grafite);
+  padding: clamp(2.5rem, 5vw, 3.5rem) 1.5rem;
+}
+.personaEyebrow {
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--vinho);
+  margin: 0 0 1.8rem;
+}
+.personaGrid {
+  display: grid;
+  gap: 1rem;
+  max-width: 1080px;
+  margin: 0 auto;
+}
+.personaItem {
+  border: 1px solid var(--areia-clara);
+  border-radius: var(--radius);
+  padding: 1.4rem 1.3rem;
+  background: var(--marfim);
+}
+.personaItem p {
+  margin: 0;
+  color: var(--grafite-suave);
+  line-height: 1.55;
+}
+.personaLabel {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--grafite-suave);
+  margin-bottom: 0.6rem;
+}
+.personaWord {
+  display: block;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 2rem;
+  line-height: 1.1;
+  color: var(--vinho);
+  margin-bottom: 0.4rem;
+}
+.chips {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.chips li {
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  background: var(--branco);
+  border: 1px solid var(--areia-clara);
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+@media (min-width: 760px) {
+  .personaGrid {
+    grid-template-columns: 1.1fr 1fr 1fr;
+  }
+}
+
 /* Desktop: duas metades, cartões flutuando em volta da foto */
 @media (min-width: 980px) {
   .band {
@@ -140,6 +213,14 @@
     top: 50%;
     width: min(400px, 52%);
     transform: translate(-50%, -50%);
+  }
+  .photoSpin {
+    z-index: 1;
+    top: 47%;
+    width: min(380px, 48%);
+  }
+  .persona {
+    grid-column: 1 / -1;
   }
   .cards {
     position: static;

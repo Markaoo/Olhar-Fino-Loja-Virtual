@@ -39,6 +39,20 @@ export interface Variant {
   /** Fotos em /public, a primeira é a principal. */
   images: string[];
   framePath?: string;
+  /** Fotos do giro 360°, em ordem: frente, diagonal, lado, por dentro, outro lado. */
+  spin?: string[];
+}
+
+/** Personalidade da armação, mostrada junto do giro 360°. */
+export interface ProductDetails {
+  /** Ocasiões em que ela vai bem (curtas: "Trabalho", "Jantar"). */
+  occasions: string[];
+  /** Com o que combina (roupa, estilo, tom de pele). */
+  pairsWith: string;
+  /** O que ela transmite: uma palavra e uma frase. */
+  conveys: { word: string; text: string };
+  /** Marca, quando a armação é de marca. */
+  brand?: string;
 }
 
 export interface Product {
@@ -57,6 +71,7 @@ export interface Product {
   variants: Variant[];
   /** Preço e estoque ainda de demonstração. */
   demo: boolean;
+  details?: ProductDetails;
 }
 
 export const availabilityLabel: Record<Availability, string> = {

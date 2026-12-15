@@ -6,6 +6,7 @@ import {
   localProducts,
   type Availability,
   type Product,
+  type ProductDetails,
   type Variant,
 } from "./catalog";
 
@@ -28,9 +29,13 @@ function photoUrl(base: string, path: string): string {
   return `${base}/storage/v1/object/public/${BUCKET}/${path.split("/").map(encodeURIComponent).join("/")}`;
 }
 
+const strings = (raw: unknown): string[] =>
+  Array.isArray(raw) ? raw.filter((i): i is string => typeof i === "string" && i.length > 0) : [];
+
 function toVariant(base: string, raw: Row): Variant | null {
   if (typeof raw.id !== "string" || typeof raw.colorName !== "string" || typeof raw.swatch !== "string") return null;
-  const images = Array.isArray(raw.images) ? raw.images.filter((i): i is string => typeof i === "string" && i.length > 0) : [];
+  const images = strings(raw.images);
+  const spin = strings(raw.spin);
   return {
     id: raw.id,
     colorName: raw.colorName,
@@ -39,6 +44,21 @@ function toVariant(base: string, raw: Row): Variant | null {
     availability: isOneOf(AVAILABILITY, raw.availability) ? raw.availability : "encomenda",
     framePath: images[0],
     images: images.map((path) => photoUrl(base, path)),
+    spin: spin.length >= 3 ? spin.map((path) => photoUrl(base, path)) : undefined,
+  };
+}
+
+function toDetails(raw: unknown): ProductDetails | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const d = raw as Row;
+  const conveys = (d.conveys ?? {}) as Row;
+  const occasions = strings(d.occasions);
+  if (!occasions.length || typeof d.pairsWith !== "string" || typeof conveys.word !== "string" || typeof conveys.text !== "string") return undefined;
+  return {
+    occasions,
+    pairsWith: d.pairsWith,
+    conveys: { word: conveys.word, text: conveys.text },
+    brand: typeof d.brand === "string" && d.brand ? d.brand : undefined,
   };
 }
 
@@ -73,6 +93,7 @@ function toProduct(base: string, raw: Row): Product | null {
     description: typeof raw.description === "string" ? raw.description : "",
     variants,
     demo: raw.demo !== false,
+    details: toDetails(raw.details),
   };
 }
 
