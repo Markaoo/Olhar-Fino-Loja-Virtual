@@ -1,6 +1,5 @@
 "use client";
 
-import { getImageProps } from "next/image";
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties } from "react";
 import styles from "./HeroCampaign.module.css";
@@ -16,14 +15,11 @@ export type HeroSlide = { desktop: string; mobile: string; alt: string; position
 const DESKTOP_MEDIA = "(min-width: 860px)";
 
 function SlidePicture({ slide, priority, alt }: { slide: HeroSlide; priority: boolean; alt: string }) {
-  const common = { alt, priority, fill: true, sizes: "100vw" } as const;
-  const { props: desktop } = getImageProps({ ...common, src: slide.desktop });
-  const { props: mobile } = getImageProps({ ...common, src: slide.mobile });
   return (
     <picture>
-      <source media={DESKTOP_MEDIA} srcSet={desktop.srcSet} sizes={desktop.sizes} />
-      {/* eslint-disable-next-line jsx-a11y/alt-text -- alt vem nas props do getImageProps */}
-      <img {...mobile} style={{ ...mobile.style, "--pos": slide.position ?? "80% 40%" } as CSSProperties} />
+      <source media={DESKTOP_MEDIA} srcSet={slide.desktop} />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={slide.mobile} alt={alt} fetchPriority={priority ? "high" : "auto"} style={{ "--pos": slide.position ?? "74% 30%" } as CSSProperties} />
     </picture>
   );
 }
