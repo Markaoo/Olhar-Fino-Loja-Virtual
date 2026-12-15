@@ -59,7 +59,17 @@ function toDetails(raw: unknown): ProductDetails | undefined {
     pairsWith: d.pairsWith,
     conveys: { word: conveys.word, text: conveys.text },
     brand: typeof d.brand === "string" && d.brand ? d.brand : undefined,
+    features: toFeatures(d.features),
   };
+}
+
+function toFeatures(raw: unknown): ProductDetails["features"] {
+  if (!Array.isArray(raw)) return undefined;
+  const list = raw
+    .map((f) => (f && typeof f === "object" ? (f as Row) : {}))
+    .filter((f) => typeof f.title === "string" && f.title && typeof f.text === "string" && f.text)
+    .map((f) => ({ title: f.title as string, text: f.text as string }));
+  return list.length ? list : undefined;
 }
 
 function toMeasurements(raw: unknown): Product["measurements"] {

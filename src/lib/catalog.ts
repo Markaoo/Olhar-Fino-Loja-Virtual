@@ -53,7 +53,30 @@ export interface ProductDetails {
   conveys: { word: string; text: string };
   /** Marca, quando a armação é de marca. */
   brand?: string;
+  /** Detalhes próprios desta armação (os cartões em volta da foto). Só o que se vê na peça. */
+  features?: { title: string; text: string }[];
 }
+
+export const SHAPE_LABEL: Record<FrameShape, string> = {
+  gatinho: "Gatinho",
+  quadrado: "Quadrado",
+  retangular: "Retangular",
+  redondo: "Redondo",
+  oval: "Oval",
+};
+
+export const MATERIAL_LABEL: Record<Material, string> = {
+  acetato: "Acetato",
+  nylon: "Nylon",
+  metal: "Metal",
+  misto: "Metal e acetato",
+};
+
+export const AUDIENCE_LABEL: Record<Audience, string> = {
+  feminino: "Feminino",
+  masculino: "Masculino",
+  unissex: "Unissex",
+};
 
 export interface Product {
   slug: string;
@@ -121,6 +144,15 @@ export const localProducts: Product[] = [
     measurements: { lens: 53, bridge: 16, temple: 140 },
     description: "Meio aro com a parte de cima em preto e ponte dourada com plaquetas. Leve, elegante e discreto.",
     variants: [{ id: "lapa-preto-dourado", colorName: "Preto com dourado", swatch: "#1F1B1A", swatchStyle: "linear-gradient(180deg, #1F1B1A 0 52%, #C9A45C 52%)", availability: "disponivel", images: img("lapa-foto-1", "lapa-foto-2", "lapa-foto-3"), spin: img("lapa-foto-1", "lapa-foto-2", "lapa-foto-3", "lapa-giro-5", "lapa-giro-4") }],
+    details: {
+      conveys: { word: "Elegância", text: "Meio aro e ponte dourada: sofisticação discreta." },
+      occasions: ["Trabalho", "Reuniões", "Jantar"],
+      pairsWith: "Preto, branco, alfaiataria e joias douradas.",
+      features: [
+        { title: "Meio aro", text: "Preto só em cima: a lente fica livre embaixo." },
+        { title: "Ponte dourada", text: "Brilho discreto no centro, com plaquetas que se ajustam ao nariz." },
+      ],
+    },
   }),
   p({
     slug: "sumare-degrade-verde-rosa",
@@ -197,6 +229,15 @@ export const localProducts: Product[] = [
     measurements: null,
     description: "Gatinho em verde esmeralda, com hastes de metal trabalhado. Um verde fechado e sofisticado.",
     variants: [{ id: "pompeia-verde", colorName: "Verde esmeralda", swatch: "#1D4A3A", availability: "disponivel", images: img("pompeia-foto-1", "pompeia-foto-2", "pompeia-foto-3"), spin: img("pompeia-foto-1", "pompeia-foto-2", "pompeia-foto-3", "pompeia-giro-5", "pompeia-giro-4") }],
+    details: {
+      conveys: { word: "Autenticidade", text: "Verde esmeralda: cor para quem tem estilo próprio." },
+      occasions: ["Criativo", "Eventos", "Passeio"],
+      pairsWith: "Branco, dourado, nude e jeans.",
+      features: [
+        { title: "Verde esmeralda", text: "Um verde fechado e sofisticado." },
+        { title: "Metal trabalhado", text: "As hastes têm um detalhe em metal que aparece de perfil." },
+      ],
+    },
   }),
   p({
     slug: "vila-gatinho-azul-marinho",
