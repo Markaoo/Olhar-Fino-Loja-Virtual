@@ -46,8 +46,8 @@ const HERO_SLIDES: HeroSlide[] = [
   },
 ];
 const categories: { label: string; href: string; photos: string[] }[] = [
-  { label: "Óculos de grau", href: "/catalogo?categoria=grau", photos: ["/campanha/lia-mobile-hd.webp", "/campanha/retrato-parque.webp"] },
-  { label: "Óculos de sol", href: "/catalogo?categoria=sol", photos: ["/campanha/retrato-aviador.webp", "/campanha/retrato-gatinho-sol.webp"] },
+  { label: "Óculos de grau", href: "/catalogo?categoria=grau", photos: ["/campanha/cat-grau-hd.webp", "/campanha/cat-parque-hd.webp"] },
+  { label: "Óculos de sol", href: "/catalogo?categoria=sol", photos: ["/campanha/cat-sol-hd.webp", "/campanha/cat-gatinho-hd.webp"] },
 ];
 
 const styleLooks = [
@@ -102,7 +102,7 @@ export default async function HomePage() {
                 <Link href={c.href} className={styles.category}>
                   <span className={styles.categoryPhoto}>
                     {photos.length ? (
-                      photos.map((src) => <Image key={src} src={src} alt="" fill sizes="(max-width: 899px) 50vw, 580px" />)
+                      photos.map((src) => <Image key={src} src={src} alt="" fill unoptimized />)
                     ) : (
                       <FrameOutline shape="quadrado" className={styles.categoryOutline} />
                     )}
