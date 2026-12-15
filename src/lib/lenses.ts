@@ -1,8 +1,8 @@
 /*
- * OPÇÕES DE LENTE (DEMONSTRAÇÃO)
- * A estrutura segue o fluxo combinado com o dono. Os PREÇOS, faixas de grau
- * e prazos são provisórios e precisam ser trocados pelos valores da loja
- * antes de vender. O servidor deve recalcular tudo no checkout real.
+ * OPÇÕES DE LENTE
+ * A estrutura segue o fluxo combinado com o dono. Lentes de grau, tratamentos e
+ * multifocal com preços confirmados pelo dono em 15/12/2026; faixas de grau e
+ * prazos seguem como referência. O servidor recalcula tudo no checkout.
  */
 
 export type LensUse = "grau" | "sem-grau" | "leitura" | "armacao";
@@ -16,6 +16,8 @@ export interface Option {
   /** Prazo de produção em dias úteis. */
   days: [number, number];
   badge?: string;
+  /** A lente já inclui o tratamento (antirreflexo ou luz azul sem custo). */
+  includesTreatment?: boolean;
 }
 
 export const useOptions: { id: LensUse; title: string; subtitle: string; badge?: string }[] = [
@@ -25,33 +27,63 @@ export const useOptions: { id: LensUse; title: string; subtitle: string; badge?:
   { id: "armacao", title: "Somente a armação", subtitle: "Sem lentes. Você pode colocar depois" },
 ];
 
+/*
+ * Lentes de visão simples em três níveis (preços do dono, 15/12/2026):
+ * Basic R$ 149,99 + tratamento; Plus (fina) R$ 349 + tratamento;
+ * Premium (superfina) R$ 599 com tratamento incluso. Multifocal mantém o preço
+ * e também inclui o tratamento.
+ */
 export const prescriptionLenses: Option[] = [
   {
-    id: "mono-fina",
-    title: "Visão simples · fina",
-    subtitle: "Monofocal para grau leve",
-    bullets: ["Grau entre +3,00 e −3,00", "Proteção UV e antirrisco"],
-    priceCents: 15990,
+    id: "lente-basic",
+    title: "Basic",
+    subtitle: "Resina comum, a opção mais em conta",
+    bullets: ["Boa para grau leve, até 2,00", "Em grau mais alto a lente fica grossa e pesada", "Tratamento escolhido à parte"],
+    priceCents: 14999,
+    days: [5, 7],
+  },
+  {
+    id: "lente-plus",
+    title: "Plus · fina",
+    subtitle: "Mais fina e leve que a Basic",
+    bullets: ["Indicada para grau de 2,00 a 4,00", "Fica bem mais discreta na armação", "Tratamento escolhido à parte"],
+    priceCents: 34900,
     days: [5, 7],
     badge: "Mais escolhida",
   },
   {
-    id: "mono-superfina",
-    title: "Visão simples · superfina",
-    subtitle: "Monofocal mais fina para grau moderado ou alto",
-    bullets: ["Grau entre +6,00 e −6,00", "Proteção UV e antirrisco"],
-    priceCents: 34990,
+    id: "lente-premium",
+    title: "Premium · superfina",
+    subtitle: "A mais fina de todas, para qualquer grau",
+    bullets: ["Ideal para grau acima de 4,00", "Lente leve e bonita mesmo em grau alto", "Tratamento incluso, sem custo"],
+    priceCents: 59900,
     days: [5, 7],
+    badge: "Tratamento grátis",
+    includesTreatment: true,
   },
   {
     id: "multifocal",
     title: "Multifocal",
     subtitle: "Longe, meia distância e perto na mesma lente",
-    bullets: ["Para vista cansada (receita com adição)", "Comum a partir dos 40 anos"],
+    bullets: ["Para vista cansada (receita com adição)", "Comum a partir dos 40 anos", "Tratamento incluso, sem custo"],
     priceCents: 69990,
     days: [6, 8],
+    includesTreatment: true,
   },
 ];
+
+/*
+ * Nas lentes com tratamento incluso, o antirreflexo e o filtro de luz azul
+ * saem de graça; o fotossensível paga só a diferença para o filtro de luz azul.
+ */
+const INCLUDED_TREATMENT = "luz-azul";
+
+/** Preço do tratamento para a lente escolhida (zero quando já vem incluso). */
+export function treatmentPrice(lensId: string | undefined, treatment: Option): number {
+  if (!findOption(lensId)?.includesTreatment) return treatment.priceCents;
+  const included = findOption(INCLUDED_TREATMENT)?.priceCents ?? 0;
+  return Math.max(0, treatment.priceCents - included);
+}
 
 /** Campo de visão do multifocal: valor somado ao multifocal base. */
 export const multifocalFields: Option[] = [
@@ -215,7 +247,11 @@ export function lensLines(config: LensConfig): { label: string; priceCents: numb
       const field = findOption(config.fieldId);
       if (lens?.id === "multifocal" && field) lines.push({ label: field.title, priceCents: field.priceCents });
       const t = findOption(config.treatmentId);
-      if (t) lines.push({ label: t.title, priceCents: t.priceCents });
+      if (t) {
+        const price = treatmentPrice(lens?.id, t);
+        const included = lens?.includesTreatment && price < t.priceCents;
+        lines.push({ label: included && !price ? `${t.title} (incluso)` : t.title, priceCents: price });
+      }
       return lines;
     }
   }

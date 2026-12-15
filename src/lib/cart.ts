@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { useCatalog } from "@/components/CatalogProvider";
-import { resolveItem, type CartItem, type ResolvedItem } from "./pricing";
+import { applyFramePromo, resolveItem, type CartItem, type ResolvedItem } from "./pricing";
 
 export type { CartItem, ResolvedItem } from "./pricing";
 
@@ -71,7 +71,7 @@ export function clearCart(): void {
 export function useCart() {
   const items = useSyncExternalStore(subscribe, read, () => EMPTY);
   const catalog = useCatalog();
-  const resolved = items.map((item) => resolveItem(item, catalog)).filter((i): i is ResolvedItem => i !== null);
+  const resolved = applyFramePromo(items.map((item) => resolveItem(item, catalog)).filter((i): i is ResolvedItem => i !== null));
   const subtotalCents = resolved.reduce((sum, i) => sum + i.totalCents, 0);
   return { items: resolved, subtotalCents };
 }

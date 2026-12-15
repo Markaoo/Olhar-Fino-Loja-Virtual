@@ -39,6 +39,13 @@ const assets: Record<string, Omit<TryOnAsset, "src">> = {
   "oceano-retangular-marinho": { width: 900, height: 281, lenses: [{ x: 229.2, y: 142.0 }, { x: 662.9, y: 143.4 }] },
   "lua-redondo-metal": { width: 900, height: 318, lenses: [{ x: 222.4, y: 152.3 }, { x: 670.8, y: 154.5 }] },
   "seda-quadrado-grafite": { width: 900, height: 301, lenses: [{ x: 214.6, y: 154.3 }, { x: 629.4, y: 155.0 }] },
+  // Recortes de 15/12/2026 (recortar + limpar + lapidar_provador.py). As outras armações
+  // de grau ainda não entraram: a foto de frente tem reflexo ou sombra que o recorte
+  // automático não separa da lente. Precisam de uma foto de frente em fundo liso.
+  "celeste-quadrado-azul": { width: 835, height: 295, lenses: [{ x: 202.9, y: 151.6 }, { x: 613.0, y: 153.4 }] },
+  "magnolia-quadrado-preto": { width: 897, height: 353, lenses: [{ x: 218.4, y: 185.2 }, { x: 668.5, y: 186.1 }] },
+  "onix-gatinho-preto": { width: 787, height: 268, lenses: [{ x: 204.8, y: 136.6 }, { x: 587.7, y: 136.2 }] },
+  "lume-redondo-degrade": { width: 854, height: 280, lenses: [{ x: 227.8, y: 143.3 }, { x: 638.6, y: 142.7 }] },
 };
 
 /** Medida padrão quando a armação ainda não teve a gravação da haste conferida. */
