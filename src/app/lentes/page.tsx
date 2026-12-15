@@ -23,8 +23,8 @@ const sections = [
 
 const faq = [
   {
-    q: "Lente fina e superfina: qual a diferença?",
-    a: "As duas corrigem o mesmo grau. A superfina usa um material com índice de refração maior, que desvia mais a luz, então precisa de menos espessura. Faz mais diferença em graus a partir de 3,00.",
+    q: "Basic, Plus ou Premium: qual a diferença?",
+    a: "As três corrigem o mesmo grau. Muda o material: quanto maior o índice de refração, mais a lente desvia a luz e menos espessura precisa. A Basic é a resina comum; a Plus é fina; a Premium é a superfina e já vem com tratamento. A diferença aparece mais a partir de 2,00 a 3,00 de grau.",
   },
   {
     q: "Quanto tempo leva para acostumar com o multifocal?",
@@ -78,13 +78,13 @@ export default function LensGuidePage() {
             </p>
             <ul className={styles.facts}>
               <li>
-                <strong>Até 3,00:</strong> a lente fina resolve bem.
+                <strong>Basic (R$ 149,99):</strong> resina comum, boa até 2,00. Em grau alto fica grossa e pesada.
               </li>
               <li>
-                <strong>De 3,00 a 6,00:</strong> a superfina faz diferença visível.
+                <strong>Plus · fina (R$ 349):</strong> indicada de 2,00 a 4,00, bem mais discreta.
               </li>
               <li>
-                <strong>Acima de 6,00:</strong> fale com a equipe para indicar a melhor opção.
+                <strong>Premium · superfina (R$ 599):</strong> a mais fina de todas, com tratamento incluso.
               </li>
             </ul>
           </div>
