@@ -134,6 +134,15 @@ O provador virtual ficou para o fim (decisão do dono em 05/12/2026). Nova ordem
 - **Limites conhecidos:** a armação é uma imagem plana (não acompanha bem rosto muito virado nem mostra as hastes); o tamanho é aproximado e a página diz isso. Não se deduz receita nem medida óptica pelo provador.
 - **Falta validar:** câmera em Android e iPhone (Safari) pelo endereço HTTPS; no computador foi validado só com fotos.
 
+## Lote de armações, giro 360° e provador (14/12/2026)
+
+- **Armações novas:** 33 armações das fotos do dono (IMG_2596–2827) cadastradas em `store.products`/`store.product_variants` (sort 120 a 440, `demo = true`, preços de demonstração na faixa das que já existiam). Nomes suaves de uma palavra (Bruma, Âmbar, Lírio…). Marca no campo `details.brand` quando a etiqueta mostra (D'Lucca, EMS, Bulget). Repetidas das já publicadas (Sumaré, Pinheiros, Lapa, Pompeia, Aurora, Jundiaí, Anastácio) não viraram produto: as fotos novas delas foram só para o giro.
+- **Fora do site por ora:** as armações com etiqueta "Ray-Ban" (ISA3346) e "Ana Hickmann" (ISA1306). A referência ISA é a mesma série das armações sem marca do fornecedor, não um código dessas marcas; só publicar com marca se o dono confirmar que são originais (nota de distribuidor autorizado).
+- **Fotos:** tratadas por `scripts/tratar_fotos.py` (sem IA: fundo uniformizado por flat-field, contraste suave e nitidez leve; corte quadrado 1000 px). Ficam em `public/produtos/` (o painel do Supabase pedia login). Na página do produto entram só frente, diagonal e laterais; a foto de trás é só do giro.
+- **Giro 360°:** `store.product_variants.spin` (frente, diagonal, lado, por dentro, outro lado) e `src/components/Spin360.tsx`, no lugar da foto fixa da seção de destaques. Arrastar gira (a largura toda = uma volta), setas e teclado também; dá uma volta sozinho ao aparecer, salvo `prefers-reduced-motion`.
+- **Personalidade:** `store.products.details` (`occasions`, `pairsWith`, `conveys {word, text}`, `brand`), mostrada abaixo do giro.
+- **Provador:** escala pela mediana de três medidas (íris, distância entre pupilas, largura do rosto); suavização que segura firme parado e acompanha rápido em movimento; frente com sombra suave e um pouco mais de contraste; hastes que afinam até a orelha (pontos 234/454 do rosto), com contorno e brilho, somem atrás da orelha; a armação desce se a borda de cima passar da sobrancelha. Entraram 13 armações novas e a Pompeia; Perdizes, Sumaré, Barão, Anastácio e Pinheiros perderam a faixa da sombra da prateleira. Testado no computador com fotos de frente; câmera no celular ainda falta.
+
 ## Domínio
 
 Ainda não há. Por enquanto vale o endereço `*.vercel.app`.
