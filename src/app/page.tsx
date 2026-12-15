@@ -33,15 +33,15 @@ const lensTypes = [
  */
 const HERO_SLIDES: HeroSlide[] = [
   {
-    desktop: "/campanha/estojo-tartaruga.webp",
-    mobile: "/campanha/estojo-tartaruga.webp",
+    desktop: "/campanha/estojo-oval-otico.webp",
+    mobile: "/campanha/estojo-oval-otico.webp",
     alt: "Mãos segurando óculos ovais tartaruga e estojo vinho da Óticas Olhar Fino",
     position: "50% 56%",
   },
   {
-    desktop: "/campanha/estojo-solar.webp",
-    mobile: "/campanha/estojo-solar.webp",
-    alt: "Mãos segurando óculos de sol geométricos e estojo vinho da Óticas Olhar Fino",
+    desktop: "/campanha/estojo-geometrico-otico.webp",
+    mobile: "/campanha/estojo-geometrico-otico.webp",
+    alt: "Mãos segurando óculos geométricos com lentes transparentes e estojo vinho da Óticas Olhar Fino",
     position: "50% 56%",
   },
 ];
