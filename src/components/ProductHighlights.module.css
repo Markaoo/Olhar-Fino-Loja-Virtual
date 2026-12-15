@@ -214,10 +214,27 @@
     width: min(400px, 52%);
     transform: translate(-50%, -50%);
   }
-  .photoSpin {
-    z-index: 1;
-    top: 47%;
-    width: min(380px, 48%);
+  /* Com giro 360°: nada flutua por cima dele; cartões em grade abaixo */
+  .stageSpin {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 1.5rem;
+    padding: 2.5rem 2rem;
+  }
+  .stageSpin .photo {
+    position: static;
+    transform: none;
+    width: min(380px, 80%);
+  }
+  .stageSpin .cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    max-width: 560px;
+  }
+  .stageSpin .card {
+    position: static;
+    width: auto;
   }
   .persona {
     grid-column: 1 / -1;
@@ -245,5 +262,20 @@
   .card[data-pos="3"] {
     bottom: 6%;
     right: 5%;
+  }
+}
+
+/* Telas largas: giro de um lado, cartões empilhados do outro */
+@media (min-width: 1320px) {
+  .stageSpin {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: center;
+  }
+  .stageSpin .photo {
+    width: 100%;
+    max-width: 400px;
+  }
+  .stageSpin .cards {
+    grid-template-columns: 1fr;
   }
 }

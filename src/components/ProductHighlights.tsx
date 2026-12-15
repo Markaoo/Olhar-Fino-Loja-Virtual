@@ -94,7 +94,7 @@ export function ProductHighlights({ product }: { product: Product }) {
         </div>
       </div>
 
-      <div className={styles.stage}>
+      <div className={`${styles.stage} ${spin.length ? styles.stageSpin : ""}`}>
         <div className={`${styles.photo} ${spin.length ? styles.photoSpin : ""}`}>
           {spin.length ? (
             <Spin360 colors={spin} alt={`${product.name} em 360 graus`} />
