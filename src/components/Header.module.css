@@ -2,13 +2,15 @@
   position: sticky;
   top: 0;
   z-index: 50;
-  background: color-mix(in srgb, var(--marfim) 92%, transparent);
-  backdrop-filter: saturate(140%) blur(10px);
-  border-bottom: 1px solid var(--areia);
+  /* Translúcido: a foto da abertura e a página aparecem por trás, desfocadas. */
+  background: color-mix(in srgb, var(--marfim) 68%, transparent);
+  -webkit-backdrop-filter: saturate(150%) blur(14px);
+  backdrop-filter: saturate(150%) blur(14px);
+  border-bottom: 1px solid color-mix(in srgb, var(--areia) 60%, transparent);
   transition: box-shadow 0.35s ease, background-color 0.35s ease, border-color 0.35s ease;
 }
 .header[data-scrolled="true"] {
-  background: color-mix(in srgb, var(--marfim) 86%, transparent);
+  background: color-mix(in srgb, var(--marfim) 74%, transparent);
   border-bottom-color: transparent;
   box-shadow: 0 1px 0 rgb(41 37 36 / 6%), 0 10px 30px -18px rgb(41 37 36 / 35%);
 }
