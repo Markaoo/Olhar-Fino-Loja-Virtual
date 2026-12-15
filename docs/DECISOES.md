@@ -166,3 +166,13 @@ Ainda não há. Por enquanto vale o endereço `*.vercel.app`.
 - Cabeçalhos novos: HSTS e uma CSP enxuta (sem plugins, sem iframe de terceiros, formulários só para o próprio site).
 - Pendente no Supabase (sistema interno): ligar "Leaked password protection" em Auth.
 - Provador: a pose da cabeça agora sai em 3D dos pontos do rosto (eixos dos olhos e testa-queixo). A frente gira para os lados e para cima/baixo, e a haste do lado virado para a câmera aparece ao virar o rosto, na cor das pontas da armação. Testado com fotos de perfil da campanha; câmera de celular ainda a testar.
+
+## 15/12/2026: lentes em 3 níveis, preços das armações, promoção e provador no celular
+
+Backup do site antes destas mudanças: branch `backup-2026-12-15` (main em 639cd86). Os preços anteriores das armações estão em `scripts/sql/precos-2026-12-15.sql`, com o SQL para voltar.
+
+- **Lentes (decisão do dono):** Basic R$ 149,99 (resina comum; grossa em grau alto) + tratamento; Plus · fina R$ 349 + tratamento; Premium · superfina R$ 599 com tratamento incluso; multifocais com o preço de antes e tratamento incluso. "Tratamento incluso" = antirreflexo ou luz azul sem custo; o fotossensível paga a diferença (`treatmentPrice` em `src/lib/lenses.ts`). As opções mono-fina e mono-superfina saíram: carrinho antigo com elas precisa ser refeito.
+- **Armações:** grau a R$ 149; sol de marca R$ 349 e sem marca R$ 149 (Supabase, `demo = false`). Promoção: com duas ou mais armações de R$ 149 no pedido, cada uma sai por R$ 99 (`applyFramePromo` em `src/lib/pricing.ts`, aplicada no carrinho e de novo no servidor em `/api/checkout`). Carrinho e checkout avisam e oferecem a segunda armação (`FramePromo`).
+- **Abertura da home:** duas fotos, cada uma com versão larga (computador) e 4:5 (celular), por `<picture>`; fotos do dono como retratos de óculos de grau (`scripts/campanha.py`, lote 2).
+- **Provador no celular:** o quadro da câmera passou a ser desenhado no mesmo canvas da armação. No iPhone o `<video>` exibido à parte ficava com outro tamanho e a armação aparecia fora do rosto. O vídeo fica invisível (não `display:none`, que pausa a câmera no iOS).
+- **Recortes:** `scripts/lapidar_provador.py` tira a linha da prateleira e as sombras finas embaixo do aro, sem mudar o tamanho (as âncoras continuam valendo). Entraram Celeste, Magnólia, Ônix e Lume. Aurora, Avelã, Brisa, Cedro, Cetim, Dália, Horizonte, Íris, Lapa, Névoa, Pétala, Prisma, Sereno e Vila ficaram de fora: o reflexo ou a sombra na foto não se separa da lente. Precisam de uma foto de frente em fundo liso e luz difusa.
