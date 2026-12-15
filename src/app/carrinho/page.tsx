@@ -3,6 +3,7 @@
 import { unavailable } from "@/lib/catalog";
 import Link from "next/link";
 import { CartLine } from "@/components/CartLine";
+import { FramePromo } from "@/components/FramePromo";
 import { ProductCard } from "@/components/ProductCard";
 import { useCatalog } from "@/components/CatalogProvider";
 import { removeFromCart, useCart } from "@/lib/cart";
@@ -35,11 +36,14 @@ export default function CartPage() {
         </>
       ) : (
         <div className={styles.grid}>
+          <div>
+          <FramePromo items={items} />
           <ul className={styles.list}>
             {items.map((item) => (
               <CartLine key={item.id} item={item} onRemove={() => removeFromCart(item.id)} />
             ))}
           </ul>
+          </div>
           <aside className={styles.summary} aria-label="Resumo">
             <div className={styles.row}>
               <span>Subtotal</span>
