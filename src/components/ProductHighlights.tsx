@@ -94,13 +94,9 @@ export function ProductHighlights({ product }: { product: Product }) {
         </div>
       </div>
 
-      <div className={`${styles.stage} ${spin.length ? styles.stageSpin : ""}`}>
-        <div className={`${styles.photo} ${spin.length ? styles.photoSpin : ""}`}>
-          {spin.length ? (
-            <Spin360 colors={spin} alt={`${product.name} em 360 graus`} />
-          ) : (
-            <ProductPhoto src={variant.images[1] ?? variant.images[0]} alt={`${product.name}, ${variant.colorName}`} shape={product.shape} color={variant.swatch} sizes="(max-width: 900px) 80vw, 420px" />
-          )}
+      <div className={styles.stage}>
+        <div className={styles.photo}>
+          <ProductPhoto src={variant.images[1] ?? variant.images[0]} alt={`${product.name}, ${variant.colorName}`} shape={product.shape} color={variant.swatch} sizes="(max-width: 900px) 80vw, 420px" />
         </div>
         <ul className={styles.cards}>
           {cards.map((card, i) => (
@@ -116,6 +112,38 @@ export function ProductHighlights({ product }: { product: Product }) {
           ))}
         </ul>
       </div>
+
+      {spin.length > 0 && (
+        <div className={styles.spinBlock}>
+          <div className={styles.spinInner}>
+            <Spin360 colors={spin} alt={`${product.name} em 360 graus`} measurements={product.measurements}>
+              <div className={styles.spinHead}>
+                <p className={styles.spinEyebrow}>Gire a armação</p>
+                <h3 className={styles.spinTitle}>
+                  {product.name} <em>em 360°</em>
+                </h3>
+                <p className={styles.spinText}>Fotos reais, tiradas em volta da armação na nossa loja. Arraste, use as setas ou toque duas vezes para ver de perto.</p>
+              </div>
+              {product.measurements && (
+                <dl className={styles.measures}>
+                  <div>
+                    <dt>Lente</dt>
+                    <dd>{product.measurements.lens} mm</dd>
+                  </div>
+                  <div>
+                    <dt>Ponte</dt>
+                    <dd>{product.measurements.bridge} mm</dd>
+                  </div>
+                  <div>
+                    <dt>Haste</dt>
+                    <dd>{product.measurements.temple} mm</dd>
+                  </div>
+                </dl>
+              )}
+            </Spin360>
+          </div>
+        </div>
+      )}
 
       {details && (
         <div className={styles.persona} aria-labelledby="personalidade">
