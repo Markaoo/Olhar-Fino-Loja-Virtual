@@ -10,11 +10,11 @@ import styles from "./LensGuide.module.css";
  * depende da armação, do centro óptico e da receita completa.
  */
 
+// Ilustração das três lentes da loja (Basic, Plus e Premium), com índices típicos de cada nível.
 const INDICES = [
-  { n: 1.5, name: "Padrão", center: 1.8 },
-  { n: 1.56, name: "Fina", center: 1.5 },
-  { n: 1.67, name: "Superfina", center: 1.3 },
-  { n: 1.74, name: "Ultrafina", center: 1.2 },
+  { n: 1.5, name: "Basic", center: 1.8 },
+  { n: 1.6, name: "Plus · fina", center: 1.4 },
+  { n: 1.67, name: "Premium · superfina", center: 1.3 },
 ];
 const HALF_WIDTH = 26; // lente de ~52 mm
 const MIN_EDGE = 1;
@@ -29,9 +29,9 @@ const fmtPower = (p: number) => (p > 0 ? "+" : p < 0 ? "−" : "") + Math.abs(p)
 
 function suggestion(power: number) {
   const a = Math.abs(power);
-  if (a <= 3) return { label: "Para esse grau, a lente fina já resolve bem.", best: 1.56 };
-  if (a <= 6) return { label: "Para esse grau, a superfina deixa a lente bem mais fina e leve.", best: 1.67 };
-  return { label: "Grau alto: fale com a equipe para indicar a lente mais fina possível.", best: 1.74 };
+  if (a <= 2) return { label: "Para esse grau, a Basic já resolve bem.", best: 1.5 };
+  if (a <= 4) return { label: "Para esse grau, a Plus deixa a lente bem mais fina e discreta.", best: 1.6 };
+  return { label: "Grau mais alto: a Premium é a mais fina e já vem com tratamento.", best: 1.67 };
 }
 
 /** Corte da lente: bordas com meia-espessura e, centro com m. Serve para lente negativa e positiva. */
