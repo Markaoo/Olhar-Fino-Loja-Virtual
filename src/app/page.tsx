@@ -3,7 +3,8 @@ import Image from "next/image";
 import { FrameOutline } from "@/components/FramePlaceholder";
 import { ProductCard } from "@/components/ProductCard";
 import { TrustStrip } from "@/components/TrustStrip";
-import { FRAME_SHAPES, type Category, type FrameShape, type Product } from "@/lib/catalog";
+import { HeroCampaign, type HeroSlide } from "@/components/HeroCampaign";
+import { FRAME_SHAPES, type FrameShape } from "@/lib/catalog";
 import { getCatalog } from "@/lib/catalog-server";
 import { store, whatsappLink } from "@/lib/store";
 import { getTryOnAsset, hasTryOn } from "@/lib/tryon";
@@ -26,24 +27,27 @@ const lensTypes = [
 ];
 
 /*
- * Fotos de modelo saíram em 15/12/2026, a pedido do dono (novas fotos a caminho).
- * Enquanto isso a home só mostra armações reais: a da faixa de abertura é um
- * recorte do provador e as categorias usam a foto dos próprios produtos.
+ * Fotos de campanha (15/12/2026, enviadas pelo dono): servem de ambiente na
+ * abertura, nas categorias e na faixa de estilos. Não são foto de produto:
+ * as páginas de produto continuam só com fotos reais das armações.
  */
-const categories: { label: string; href: string; category: Category }[] = [
-  { label: "Óculos de grau", href: "/catalogo?categoria=grau", category: "grau" },
-  { label: "Óculos de sol", href: "/catalogo?categoria=sol", category: "sol" },
+const HERO_SLIDES: HeroSlide[] = [
+  { src: "/campanha/abertura-gatinho-verde.webp", alt: "Mulher de cabelo cacheado usando óculos de grau gatinho verde, sobre fundo vinho", position: "78% 30%" },
+  { src: "/campanha/abertura-jardim.webp", alt: "Mulher sorrindo com óculos de grau translúcido claro, num jardim", position: "75% 30%" },
+  { src: "/campanha/abertura-aviador-mar.webp", alt: "Homem de barba com óculos de sol aviador dourado, de frente para o mar", position: "80% 35%" },
+  { src: "/campanha/abertura-gatinho-sol.webp", alt: "Mulher com óculos de sol gatinho preto, cabelo ao vento, contra uma parede de pedra", position: "72% 30%" },
 ];
 
-/** Até duas fotos de produtos da categoria (a segunda aparece ao passar o mouse). */
-function categoryPhotos(catalog: Product[], category: Category): string[] {
-  const photos = catalog.filter((p) => p.category === category).map((p) => p.variants[0]?.images[0]).filter((src): src is string => Boolean(src));
-  const local = photos.filter((src) => src.startsWith("/"));
-  return (local.length >= 2 ? local : photos).slice(0, 2);
-}
+const categories: { label: string; href: string; photos: string[] }[] = [
+  { label: "Óculos de grau", href: "/catalogo?categoria=grau", photos: ["/campanha/retrato-gatinho-verde.webp"] },
+  { label: "Óculos de sol", href: "/catalogo?categoria=sol", photos: ["/campanha/retrato-aviador.webp", "/campanha/retrato-gatinho-sol.webp"] },
+];
 
-const HERO_FRAMES = ["bossa-browline", "oceano-retangular-marinho", "seda-quadrado-grafite"];
-
+const styleLooks = [
+  { src: "/campanha/retrato-redondo-metal.webp", title: "Redondo em metal", text: "Fino, leve e com ar intelectual.", href: "/catalogo?formato=redondo" },
+  { src: "/campanha/retrato-degrade.webp", title: "Quadrado em degradê", text: "Firme em cima, leve embaixo.", href: "/catalogo?formato=quadrado" },
+  { src: "/campanha/retrato-tartaruga.webp", title: "Tartaruga", text: "O clássico que esquenta o rosto.", href: "/catalogo?q=tartaruga" },
+];
 const steps = [
   { title: "Escolha a armação", text: "Filtre por formato, material e estilo. Todas as fotos são das armações da loja." },
   { title: "Monte suas lentes", text: "Escolha o tipo, o campo de visão e o tratamento, com simulações para comparar." },
@@ -72,36 +76,10 @@ export default async function HomePage() {
   const shapes = FRAME_SHAPES.map((shape) => ({ shape, count: catalog.filter((p) => p.shape === shape).length })).filter((s) => s.count > 0);
   const tryOnProduct = catalog.find((p) => hasTryOn(p.slug));
   const tryOnArt = tryOnProduct ? getTryOnAsset(tryOnProduct.slug) : undefined;
-  const heroProduct = HERO_FRAMES.map((slug) => catalog.find((p) => p.slug === slug)).find((p): p is Product => Boolean(p)) ?? tryOnProduct;
-  const heroArt = heroProduct ? getTryOnAsset(heroProduct.slug) : undefined;
 
   return (
     <>
-      <section className={`tema-fixo ${styles.hero}`} aria-labelledby="campanha-titulo">
-        <h1 id="campanha-titulo" className="visually-hidden">
-          Óticas Olhar Fino: óculos de grau e de sol com lentes montadas pela nossa equipe
-        </h1>
-        <div className={`container ${styles.heroGrid}`}>
-          <div className={styles.heroText}>
-            <p className={styles.heroSlogan}>A elegância começa no olhar.</p>
-            <p className={styles.heroLead}>Armação, lentes com o seu grau e entrega em casa, com frete grátis.</p>
-            <div className={styles.heroButtons}>
-              <Link href="/catalogo" className={`btn ${styles.heroPrimary}`}>
-                Ver armações
-              </Link>
-              <Link href="/provador" className={`btn ${styles.heroGhost}`}>
-                Provar no rosto
-              </Link>
-            </div>
-          </div>
-          {heroProduct && heroArt && (
-            <Link href={`/produto/${heroProduct.slug}`} className={styles.heroFrame}>
-              <Image src={heroArt.src} alt={`Armação ${heroProduct.name}`} width={heroArt.width} height={heroArt.height} sizes="(max-width: 859px) 85vw, 560px" priority />
-              <span className={styles.heroFrameName}>{heroProduct.name}</span>
-            </Link>
-          )}
-        </div>
-      </section>
+      <HeroCampaign slides={HERO_SLIDES} />
 
       <TrustStrip />
 
@@ -111,15 +89,15 @@ export default async function HomePage() {
         </h2>
         <ul className={styles.categories} data-reveal-stagger>
           {categories.map((c) => {
-            const photos = categoryPhotos(catalog, c.category);
+            const photos = c.photos;
             return (
               <li key={c.href}>
                 <Link href={c.href} className={styles.category}>
                   <span className={styles.categoryPhoto}>
                     {photos.length ? (
-                      photos.map((src) => <Image key={src} src={src} alt="" fill sizes="(max-width: 1179px) 50vw, 580px" />)
+                      photos.map((src) => <Image key={src} src={src} alt="" fill sizes="(max-width: 899px) 50vw, 580px" />)
                     ) : (
-                      <FrameOutline shape={c.category === "sol" ? "oval" : "quadrado"} className={styles.categoryOutline} />
+                      <FrameOutline shape="quadrado" className={styles.categoryOutline} />
                     )}
                   </span>
                   <span className={styles.categoryLabel}>
@@ -135,6 +113,32 @@ export default async function HomePage() {
         </ul>
       </section>
 
+      <section className={styles.looksBand} aria-labelledby="estilos-titulo">
+        <div className="container section">
+          <div className={styles.sectionHead} data-reveal>
+            <div>
+              <span className="eyebrow">Inspiração</span>
+              <h2 id="estilos-titulo">Um óculos para cada estilo</h2>
+            </div>
+            <Link href="/catalogo" className="btn btn-outline">
+              Ver o catálogo
+            </Link>
+          </div>
+          <ul className={styles.looks} data-reveal-stagger>
+            {styleLooks.map((look) => (
+              <li key={look.src}>
+                <Link href={look.href} className={styles.look}>
+                  <Image src={look.src} alt="" fill sizes="(max-width: 699px) 80vw, 380px" />
+                  <span className={styles.lookText}>
+                    <strong>{look.title}</strong>
+                    <small>{look.text}</small>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
       {shapes.length > 1 && (
         <section className={`container ${styles.shapesSection}`} aria-labelledby="formatos">
           <div className={styles.sectionHead} data-reveal>

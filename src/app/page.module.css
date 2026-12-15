@@ -1,104 +1,4 @@
-/* Faixa de abertura sem foto de modelo: slogan, chamada e uma armação real.
-   Cores fixas (tema-fixo): a mesma no modo claro e no noturno. */
-.hero {
-  background: radial-gradient(120% 120% at 80% 40%, #3a1622 0%, #24100f 55%, #1a0b0e 100%);
-  color: var(--marfim);
-  overflow: hidden;
-}
-.heroGrid {
-  display: grid;
-  gap: 2rem;
-  align-items: center;
-  padding-block: clamp(2.75rem, 7vw, 5.5rem);
-}
-.heroText {
-  display: grid;
-  gap: 1.1rem;
-  max-width: 30rem;
-}
-.heroSlogan {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 500;
-  font-size: clamp(2.3rem, 5vw, 3.8rem);
-  line-height: 1.05;
-  color: var(--marfim);
-}
-.heroLead {
-  margin: 0;
-  color: var(--areia);
-  font-size: clamp(1rem, 1.4vw, 1.12rem);
-  line-height: 1.5;
-}
-.heroButtons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin-top: 0.4rem;
-}
-.heroPrimary {
-  background: #e2bc6e;
-  border-color: #e2bc6e;
-  color: #24100f;
-}
-.heroPrimary:hover {
-  background: #f0cf8a;
-  border-color: #f0cf8a;
-}
-.heroGhost {
-  border-color: rgb(247 243 237 / 55%);
-  color: var(--marfim);
-  background: transparent;
-}
-.heroGhost:hover {
-  background: var(--marfim);
-  color: #24100f;
-}
-.heroFrame {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 0.8rem;
-  padding: 8% 6% 6%;
-  border-radius: 28px;
-  background: radial-gradient(70% 60% at 50% 45%, #f4ede4 0%, #e3d6c6 100%);
-  box-shadow: 0 30px 80px rgb(0 0 0 / 35%);
-  text-decoration: none;
-  animation: hero-settle 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-.heroFrame img {
-  width: 100%;
-  height: auto;
-  filter: drop-shadow(0 14px 16px rgb(41 37 36 / 22%));
-}
-.heroFrameName {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 1.15rem;
-  color: #4a1f2d;
-}
-@keyframes hero-settle {
-  from {
-    opacity: 0.4;
-    translate: 0 12px;
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
-  }
-}
-@media (min-width: 860px) {
-  .heroGrid {
-    grid-template-columns: 1fr 1.1fr;
-    gap: 4rem;
-  }
-}
-@media (max-width: 599px) {
-  .heroButtons :global(.btn) {
-    flex: 1 1 0;
-  }
-}
+/* A abertura com fotos fica em src/components/HeroCampaign.module.css */
 
 /* Compre pelo formato */
 .shapesSection {
@@ -251,7 +151,7 @@
 }
 .categoryPhoto img {
   object-fit: cover;
-  object-position: center;
+  object-position: center 30%;
   transition: opacity 0.6s ease, transform 0.8s ease;
 }
 .categoryPhoto img + img {
@@ -293,7 +193,7 @@
     gap: 1.5rem;
   }
   .categoryPhoto {
-    aspect-ratio: 1 / 1;
+    aspect-ratio: 5 / 4;
   }
 }
 
@@ -471,5 +371,78 @@
   }
   .storeGrid {
     grid-template-columns: 1fr auto;
+  }
+}
+
+/* Inspiração: três retratos de campanha, cada um leva a um estilo do catálogo */
+.looksBand {
+  background: linear-gradient(180deg, var(--marfim) 0%, var(--branco) 100%);
+  border-block: 1px solid var(--areia-clara);
+}
+.looks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(240px, 78%);
+  gap: 0.9rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 0.5rem;
+}
+.looks > li {
+  scroll-snap-align: start;
+}
+.look {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 22px;
+  color: #fbf7f2;
+  text-decoration: none;
+  background: #2b1a17;
+}
+.look img {
+  object-fit: cover;
+  object-position: center 30%;
+  transition: transform 0.9s ease;
+}
+.look::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(20 8 11 / 0%) 52%, rgb(20 8 11 / 78%) 100%);
+}
+.look:hover img,
+.look:focus-visible img {
+  transform: scale(1.04);
+}
+.lookText {
+  position: absolute;
+  z-index: 1;
+  left: 1.3rem;
+  right: 1.3rem;
+  bottom: 1.2rem;
+  display: grid;
+  gap: 0.15rem;
+}
+.lookText strong {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 1.65rem;
+  line-height: 1.05;
+}
+.lookText small {
+  font-size: 0.9rem;
+  color: #eadfd2;
+}
+@media (min-width: 700px) {
+  .looks {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow: visible;
+    gap: 1.25rem;
   }
 }
