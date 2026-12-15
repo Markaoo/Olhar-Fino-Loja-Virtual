@@ -77,8 +77,9 @@ export async function POST(request: Request) {
       }
     }
   } catch (error) {
-    // Responde 200 mesmo assim para o Mercado Pago não reenviar sem parar; o erro fica no log.
+    // Solicita reentrega se a consulta ou gravação falhou.
     console.error("[webhook]", type, id, error instanceof Error ? error.message : error);
+    return NextResponse.json({ ok: false }, { status: 503 });
   }
   return NextResponse.json({ ok: true });
 }

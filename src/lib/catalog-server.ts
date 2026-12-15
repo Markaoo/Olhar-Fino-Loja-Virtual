@@ -13,14 +13,10 @@ import {
  * Catálogo lido do Supabase. SÓ PARA O SERVIDOR: usa a chave secreta.
  * Chama a função public.store_catalog() (liberada só para a chave secreta),
  * que devolve os produtos publicados com as variações.
- * O resultado fica em cache por 60 segundos: uma mudança no banco aparece no
- * site em até 1 minuto. Sem banco configurado, ou se ele falhar, vale a lista
- * local (localProducts), para a loja nunca ficar sem vitrine.
+ * A disponibilidade é consultada a cada acesso. Catálogo local só no desenvolvimento.
  */
-
-const REVALIDATE_SECONDS = 60;
 const BUCKET = "produtos";
-const AVAILABILITY: Availability[] = ["disponivel", "ultimas", "encomenda"];
+const AVAILABILITY: Availability[] = ["disponivel", "ultimas", "encomenda", "reservado", "esgotado"];
 
 type Row = Record<string, unknown>;
 
@@ -41,6 +37,7 @@ function toVariant(base: string, raw: Row): Variant | null {
     swatch: raw.swatch,
     swatchStyle: typeof raw.swatchStyle === "string" && raw.swatchStyle ? raw.swatchStyle : undefined,
     availability: isOneOf(AVAILABILITY, raw.availability) ? raw.availability : "encomenda",
+    framePath: images[0],
     images: images.map((path) => photoUrl(base, path)),
   };
 }
@@ -87,10 +84,9 @@ export async function getCatalog(): Promise<Product[]> {
   try {
     const headers: Record<string, string> = { apikey: key, Accept: "application/json" };
     if (key.startsWith("eyJ")) headers.Authorization = `Bearer ${key}`;
-    // Função "stable": o PostgREST aceita GET, e o Next guarda a resposta em cache.
     const res = await fetch(`${base}/rest/v1/rpc/store_catalog`, {
       headers,
-      next: { revalidate: REVALIDATE_SECONDS, tags: ["catalog"] },
+      cache: "no-store",
     });
     if (!res.ok) throw new Error(`Supabase ${res.status}`);
     const body: unknown = await res.json();
@@ -98,7 +94,7 @@ export async function getCatalog(): Promise<Product[]> {
     if (list.length === 0) throw new Error("catálogo vazio");
     return list;
   } catch (error) {
-    console.error("[catalogo] usando a lista local:", error instanceof Error ? error.message : error);
-    return localProducts;
+    console.error("[catalogo] indisponível:", error instanceof Error ? error.message : error);
+    return [];
   }
 }

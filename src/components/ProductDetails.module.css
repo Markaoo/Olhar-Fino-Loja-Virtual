@@ -168,3 +168,25 @@
   height: 22px;
 }
 
+
+.notice {
+  display: grid;
+  gap: .8rem;
+  flex: 1 0 100%;
+  background: var(--branco);
+  border: 1px solid var(--areia);
+  padding: 1rem;
+  border-radius: var(--radius);
+}
+.notice input {
+  display: block;
+  width: 100%;
+  padding: .75rem;
+  margin-top: .4rem;
+  border: 1px solid var(--areia);
+  border-radius: var(--radius-sm);
+  background: var(--marfim);
+  color: var(--grafite);
+  font: inherit;
+}
+.notice small { color: var(--grafite-suave); }

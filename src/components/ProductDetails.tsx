@@ -3,18 +3,19 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
-import { availabilityLabel, swatchBackground, type Product } from "@/lib/catalog";
+import { unavailable, availabilityLabel, swatchBackground, type Product } from "@/lib/catalog";
 import { addToCart } from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
 import { hasTryOn } from "@/lib/tryon";
 import { whatsappLink } from "@/lib/store";
+import { RestockForm } from "./RestockForm";
 import { LensFlow } from "./LensFlow";
 import { ProductPhoto } from "./ProductPhoto";
 import styles from "./ProductDetails.module.css";
 
 export function ProductDetails({ product }: { product: Product }) {
   const router = useRouter();
-  const [variantId, setVariantId] = useState(product.variants[0].id);
+  const [variantId, setVariantId] = useState((product.variants.find(v => !unavailable(v)) ?? product.variants[0]).id);
   const [flowOpen, setFlowOpen] = useState(false);
   const closeFlow = useCallback(() => setFlowOpen(false), []);
   const [photo, setPhoto] = useState(0);
@@ -80,10 +81,11 @@ export function ProductDetails({ product }: { product: Product }) {
                   onChange={() => {
                     setVariantId(v.id);
                     setPhoto(0);
+                    setFlowOpen(false);
                   }}
                 />
                 <span style={{ background: swatchBackground(v) }} aria-hidden="true" />
-                <span className="visually-hidden">{v.colorName}</span>
+                <span className="visually-hidden">{v.colorName} · {availabilityLabel[v.availability]}</span>
               </label>
             ))}
           </div>
@@ -92,7 +94,9 @@ export function ProductDetails({ product }: { product: Product }) {
         <p className={`availability availability-${variant.availability}`}>{availabilityLabel[variant.availability]}</p>
 
         <div className={styles.actions}>
-          {isSun ? (
+          {unavailable(variant) ? (
+            <RestockForm key={variant.id} variant={variant} />
+          ) : isSun ? (
             <button type="button" className={`btn btn-primary ${styles.buy}`} onClick={buySun}>
               Adicionar ao carrinho
             </button>
@@ -146,7 +150,7 @@ export function ProductDetails({ product }: { product: Product }) {
         {product.demo && <p className={styles.small}>Preço e disponibilidade de teste: o site ainda está em construção.</p>}
       </div>
 
-      {!isSun && <LensFlow product={product} variant={variant} open={flowOpen} onClose={closeFlow} />}
+      {!isSun && !unavailable(variant) && <LensFlow product={product} variant={variant} open={flowOpen} onClose={closeFlow} />}
     </div>
   );
 }

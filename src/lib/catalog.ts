@@ -5,7 +5,7 @@ import { normalize } from "./format";
  * Desde 07/12/2026 os produtos vêm do Supabase (store.products e
  * store.product_variants; fotos no bucket público "produtos"), lidos no servidor
  * por src/lib/catalog-server.ts. A lista deste arquivo (localProducts) é só a
- * RESERVA: vale quando o banco não está configurado (desenvolvimento) ou falha.
+ * RESERVA: vale quando o banco não está configurado (desenvolvimento).
  * Ao mudar um produto, mude no banco; aqui só se quiser a reserva igual.
  * Preços e disponibilidade ainda são de demonstração (coluna demo = true).
  */
@@ -22,7 +22,11 @@ export type Category = (typeof CATEGORIES)[number];
 export const AUDIENCES = ["feminino", "masculino", "unissex"] as const;
 export type Audience = (typeof AUDIENCES)[number];
 
-export type Availability = "disponivel" | "ultimas" | "encomenda";
+export type Availability = "disponivel" | "ultimas" | "encomenda" | "esgotado" | "reservado";
+
+export function unavailable(v: Variant) {
+  return v.availability === "esgotado" || v.availability === "reservado";
+}
 
 export interface Variant {
   id: string;
@@ -34,6 +38,7 @@ export interface Variant {
   availability: Availability;
   /** Fotos em /public, a primeira é a principal. */
   images: string[];
+  framePath?: string;
 }
 
 export interface Product {
@@ -58,6 +63,8 @@ export const availabilityLabel: Record<Availability, string> = {
   disponivel: "Disponível na loja",
   ultimas: "Últimas unidades",
   encomenda: "Sob encomenda",
+  reservado: "Reservado para pagamento",
+  esgotado: "Esgotado",
 };
 
 /**

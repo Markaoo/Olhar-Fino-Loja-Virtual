@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { availabilityLabel, swatchBackground, type Availability, type Product } from "@/lib/catalog";
+import { unavailable, availabilityLabel, swatchBackground, type Availability, type Product } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format";
 import { ProductPhoto } from "./ProductPhoto";
 import styles from "./ProductCard.module.css";
@@ -8,11 +8,12 @@ function bestAvailability(product: Product): Availability {
   const all = product.variants.map((v) => v.availability);
   if (all.includes("disponivel")) return "disponivel";
   if (all.includes("ultimas")) return "ultimas";
-  return "encomenda";
+  if (all.includes("encomenda")) return "encomenda";
+  return all.includes("reservado") ? "reservado" : "esgotado";
 }
 
 export function ProductCard({ product, priority = false }: { product: Product; priority?: boolean }) {
-  const first = product.variants[0];
+  const first = product.variants.find(v => !unavailable(v)) ?? product.variants[0];
   const availability = bestAvailability(product);
 
   return (
@@ -48,7 +49,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
               ))}
             </ul>
           </div>
-          <span className={`availability availability-${availability}`}>{availabilityLabel[availability]}</span>
+          <span className={`availability availability-${availability}`}>{availabilityLabel[availability]}{unavailable(first) && " · Avise-me quando chegar"}</span>
         </div>
       </Link>
     </article>

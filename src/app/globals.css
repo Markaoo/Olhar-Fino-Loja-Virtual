@@ -307,3 +307,6 @@ select {
 .availability-encomenda {
   color: var(--nogueira);
 }
+
+.availability-esgotado { color: var(--vinho); font-weight: 600; }
+.availability-reservado { color: var(--alerta); }

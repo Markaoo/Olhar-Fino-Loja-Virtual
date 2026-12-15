@@ -75,7 +75,7 @@ export async function createPixOrder(input: { ref: string; totalCents: number; e
       total_amount: money(input.totalCents),
       payer: { email: input.email, first_name: input.firstName },
       transactions: {
-        payments: [{ amount: money(input.totalCents), payment_method: { id: "pix", type: "bank_transfer" } }],
+        payments: [{ expiration_time: "PT30M", amount: money(input.totalCents), payment_method: { id: "pix", type: "bank_transfer" } }],
       },
     }),
   });
@@ -130,11 +130,14 @@ export async function createCardPreference(input: {
       items: input.items.map((i) => ({ id: i.id, title: i.title.slice(0, 250), quantity: 1, unit_price: Number(money(i.unitCents)), currency_id: "BRL" })),
       payer: input.payer,
       external_reference: input.ref,
+      expires: true,
+      expiration_date_from: new Date().toISOString(),
+      expiration_date_to: new Date(Date.now() + 30 * 60_000).toISOString(),
       back_urls: { success: back, pending: back, failure: back },
       // O retorno automático só é aceito com endereço https.
       ...(https ? { auto_return: "approved", notification_url: `${input.baseUrl}/api/webhooks/mercadopago` } : {}),
       statement_descriptor: "OLHARFINO",
-      payment_methods: { excluded_payment_types: [{ id: "ticket" }], installments: 12 },
+      payment_methods: { excluded_payment_types: [{ id: "ticket" }, { id: "bank_transfer" }], installments: 12 },
     }),
   });
   const url = pref.init_point ?? pref.sandbox_init_point;

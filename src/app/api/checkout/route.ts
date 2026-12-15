@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import sharp from "sharp";
-import { getProduct } from "@/lib/catalog";
+import { getProduct, unavailable } from "@/lib/catalog";
 import { getCatalog } from "@/lib/catalog-server";
 import { splitName, validateCustomer, type CheckoutRequest, type CheckoutResponse, type CustomerForm } from "@/lib/checkout";
 import { createCardPreference, createPixOrder, mercadoPagoConfigured } from "@/lib/mercadopago";
-import { attachProviderOrder, ordersDbConfigured, saveOnlineOrder } from "@/lib/orders-db";
+import { abortCheckout, attachProviderOrder, ordersDbConfigured, saveOnlineOrder } from "@/lib/orders-db";
 import { resolveItem, sanitizeConfig, type ResolvedItem } from "@/lib/pricing";
 import { allow } from "@/lib/rate-limit";
 
@@ -68,6 +68,8 @@ export async function POST(request: Request) {
     if (!config) return fail("Revise a escolha de lentes de um dos itens.");
     const resolved = resolveItem({ id: String(index), slug: product.slug, variantId: raw.variantId, config }, catalog);
     if (!resolved) return fail("Um dos produtos não está mais disponível.");
+    if (unavailable(resolved.variant)) return fail(`${product.name} está indisponível. Retire a peça do carrinho para continuar.`, 409);
+    if (items.some(i => i.variant.id === resolved.variant.id)) return fail("Cada armação é única. Mantenha apenas uma unidade no carrinho.", 409);
     items.push(resolved);
   }
   const totalCents = items.reduce((sum, i) => sum + i.totalCents, 0);
@@ -93,29 +95,28 @@ export async function POST(request: Request) {
     return NextResponse.json<CheckoutResponse>({ ok: true, ref, mode: "demo", payment, totalCents });
   }
 
-  // Com o banco configurado, o pedido é gravado ANTES de cobrar: se não gravar, não cobra.
-  if (ordersDbConfigured()) {
-    try {
-      await saveOnlineOrder({ ref, mode: "live", payment, delivery, customer, items, totalCents, photo });
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      console.error("[checkout] banco", ref, message);
-      if (message.includes("Muitos pedidos")) {
-        return fail("Já recebemos vários pedidos com estes dados agora há pouco. Fale com a gente pelo WhatsApp.", 429);
-      }
-      return fail("Não conseguimos registrar seu pedido agora. Tente de novo em instantes ou feche pelo WhatsApp.", 503);
+  if (!ordersDbConfigured()) return fail("Não conseguimos verificar o estoque agora.", 503);
+  try {
+    const saved = await saveOnlineOrder({ ref, mode: "live", payment, delivery, customer, items, totalCents, photo });
+    if (saved.existing) return fail("Tente novamente para gerar um novo pedido.", 409);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.error("[checkout] banco", ref, message);
+    if (message.includes("FRAME_")) return fail("A armação mudou de disponibilidade. Atualize o carrinho e escolha outra peça.", 409);
+    if (message.includes("Muitos pedidos")) {
+      return fail("Já recebemos vários pedidos com estes dados agora há pouco. Fale com a gente pelo WhatsApp.", 429);
     }
+    return fail("Não conseguimos registrar seu pedido agora. Tente de novo em instantes ou feche pelo WhatsApp.", 503);
   }
 
   const { first, last } = splitName(customer.name);
   try {
     if (payment === "pix") {
       const pix = await createPixOrder({ ref, totalCents, email: customer.email.trim(), firstName: first });
-      if (ordersDbConfigured()) {
-        await attachProviderOrder(ref, pix.orderId).catch((error) =>
-          console.error("[checkout] banco (id do Pix)", ref, error instanceof Error ? error.message : error),
-        );
-      }
+      await attachProviderOrder(ref, pix.orderId).catch((error) =>
+        console.error("[checkout] banco (id do Pix)", ref, error instanceof Error ? error.message : error),
+      );
+      if (!pix.qrCode && !pix.ticketUrl) throw new Error("Pix indisponível");
       return NextResponse.json<CheckoutResponse>({
         ok: true,
         ref,
@@ -138,6 +139,7 @@ export async function POST(request: Request) {
     });
     return NextResponse.json<CheckoutResponse>({ ok: true, ref, mode: "live", payment: "cartao", totalCents, redirectUrl: card.redirectUrl });
   } catch (error) {
+    await abortCheckout(ref).catch(() => console.error("[checkout] reserva pendente", ref));
     console.error("[checkout]", ref, error instanceof Error ? error.message : error);
     return fail("Não conseguimos falar com o Mercado Pago agora. Tente de novo em instantes ou feche pelo WhatsApp.", 502);
   }

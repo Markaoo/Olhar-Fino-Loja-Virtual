@@ -18,7 +18,7 @@ export default function PrivacyPage() {
       <span className="eyebrow">Transparência</span>
       <h1>Privacidade e seus dados</h1>
       <p className={styles.lead}>
-        A {store.name} usa seus dados só para fazer e entregar o seu pedido, de acordo com a Lei Geral de Proteção de Dados (LGPD).
+        A {store.name} usa seus dados para atender seus pedidos e enviar os avisos que você solicitar, de acordo com a Lei Geral de Proteção de Dados (LGPD).
       </p>
 
       <section className={styles.prose}>
@@ -36,6 +36,9 @@ export default function PrivacyPage() {
           <li>Endereço: para enviar o pedido. Ele vai para a transportadora só na etiqueta de envio.</li>
           <li>Itens e valores: o preço é sempre recalculado pelo site, nunca aceito como veio do navegador.</li>
         </ul>
+
+        <h2>Aviso de reposição</h2>
+        <p>Ao pedir um aviso, você informa seu WhatsApp e a armação escolhida. A equipe usa o número para avisar sobre a reposição e o remove da fila ao concluir o contato. Você também pode pedir a remoção diretamente à loja.</p>
 
         <h2>Pagamento</h2>
         <p>

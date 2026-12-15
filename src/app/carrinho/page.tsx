@@ -1,5 +1,6 @@
 "use client";
 
+import { unavailable } from "@/lib/catalog";
 import Link from "next/link";
 import { CartLine } from "@/components/CartLine";
 import { ProductCard } from "@/components/ProductCard";
@@ -48,9 +49,9 @@ export default function CartPage() {
               <span>Entrega</span>
               <span style={{ color: "var(--ok)", fontWeight: 600 }}>Frete grátis</span>
             </div>
-            <Link href="/checkout" className="btn btn-primary" style={{ width: "100%", marginTop: "1rem" }}>
+            {items.some(i => unavailable(i.variant)) ? <p role="alert">Remova as peças indisponíveis para continuar.</p> : <Link href="/checkout" className="btn btn-primary" style={{ width: "100%", marginTop: "1rem" }}>
               Finalizar compra
-            </Link>
+            </Link>}
             <Link href="/catalogo" className={styles.keep}>
               Continuar comprando
             </Link>

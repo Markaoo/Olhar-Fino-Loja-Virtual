@@ -1,4 +1,5 @@
 import type { CustomerForm, PaymentStatus } from "./checkout";
+import { captureFrame } from "./frame-photo";
 import type { ResolvedItem } from "./pricing";
 
 /*
@@ -10,8 +11,7 @@ import type { ResolvedItem } from "./pricing";
  *   SUPABASE_SECRET_KEY  chave secreta (sb_secret_...) ou a antiga service_role
  *
  * As tabelas ficam no schema `store`, que não é exposto pela API. O site só chama
- * três funções, liberadas apenas para a chave secreta:
- *   store_create_online_order, store_attach_provider, store_record_payment.
+ * funções liberadas apenas para a chave secreta.
  * A receita digitada pelo cliente NUNCA é enviada (a função também a descarta).
  */
 
@@ -47,6 +47,10 @@ export async function saveOnlineOrder(input: {
 }) {
   const c = input.customer;
   const subtotal = input.items.reduce((sum, i) => sum + i.totalCents, 0);
+  const snapshots: string[] = [];
+  for (let i = 0; i < input.items.length; i += 2) {
+    snapshots.push(...await Promise.all(input.items.slice(i, i + 2).map(item => captureFrame(item.variant))));
+  }
   return rpc<{ id: string; ref: string; existing: boolean }>(input.photo ? "store_create_order_with_photo" : "store_create_online_order", {
     ...(input.photo ? { p_photo: input.photo } : {}),
     p: {
@@ -64,12 +68,14 @@ export async function saveOnlineOrder(input: {
       needs_prescription: input.items.some((i) => i.config.use === "grau"),
       subtotal_cents: subtotal,
       total_cents: input.totalCents,
-      items: input.items.map((i) => {
+      items: input.items.map((i, index) => {
         const { prescription: _ignored, ...lensConfig } = i.config;
         void _ignored;
         return {
           product_slug: i.product.slug,
           variant_id: i.variant.id,
+          frame_path: i.variant.framePath,
+          frame_jpeg: snapshots[index],
           name: i.product.name,
           color: i.variant.colorName,
           lens_lines: i.lenses.map((l) => l.label),
@@ -95,16 +101,19 @@ export async function recordPayment(input: {
   amountCents?: number;
 }) {
   if (!ordersDbConfigured()) return;
-  try {
-    await rpc("store_record_payment", {
-      p_ref: input.ref,
-      p_resource_type: input.resourceType,
-      p_resource_id: input.resourceId,
-      p_status: input.status,
-      p_amount_cents: input.amountCents ?? null,
-    });
-  } catch (error) {
-    // Não derruba a resposta ao cliente; o webhook e a próxima consulta tentam de novo.
-    console.error("[pedidos-db]", input.ref, error instanceof Error ? error.message : error);
-  }
+  await rpc("store_record_payment", {
+    p_ref: input.ref,
+    p_resource_type: input.resourceType,
+    p_resource_id: input.resourceId,
+    p_status: input.status,
+    p_amount_cents: input.amountCents ?? null,
+  });
+}
+
+export function abortCheckout(ref: string) {
+  return rpc("store_abort_checkout", { p_ref: ref });
+}
+
+export function requestFrame(variant: string, phone: string) {
+  return rpc<boolean>("store_request_frame", { p_variant: variant, p_phone: phone });
 }

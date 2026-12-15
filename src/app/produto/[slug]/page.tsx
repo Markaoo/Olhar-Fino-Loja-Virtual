@@ -9,13 +9,7 @@ import { getCatalog } from "@/lib/catalog-server";
 
 type Params = { slug: string };
 
-export async function generateStaticParams(): Promise<Params[]> {
-  return (await getCatalog()).map((product) => ({ slug: product.slug }));
-}
-
-// Produto cadastrado depois da publicação também ganha página (gerada no primeiro acesso).
-export const dynamicParams = true;
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { slug } = await params;

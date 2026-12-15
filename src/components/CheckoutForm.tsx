@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 import { CartLine, lensSummary } from "@/components/CartLine";
 import { ShippingEstimate } from "@/components/ShippingEstimate";
 import { PrescriptionPhoto } from "@/components/PrescriptionPhoto";
+import { unavailable } from "@/lib/catalog";
 import { useCart } from "@/lib/cart";
 import {
   emptyCustomer,
@@ -78,6 +79,11 @@ export function CheckoutForm({ live, shippingEnabled = false, photoEnabled = fal
     );
   }
 
+  if (items.some(i => unavailable(i.variant))) return <div className="container section">
+    <h1>Uma peça ficou indisponível</h1>
+    <Link className="btn btn-primary" href="/carrinho">Revisar carrinho</Link>
+  </div>;
+
   const total = subtotalCents;
   const canAttach = photoEnabled && items.some(i => i.config.use === "grau");
   const attached = canAttach && Boolean(photo);
@@ -120,6 +126,7 @@ export function CheckoutForm({ live, shippingEnabled = false, photoEnabled = fal
     try {
       const res = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       data = (await res.json()) as CheckoutResponse;
+      if (res.status === 409) router.refresh();
     } catch {
       data = { ok: false, error: "Sem conexão. Confira a internet e tente de novo." };
     }

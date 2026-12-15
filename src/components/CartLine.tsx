@@ -1,3 +1,4 @@
+import { unavailable, availabilityLabel } from "@/lib/catalog";
 import Link from "next/link";
 import type { ResolvedItem } from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
@@ -33,6 +34,7 @@ export function CartLine({ item, onRemove, compact = false }: { item: ResolvedIt
           <Link href={`/produto/${item.product.slug}`}>{item.product.name}</Link>
           <span> · {item.variant.colorName}</span>
         </p>
+        {unavailable(item.variant) && <strong>{availabilityLabel[item.variant.availability]} · <Link href={`/produto/${item.product.slug}`}>Avise-me quando chegar</Link></strong>}
         <p className={styles.detail}>Armação · {formatPrice(item.framePriceCents)}</p>
         <ul className={styles.lenses}>
           {lensSummary(item).map((text) => (

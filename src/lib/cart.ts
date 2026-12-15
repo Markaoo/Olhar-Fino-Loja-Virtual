@@ -57,7 +57,7 @@ function subscribe(fn: () => void) {
 
 export function addToCart(item: Omit<CartItem, "id">): void {
   const id = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now());
-  write([...read(), { ...item, id }]);
+  write([...read().filter((i) => i.slug !== item.slug || i.variantId !== item.variantId), { ...item, id }]);
 }
 
 export function removeFromCart(id: string): void {
