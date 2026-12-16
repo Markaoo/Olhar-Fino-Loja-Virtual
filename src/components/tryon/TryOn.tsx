@@ -48,6 +48,8 @@ const TEMPLE_MM = 92; // comprimento da haste até a curva da orelha (sem pontos
 const SMOOTH_MIN = 0.22; // parado: segura firme, sem tremer
 const SMOOTH_MAX = 0.8; // mexendo rápido: acompanha sem atraso
 const MAX_PHOTO = 1600;
+const DETECT_MAX = 640; // lado maior do quadro que vai para o detector (o modelo trabalha em 256 px)
+const DETECT_EVERY_MS = 80; // detecta de novo mesmo se o navegador não avançar o currentTime
 
 const sub = (a: Vec, b: Vec): Vec => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const add = (a: Vec, b: Vec): Vec => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -270,6 +272,8 @@ export function TryOn({ frames, initialSlug }: { frames: TryOnFrame[]; initialSl
   const streamRef = useRef<MediaStream | null>(null);
   const rafRef = useRef(0);
   const lastTimeRef = useRef(-1);
+  const lastDetectRef = useRef(0);
+  const detectCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const poseRef = useRef<Pose | null>(null);
   const missesRef = useRef(0);
   const faceRef = useRef(true);
@@ -352,9 +356,24 @@ export function TryOn({ frames, initialSlug }: { frames: TryOnFrame[]; initialSl
         canvas.width = w;
         canvas.height = h;
       }
-      if (video.currentTime !== lastTimeRef.current) {
+      const now = performance.now();
+      if (video.currentTime !== lastTimeRef.current || now - lastDetectRef.current > DETECT_EVERY_MS) {
         lastTimeRef.current = video.currentTime;
-        const result = landmarker.detectForVideo(video, performance.now());
+        lastDetectRef.current = now;
+        // O detector recebe o quadro já desenhado num canvas 2D, nunca o <video> direto.
+        // No iPhone (iOS 26) o vídeo da câmera entra na placa de vídeo com a orientação
+        // errada: o rosto era medido girado e a armação saía pequena, no canto do rosto.
+        // O desenho em 2D sai sempre igual ao que a pessoa vê na tela.
+        const r = Math.min(1, DETECT_MAX / Math.max(w, h));
+        const dw = Math.round(w * r);
+        const dh = Math.round(h * r);
+        const detect = (detectCanvasRef.current ??= document.createElement("canvas"));
+        if (detect.width !== dw || detect.height !== dh) {
+          detect.width = dw;
+          detect.height = dh;
+        }
+        detect.getContext("2d")!.drawImage(video, 0, 0, dw, dh);
+        const result = landmarker.detectForVideo(detect, now);
         const face = result.faceLandmarks[0];
         const pose = face ? computePose(face, w, h) : null;
         if (pose) {
