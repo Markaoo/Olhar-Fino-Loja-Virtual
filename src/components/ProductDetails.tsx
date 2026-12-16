@@ -12,6 +12,7 @@ import { RestockForm } from "./RestockForm";
 import { LensFlow } from "./LensFlow";
 import { ProductPhoto } from "./ProductPhoto";
 import { FRAME_PROMO, inFramePromo } from "@/lib/pricing";
+import { PromoTimer } from "./PromoCountdown";
 import { FrameOutline } from "./FramePlaceholder";
 import styles from "./ProductDetails.module.css";
 
@@ -81,6 +82,7 @@ export function ProductDetails({ product }: { product: Product }) {
         {inFramePromo(product) && (
           <p className={styles.promo}>
             <strong>Leve duas:</strong> cada armação sai por {formatPrice(FRAME_PROMO.promoCents)}
+            <PromoTimer className={styles.promoTimer} />
           </p>
         )}
         <p className={styles.description}>{product.description}</p>

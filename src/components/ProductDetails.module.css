@@ -276,4 +276,13 @@
 .promo strong {
   color: #e2bc6e;
 }
+.promo {
+  flex-wrap: wrap;
+  border-radius: 16px;
+}
+.promoTimer {
+  flex-basis: 100%;
+  color: #f7e7c4;
+  font-size: 0.82rem;
+}
 

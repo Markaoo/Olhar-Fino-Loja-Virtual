@@ -1,0 +1,132 @@
+/* Faixa da promoção: bordô com dourado, cores fixas nos dois temas. */
+.band {
+  position: relative;
+  background: linear-gradient(120deg, #4a1f2d 0%, #36151f 55%, #24100f 100%);
+  color: #f7f3ed;
+  border-block: 1px solid rgb(226 188 110 / 45%);
+  overflow: hidden;
+}
+.band::before {
+  /* brilho dourado suave atrás do relógio */
+  content: "";
+  position: absolute;
+  inset: -40% -10% auto auto;
+  width: 55%;
+  aspect-ratio: 1;
+  background: radial-gradient(circle, rgb(226 188 110 / 18%), transparent 62%);
+  pointer-events: none;
+}
+.inner {
+  position: relative;
+  display: grid;
+  gap: 1.2rem;
+  padding-block: 1.6rem;
+  align-items: center;
+}
+.band[data-variant="slim"] .inner {
+  padding-block: 1.1rem;
+}
+
+.copy {
+  display: grid;
+  gap: 0.35rem;
+}
+.tag {
+  justify-self: start;
+  padding: 0.22rem 0.7rem;
+  border-radius: 999px;
+  background: #e2bc6e;
+  color: #24100f;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.title {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(1.6rem, 4.2vw, 2.4rem);
+  line-height: 1.05;
+  color: #fbf7f2;
+}
+.title em {
+  font-style: italic;
+  font-weight: 600;
+  color: #e2bc6e;
+}
+.note {
+  margin: 0;
+  color: #eadfd2;
+  font-size: 0.9rem;
+  max-width: 34rem;
+}
+
+.clockWrap {
+  display: grid;
+  gap: 0.4rem;
+}
+.clockLabel {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #e2bc6e;
+}
+.clock {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+.unit {
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  padding: 0.55rem 0.3rem 0.45rem;
+  border-radius: 14px;
+  background: rgb(247 243 237 / 8%);
+  border: 1px solid rgb(226 188 110 / 35%);
+}
+.value {
+  font-family: var(--font-serif);
+  font-size: clamp(1.7rem, 6vw, 2.3rem);
+  font-weight: 600;
+  line-height: 1;
+  color: #fbf7f2;
+  font-variant-numeric: tabular-nums;
+}
+.unitLabel {
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #cdb9a5;
+}
+
+.cta {
+  justify-self: stretch;
+  background: #e2bc6e;
+  border-color: #e2bc6e;
+  color: #24100f;
+}
+.cta:hover {
+  background: #f0cf8a;
+  border-color: #f0cf8a;
+}
+
+.inlineClock {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 860px) {
+  .inner {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto;
+    gap: 2rem;
+    padding-block: 1.8rem;
+  }
+  .clock {
+    grid-template-columns: repeat(4, 4.4rem);
+  }
+  .cta {
+    justify-self: end;
+  }
+}

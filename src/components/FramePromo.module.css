@@ -33,6 +33,22 @@
   display: grid;
   gap: 0.4rem;
 }
+.tagRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.8rem;
+}
+.timer {
+  font-size: 0.88rem;
+  color: #e2bc6e;
+}
+.timer strong {
+  color: #fbf7f2;
+}
+.timerApplied {
+  font-weight: 600;
+}
 .tag {
   justify-self: start;
   padding: 0.2rem 0.65rem;

@@ -7,6 +7,7 @@ import { formatPrice } from "@/lib/format";
 import { FRAME_PROMO, inFramePromo } from "@/lib/pricing";
 import { useCatalog } from "./CatalogProvider";
 import { ProductPhoto } from "./ProductPhoto";
+import { PromoTimer } from "./PromoCountdown";
 import styles from "./FramePromo.module.css";
 
 /*
@@ -25,7 +26,8 @@ export function FramePromo({ items, picker = true }: { items: ResolvedItem[]; pi
       <div className={styles.box} data-state="applied" role="status">
         <span className={styles.icon} aria-hidden="true">✓</span>
         <p>
-          <strong>Promoção aplicada:</strong> {eligible.length} armações por {promo} cada. Você economizou {formatPrice(saved)}.
+          <strong>Promoção aplicada:</strong> {eligible.length} armações por {promo} cada. Você economizou {formatPrice(saved)}.{" "}
+          <PromoTimer className={styles.timerApplied} />
         </p>
       </div>
     );
@@ -41,7 +43,10 @@ export function FramePromo({ items, picker = true }: { items: ResolvedItem[]; pi
   return (
     <section className={styles.box} data-state="offer" aria-labelledby="promo-segunda">
       <div className={styles.head}>
-        <span className={styles.tag}>Promoção</span>
+        <span className={styles.tagRow}>
+          <span className={styles.tag}>Promoção</span>
+          <PromoTimer className={styles.timer} />
+        </span>
         <h2 id="promo-segunda" className={styles.title}>
           Leve a segunda armação: as duas saem por {promo} cada
         </h2>
