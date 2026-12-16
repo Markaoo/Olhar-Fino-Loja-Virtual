@@ -39,15 +39,32 @@ export interface ResolvedItem extends CartItem {
  * Vale para as armações de R$ 149: com duas ou mais delas no pedido, cada uma
  * sai por R$ 99. Calculada aqui para o carrinho e de novo no servidor.
  */
-export const FRAME_PROMO = { listCents: 14900, promoCents: 9900, minFrames: 2 };
+/*
+ * Fim da promoção (16/12/2026): o relógio do site conta até esta data e, quando
+ * ela passa, a promoção sai de verdade do site, do carrinho e do checkout. O
+ * relógio nunca recomeça sozinho. Para prorrogar, mude só esta data (horário de
+ * Brasília); para encerrar antes, coloque uma data já passada.
+ */
+export const FRAME_PROMO = {
+  listCents: 14900,
+  promoCents: 9900,
+  minFrames: 2,
+  endsAt: "2026-12-31T23:59:59-03:00",
+};
 
-export const inFramePromo = (product: Product) => product.priceCents === FRAME_PROMO.listCents;
+export const FRAME_PROMO_END = new Date(FRAME_PROMO.endsAt).getTime();
 
-export function applyFramePromo(items: ResolvedItem[]): ResolvedItem[] {
-  const eligible = items.filter((i) => inFramePromo(i.product)).length;
+export const framePromoActive = (now: number = Date.now()) => now < FRAME_PROMO_END;
+
+export const inFramePromo = (product: Product, now: number = Date.now()) =>
+  framePromoActive(now) && product.priceCents === FRAME_PROMO.listCents;
+
+export function applyFramePromo(items: ResolvedItem[], now: number = Date.now()): ResolvedItem[] {
+  if (!framePromoActive(now)) return items;
+  const eligible = items.filter((i) => inFramePromo(i.product, now)).length;
   if (eligible < FRAME_PROMO.minFrames) return items;
   return items.map((i) => {
-    if (!inFramePromo(i.product)) return i;
+    if (!inFramePromo(i.product, now)) return i;
     const discount = i.framePriceCents - FRAME_PROMO.promoCents;
     return { ...i, frameListCents: i.framePriceCents, framePriceCents: FRAME_PROMO.promoCents, totalCents: i.totalCents - discount };
   });
