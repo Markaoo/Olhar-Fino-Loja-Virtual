@@ -1,7 +1,6 @@
 import { getProduct, type Product, type Variant } from "./catalog";
 import {
   lensLines,
-  lensTotal,
   multifocalFields,
   plainLenses,
   prescriptionLenses,
@@ -70,6 +69,20 @@ export function applyFramePromo(items: ResolvedItem[], now: number = Date.now())
   });
 }
 
+/*
+ * Armação de teste (R$ 1,00 no Supabase): as lentes saem de graça nela, para o
+ * dono testar a compra de ponta a ponta (Mercado Pago, Melhor Envio, interno)
+ * com lente de grau sem pagar o preço da lente. Vale no carrinho e no servidor.
+ */
+export const TEST_PRODUCT_SLUG = "produto-teste-1-real";
+export const freeLenses = (product: { slug: string }) => product.slug === TEST_PRODUCT_SLUG;
+
+/** Linhas de lente do item, já com o preço zerado na armação de teste. */
+export function productLensLines(product: { slug: string }, config: LensConfig) {
+  const lines = lensLines(config);
+  return freeLenses(product) ? lines.map((l) => ({ ...l, priceCents: 0 })) : lines;
+}
+
 const has = (list: { id: string }[], id?: string) => Boolean(id && list.some((o) => o.id === id));
 
 /**
@@ -116,12 +129,13 @@ export function resolveItem(item: CartItem, catalog: Product[]): ResolvedItem | 
   if (!product) return null;
   const variant = product.variants.find((v) => v.id === item.variantId);
   if (!variant) return null;
+  const lenses = productLensLines(product, item.config);
   return {
     ...item,
     product,
     variant,
     framePriceCents: product.priceCents,
-    lenses: lensLines(item.config),
-    totalCents: product.priceCents + lensTotal(item.config),
+    lenses,
+    totalCents: product.priceCents + lenses.reduce((sum, l) => sum + l.priceCents, 0),
   };
 }
