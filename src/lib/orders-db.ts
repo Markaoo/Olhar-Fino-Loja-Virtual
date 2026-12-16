@@ -63,7 +63,7 @@ export async function saveOnlineOrder(input: {
       buyer_phone: c.phone.replace(/\D/g, ""),
       address:
         input.delivery === "entrega"
-          ? { cep: c.cep, rua: c.street, numero: c.number, complemento: c.complement, bairro: c.district, cidade: c.city, uf: c.state }
+          ? { cpf: c.cpf.replace(/\D/g, ""), cep: c.cep, rua: c.street, numero: c.number, complemento: c.complement, bairro: c.district, cidade: c.city, uf: c.state }
           : null,
       needs_prescription: input.items.some((i) => i.config.use === "grau"),
       subtotal_cents: subtotal,
@@ -112,6 +112,30 @@ export async function recordPayment(input: {
 
 export function abortCheckout(ref: string) {
   return rpc("store_abort_checkout", { p_ref: ref });
+}
+
+/**
+ * Confere o login da equipe (token do Supabase Auth enviado pelo sistema interno)
+ * e devolve o id do usuário. O papel na loja é conferido depois, dentro das funções.
+ */
+export async function staffUserId(accessToken: string): Promise<string | null> {
+  const url = process.env.SUPABASE_URL?.replace(/\/$/, "");
+  const key = process.env.SUPABASE_SECRET_KEY;
+  if (!url || !key || !/^[\w-]+\.[\w-]+\.[\w-]+$/.test(accessToken)) return null;
+  const res = await fetch(`${url}/auth/v1/user`, {
+    headers: { apikey: key, Authorization: `Bearer ${accessToken}` }, cache: "no-store", signal: AbortSignal.timeout(8000),
+  }).catch(() => null);
+  if (!res?.ok) return null;
+  const user = (await res.json().catch(() => null)) as { id?: unknown } | null;
+  return typeof user?.id === "string" ? user.id : null;
+}
+
+export function labelOrder<T>(orderId: string, userId: string) {
+  return rpc<T>("store_label_order", { p_order: orderId, p_user: userId });
+}
+
+export function labelSave(orderId: string, userId: string, shipping: Record<string, unknown>, kind: string, detail: Record<string, unknown> = {}) {
+  return rpc("store_label_save", { p_order: orderId, p_user: userId, p_shipping: shipping, p_kind: kind, p_detail: detail });
 }
 
 export function requestFrame(variant: string, phone: string) {

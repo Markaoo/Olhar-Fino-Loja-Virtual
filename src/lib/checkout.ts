@@ -13,6 +13,8 @@ export interface CustomerForm {
   name: string;
   email: string;
   phone: string;
+  /** Exigido na declaração de conteúdo da etiqueta de envio. Vai só para o banco da loja. */
+  cpf: string;
   cep: string;
   street: string;
   number: string;
@@ -26,6 +28,7 @@ export const emptyCustomer: CustomerForm = {
   name: "",
   email: "",
   phone: "",
+  cpf: "",
   cep: "",
   street: "",
   number: "",
@@ -69,6 +72,24 @@ export function maskPhone(raw: string) {
   return `(${d.slice(0, 2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}`;
 }
 
+/** Confere os dígitos verificadores do CPF. */
+export function validCpf(raw: string) {
+  const d = onlyDigits(raw);
+  if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
+  const check = (len: number) => {
+    let sum = 0;
+    for (let i = 0; i < len; i++) sum += Number(d[i]) * (len + 1 - i);
+    const r = (sum * 10) % 11;
+    return r === 10 ? 0 : r;
+  };
+  return check(9) === Number(d[9]) && check(10) === Number(d[10]);
+}
+
+export function maskCpf(raw: string) {
+  const d = onlyDigits(raw).slice(0, 11);
+  return d.replace(/^(\d{3})(\d)/, "$1.$2").replace(/^(\d{3})\.(\d{3})(\d)/, "$1.$2.$3").replace(/\.(\d{3})(\d{1,2})$/, ".$1-$2");
+}
+
 export function maskCep(raw: string) {
   const d = onlyDigits(raw).slice(0, 8);
   return d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d;
@@ -85,6 +106,7 @@ export function validateCustomer(form: CustomerForm, delivery: Delivery): Partia
   const phone = onlyDigits(form.phone);
   if (phone.length < 10 || phone.length > 11) e.phone = "Informe o celular com DDD.";
   if (delivery === "entrega") {
+    if (!validCpf(form.cpf ?? "")) e.cpf = "Confira o CPF (11 números).";
     if (onlyDigits(form.cep).length !== 8) e.cep = "CEP com 8 números.";
     if (!form.street.trim()) e.street = "Informe a rua.";
     if (!form.number.trim()) e.number = "Informe o número.";
