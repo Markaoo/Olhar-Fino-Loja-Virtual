@@ -105,12 +105,14 @@ export async function POST(request: Request) {
     if (shipping.status === "gerada") return send({ shipping: publicShipping(shipping) });
     if (!senderConfig()) return send({ error: "Falta o documento do remetente: MELHOR_ENVIO_REMETENTE_DOCUMENTO na Vercel." }, 503);
 
-    let cpf = cpfOf(order);
-    if (!cpf) {
-      const typed = typeof body?.cpf === "string" ? onlyDigits(body.cpf) : "";
-      if (!validCpf(typed)) return send({ error: "Informe o CPF do cliente (o Melhor Envio exige para a declaração de conteúdo).", needCpf: true }, 422);
+    // CPF digitado pela equipe vale mais que o guardado (corrige um CPF recusado).
+    const typed = typeof body?.cpf === "string" ? onlyDigits(body.cpf) : "";
+    if (typed && !validCpf(typed)) return send({ error: "Esse CPF não é válido. Confira os 11 números.", needCpf: true }, 422);
+    let cpf = typed || cpfOf(order);
+    if (!cpf) return send({ error: "Informe o CPF do cliente (o Melhor Envio exige para a declaração de conteúdo).", needCpf: true }, 422);
+    if (typed && typed !== onlyDigits(order.shipping?.cpf ?? "")) {
+      await save({ cpf: typed }, "etiqueta_cpf");
       cpf = typed;
-      await save({ cpf }, "etiqueta_cpf");
     }
 
     let current: Shipping = { ...shipping };
@@ -149,15 +151,17 @@ export async function POST(request: Request) {
   } catch (error) {
     const message = error instanceof LabelError ? error.message : "Falha ao falar com o Melhor Envio. Tente de novo.";
     await labelSave(orderId, userId, {}, "etiqueta_erro", { etapa: step, mensagem: message.slice(0, 300) }).catch(() => undefined);
-    return send({ error: message, step }, 502);
+    // Erro de CPF (ex.: cliente com o mesmo CPF do remetente): o painel mostra o campo de novo.
+    return send({ error: message, step, ...(/cpf|documento|document/i.test(message) ? { needCpf: true } : {}) }, 502);
   }
 }
 
+/** CPF corrigido pela equipe primeiro; depois o que o cliente digitou no checkout. */
 function cpfOf(order: LabelOrder) {
-  const fromCheckout = onlyDigits(order.address?.cpf ?? "");
-  if (validCpf(fromCheckout)) return fromCheckout;
   const typed = onlyDigits(order.shipping?.cpf ?? "");
-  return validCpf(typed) ? typed : "";
+  if (validCpf(typed)) return typed;
+  const fromCheckout = onlyDigits(order.address?.cpf ?? "");
+  return validCpf(fromCheckout) ? fromCheckout : "";
 }
 
 /** O que volta para o painel: sem CPF. */
