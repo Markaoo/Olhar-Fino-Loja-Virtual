@@ -47,8 +47,8 @@ const HERO_SLIDES: HeroSlide[] = [
   },
 ];
 const categories: { label: string; href: string; photos: string[] }[] = [
-  { label: "Óculos de grau", href: "/catalogo?categoria=grau", photos: ["/campanha/lia-parque-individual.webp", "/campanha/marcos-parque-individual.webp"] },
-  { label: "Óculos de sol", href: "/catalogo?categoria=sol", photos: ["/campanha/marcos-praia-individual.webp", "/campanha/lia-praia-individual.webp"] },
+  { label: "Óculos de grau", href: "/catalogo?categoria=grau", photos: ["/campanha/lia-parque-natural.webp", "/campanha/marcos-parque-individual.webp"] },
+  { label: "Óculos de sol", href: "/catalogo?categoria=sol", photos: ["/campanha/marcos-praia-individual.webp", "/campanha/lia-praia-natural.webp"] },
 ];
 
 const styleLooks = [
