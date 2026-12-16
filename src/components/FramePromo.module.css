@@ -1,4 +1,5 @@
 .box {
+  min-width: 0;
   border-radius: var(--radius);
   padding: 1.2rem 1.3rem;
   margin-bottom: 1.5rem;
@@ -71,7 +72,14 @@
   color: #eadfd2;
   font-size: 0.95rem;
 }
+/*
+ * A faixa rola de lado. "width: 0" + "min-width: 100%" faz a largura somada das
+ * armações não contar na largura da coluna; sem isso a página do carrinho e do
+ * checkout ficava com ~1.200 px no celular e rolava de lado.
+ */
 .options {
+  width: 0;
+  min-width: 100%;
   list-style: none;
   margin: 1rem 0 0;
   padding: 0 0 0.4rem;
