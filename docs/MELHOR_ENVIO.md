@@ -26,6 +26,24 @@ O painel interno consulta a rota pública de simulação `POST /api/frete` apena
 
 Sem configuração, o checkout segue disponível e o painel informa a pendência. Com o sandbox configurado, a interface identifica a simulação. O servidor bloqueia sandbox no ambiente Vercel de produção.
 
+## Etiqueta pelo sistema interno (16/12/2026)
+
+Em **Pedidos online → Detalhes → Envio**, gestão e atendimento clicam em **Gerar etiqueta**: o site cota um pacote com todas as peças do pedido, a equipe escolhe a modalidade (a de `MELHOR_ENVIO_SERVICOS` aparece primeiro, as outras ficam de reserva), confirma o preço e o site faz carrinho → pagamento com o **saldo da carteira** do Melhor Envio → geração → link de impressão e rastreio. Tudo fica gravado no pedido (`store.online_orders.shipping`) e no histórico. Repetir não cobra duas vezes. Só pedido pago e de verdade (`mode = live`).
+
+- Rota: `POST /api/etiqueta` (ações `cotar`, `comprar`, `atualizar`). O painel manda o login da equipe (token do Supabase Auth); o site confere o usuário no Auth e as funções `store_label_order`/`store_label_save` conferem o papel na loja. Migração em `scripts/sql/etiqueta-2026-12-16.sql`.
+- O checkout passou a pedir **CPF** (vai em `address.cpf`, só no banco; o painel não mostra). Para pedidos antigos, o painel pede o CPF na hora.
+- Envio sem nota fiscal: declaração de conteúdo (`non_commercial: true`), um produto por item do pedido, seguro pelo total.
+
+Precisa, na Vercel do site (Production):
+
+| Variável | Valor |
+|---|---|
+| MELHOR_ENVIO_TOKEN | Token novo com as permissões `shipping-calculate`, `cart-read`, `cart-write`, `shipping-checkout`, `shipping-generate`, `shipping-print`, `shipping-tracking` e `orders-read` (o atual só cota) |
+| MELHOR_ENVIO_REMETENTE_DOCUMENTO | CPF do titular da conta do Melhor Envio (ou CNPJ, quando houver; com o CNPJ em `src/lib/store.ts` ele é usado) |
+| MELHOR_ENVIO_REMETENTE_NOME, _TELEFONE, _RUA, _NUMERO, _COMPLEMENTO, _BAIRRO, _CIDADE, _UF | Opcionais. Padrão: Óticas Olhar Fino, WhatsApp da loja, Rua Barão de Jundiaí, 149, Loja 01, Lapa, São Paulo/SP |
+
+Atenção: a documentação do Melhor Envio diz que a **Loggi só aceita declaração de conteúdo (sem nota) com origem e destino no CE ou RN**. Se a Loggi recusar, o erro aparece no painel e dá para escolher outra modalidade (Correios, Jadlog…). Para usar a Loggi em todo o Brasil, a loja precisa emitir nota fiscal.
+
 ## Conferência com a conta
 
 Cotar um pedido de um par e outro de dois pares para o mesmo CEP. Comparar preço e prazo com as mesmas medidas, valores segurados, serviços e volumes no Melhor Envio. Testar também um destino distante e um serviço indisponível. O custo mostrado é o do transporte cotado. O cliente continua vendo frete grátis.
