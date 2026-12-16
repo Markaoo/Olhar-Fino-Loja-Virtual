@@ -51,7 +51,7 @@
 
 @media (min-width: 900px) {
   .grid {
-    grid-template-columns: 1fr 340px;
+    grid-template-columns: minmax(0, 1fr) 340px;
   }
   .summary {
     position: sticky;
