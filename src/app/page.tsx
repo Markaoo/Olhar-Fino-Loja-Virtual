@@ -46,8 +46,8 @@ const HERO_SLIDES: HeroSlide[] = [
   },
 ];
 const categories: { label: string; href: string; photos: string[] }[] = [
-  { label: "Óculos de grau", href: "/catalogo?categoria=grau", photos: ["/campanha/cat-grau-hd.webp", "/campanha/cat-parque-hd.webp"] },
-  { label: "Óculos de sol", href: "/catalogo?categoria=sol", photos: ["/campanha/cat-sol-hd.webp", "/campanha/cat-gatinho-hd.webp"] },
+  { label: "Óculos de grau", href: "/catalogo?categoria=grau", photos: ["/campanha/dupla-natureza.webp"] },
+  { label: "Óculos de sol", href: "/catalogo?categoria=sol", photos: ["/campanha/dupla-praia.webp"] },
 ];
 
 const styleLooks = [
