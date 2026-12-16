@@ -12,6 +12,7 @@ import { FramePromo } from "./FramePromo";
 import {
   emptyCustomer,
   maskCep,
+  maskCpf,
   maskPhone,
   onlyDigits,
   validateCustomer,
@@ -191,7 +192,7 @@ export function CheckoutForm({ live, shippingEnabled = false, photoEnabled = fal
           aria-invalid={Boolean(errors[key])}
           aria-describedby={errors[key] ? `e-${key}` : undefined}
           onChange={(e) => {
-            const value = key === "phone" ? maskPhone(e.target.value) : key === "cep" ? maskCep(e.target.value) : key === "state" ? e.target.value.toUpperCase().slice(0, 2) : e.target.value;
+            const value = key === "phone" ? maskPhone(e.target.value) : key === "cpf" ? maskCpf(e.target.value) : key === "cep" ? maskCep(e.target.value) : key === "state" ? e.target.value.toUpperCase().slice(0, 2) : e.target.value;
             set(key, value);
             if (key === "cep") void lookupCep(value);
           }}
@@ -231,8 +232,9 @@ export function CheckoutForm({ live, shippingEnabled = false, photoEnabled = fal
               {field("name", "Nome completo", { autoComplete: "name", wide: true })}
               {field("email", "E-mail", { type: "email", autoComplete: "email", inputMode: "email" })}
               {field("phone", "Celular com DDD", { type: "tel", autoComplete: "tel-national", inputMode: "tel", placeholder: "(11) 90000-0000" })}
+              {field("cpf", "CPF", { inputMode: "numeric", placeholder: "000.000.000-00" })}
             </div>
-            <p className={styles.small}>Usamos o celular para avisar quando o pedido estiver pronto. Nada de spam.</p>
+            <p className={styles.small}>Usamos o celular para avisar quando o pedido estiver pronto. Nada de spam. O CPF vai só na etiqueta de envio, como pedem as transportadoras.</p>
           </section>
 
           <section className={styles.card} aria-labelledby="s2">
