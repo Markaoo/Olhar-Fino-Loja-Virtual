@@ -256,7 +256,7 @@ div.option {
 
 @media (min-width: 960px) {
   .grid {
-    grid-template-columns: 1fr 380px;
+    grid-template-columns: minmax(0, 1fr) 380px;
   }
   .summary {
     position: sticky;
