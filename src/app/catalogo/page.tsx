@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { CatalogBrowser } from "@/components/CatalogBrowser";
+import { PromoCountdown } from "@/components/PromoCountdown";
 import { getCatalog } from "@/lib/catalog-server";
 
 export const metadata: Metadata = {
@@ -11,6 +12,8 @@ export const metadata: Metadata = {
 export default async function CatalogPage() {
   const products = await getCatalog();
   return (
+    <>
+    <PromoCountdown variant="slim" />
     <div className="container section" style={{ paddingTop: "2.5rem" }}>
       <span className="eyebrow">Catálogo</span>
       <h1>Encontre a sua armação</h1>
@@ -21,5 +24,6 @@ export default async function CatalogPage() {
         <CatalogBrowser products={products} />
       </Suspense>
     </div>
+    </>
   );
 }
