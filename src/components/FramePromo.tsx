@@ -4,7 +4,7 @@ import Link from "next/link";
 import { unavailable } from "@/lib/catalog";
 import type { ResolvedItem } from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
-import { FRAME_PROMO, inFramePromo } from "@/lib/pricing";
+import { FRAME_PROMO, TEST_PRODUCT_SLUG, inFramePromo } from "@/lib/pricing";
 import { useCatalog } from "./CatalogProvider";
 import { ProductPhoto } from "./ProductPhoto";
 import { PromoTimer } from "./PromoCountdown";
@@ -36,7 +36,7 @@ export function FramePromo({ items, picker = true }: { items: ResolvedItem[]; pi
 
   const inCart = new Set(items.map((i) => i.product.slug));
   const options = catalog
-    .filter((p) => inFramePromo(p) && !inCart.has(p.slug) && !p.variants.every(unavailable) && p.slug !== "produto-teste-1-real")
+    .filter((p) => inFramePromo(p) && !inCart.has(p.slug) && !p.variants.every(unavailable) && p.slug !== TEST_PRODUCT_SLUG)
     .slice(0, 8);
   const economy = formatPrice((FRAME_PROMO.listCents - FRAME_PROMO.promoCents) * FRAME_PROMO.minFrames);
 

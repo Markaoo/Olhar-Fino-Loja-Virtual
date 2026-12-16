@@ -8,7 +8,6 @@ import { formatPrice } from "@/lib/format";
 import {
   emptyEye,
   findOption,
-  lensLines,
   lensUseLabel,
   multifocalFields,
   plainLenses,
@@ -24,6 +23,7 @@ import {
   type Option,
   type PrescriptionData,
 } from "@/lib/lenses";
+import { freeLenses, productLensLines } from "@/lib/pricing";
 import { checkPrescription } from "@/lib/prescription";
 import { LensMore } from "./lens/LensMore";
 import { PrescriptionGuide } from "./lens/PrescriptionGuide";
@@ -99,7 +99,8 @@ export function LensFlow({ product, variant, open, onClose }: { product: Product
     else setStep(steps[index - 1]);
   };
 
-  const lines = lensLines(config);
+  const lines = productLensLines(product, config);
+  const free = freeLenses(product);
   const runningTotal = product.priceCents + lines.reduce((s, l) => s + l.priceCents, 0);
   const days = productionDays(config);
 
@@ -129,7 +130,7 @@ export function LensFlow({ product, variant, open, onClose }: { product: Product
         {option.badge && <span className={styles.badge}>{option.badge}</span>}
         <span className={styles.cardHead}>
           <span className={styles.cardTitle}>{option.title}</span>
-          <span className={styles.cardPrice}>{extra ?? (option.priceCents ? formatPrice(option.priceCents) : "Incluso")}</span>
+          <span className={styles.cardPrice}>{free ? "Grátis no teste" : extra ?? (option.priceCents ? formatPrice(option.priceCents) : "Incluso")}</span>
         </span>
         <span className={styles.cardSub}>{option.subtitle}</span>
         <ul className={styles.bullets}>
