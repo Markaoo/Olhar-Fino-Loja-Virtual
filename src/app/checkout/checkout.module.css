@@ -6,14 +6,17 @@
   font-size: 0.88rem;
 }
 
+/* minmax(0, 1fr): nenhum conteúdo largo (campo de arquivo, faixa da promoção) estica a coluna no celular. */
 .grid {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
   align-items: start;
 }
 
 .steps {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
 }
 
@@ -263,10 +266,10 @@ div.option {
     top: 96px;
   }
 }
-.prescriptionUpload { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: .65rem; }
+.prescriptionUpload { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem; }
 .prescriptionUpload legend { font-size: 1.25rem; font-weight: 600; margin-bottom: .8rem; }
-.prescriptionUpload label { display: grid; gap: .35rem; }
-.prescriptionUpload input { max-width: 100%; }
+.prescriptionUpload label { display: grid; grid-template-columns: minmax(0, 1fr); gap: .35rem; }
+.prescriptionUpload input { width: 100%; min-width: 0; max-width: 100%; }
 .prescriptionUpload input::file-selector-button, .prescriptionUpload button { background: var(--areia-clara); color: var(--vinho); border: 1px solid currentColor; border-radius: .4rem; padding: .45rem .75rem; cursor: pointer; }
 .prescriptionUpload button { justify-self: start; }
 .prescriptionUpload p { margin: 0; }
