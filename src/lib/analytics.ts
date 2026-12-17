@@ -1,0 +1,158 @@
+"use client";
+
+import { META_EVENT, sourceFrom, type FunnelEvent } from "./tracking-rules";
+
+/*
+ * Medição do site, no navegador.
+ *
+ * 1. Funil próprio, anônimo, sempre ligado: cada etapa vai para /api/t e fica no
+ *    banco da loja (store.site_events). Sem cookies, sem dados pessoais.
+ * 2. Pixel da Meta: só carrega com NEXT_PUBLIC_META_PIXEL_ID e depois que a pessoa
+ *    aceita no aviso de cookies. Cada evento leva um eventID para não contar em dobro
+ *    com a API de Conversões (servidor).
+ */
+
+declare global {
+  interface Window {
+    fbq?: ((...args: unknown[]) => void) & { callMethod?: unknown; queue?: unknown[]; loaded?: boolean; version?: string; push?: unknown };
+    _fbq?: unknown;
+  }
+}
+
+export const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID ?? "";
+const CONSENT_KEY = "olharfino:cookies:v1";
+const SESSION_KEY = "olharfino:sessao";
+const SOURCE_KEY = "olharfino:origem";
+
+type Source = { source?: string; medium?: string; campaign?: string; content?: string };
+
+function randomId(len = 20) {
+  const bytes = crypto.getRandomValues(new Uint8Array(len));
+  return Array.from(bytes, (b) => "abcdefghijklmnopqrstuvwxyz0123456789"[b % 36]).join("");
+}
+
+export function sessionId(): string {
+  try {
+    let id = sessionStorage.getItem(SESSION_KEY);
+    if (!id) sessionStorage.setItem(SESSION_KEY, (id = randomId()));
+    return id;
+  } catch {
+    return "semsessao00";
+  }
+}
+
+/** Guarda a origem da visita no começo da sessão (primeiro clique vale para a sessão toda). */
+export function visitSource(): Source {
+  try {
+    const saved = sessionStorage.getItem(SOURCE_KEY);
+    if (saved) return JSON.parse(saved) as Source;
+    const found = sourceFrom(location.search, document.referrer, location.hostname) ?? {};
+    sessionStorage.setItem(SOURCE_KEY, JSON.stringify(found));
+    return found;
+  } catch {
+    return {};
+  }
+}
+
+const device = () => (matchMedia("(max-width: 820px), (pointer: coarse)").matches ? "celular" : "computador");
+
+export type Consent = "sim" | "nao" | null;
+export function readConsent(): Consent {
+  try {
+    const v = localStorage.getItem(CONSENT_KEY);
+    return v === "sim" || v === "nao" ? v : null;
+  } catch {
+    return null;
+  }
+}
+export function saveConsent(value: "sim" | "nao") {
+  try {
+    localStorage.setItem(CONSENT_KEY, value);
+  } catch {
+    /* sem armazenamento: vale só nesta página */
+  }
+  window.dispatchEvent(new Event("olharfino:consent"));
+}
+
+/** Carrega o pixel (uma vez). Só chamar com consentimento. */
+export function loadPixel() {
+  if (!PIXEL_ID || window.fbq) return;
+  /* Código oficial do pixel da Meta, reescrito sem eval. */
+  const fbq = function (...args: unknown[]) {
+    const self = fbq as unknown as { callMethod?: (...a: unknown[]) => void; queue: unknown[] };
+    if (self.callMethod) self.callMethod(...args);
+    else self.queue.push(args);
+  } as NonNullable<Window["fbq"]>;
+  fbq.push = fbq;
+  fbq.loaded = true;
+  fbq.version = "2.0";
+  fbq.queue = [];
+  window.fbq = fbq;
+  window._fbq = fbq;
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = "https://connect.facebook.net/en_US/fbevents.js";
+  document.head.appendChild(script);
+  fbq("init", PIXEL_ID);
+  fbq("track", "PageView");
+}
+
+export function pixelPageView() {
+  if (window.fbq && readConsent() === "sim") window.fbq("track", "PageView");
+}
+
+export interface TrackExtra {
+  product?: string;
+  /** Valor em centavos. */
+  value?: number;
+  /** Dados extras só para o pixel (content_ids, num_items...). */
+  pixel?: Record<string, unknown>;
+  /** Id do evento, para casar navegador e servidor. */
+  eventId?: string;
+}
+
+/** Registra uma etapa do funil (e no pixel, se houver consentimento). */
+export function track(event: FunnelEvent, extra: TrackExtra = {}) {
+  if (typeof window === "undefined") return;
+  const src = visitSource();
+  const body = JSON.stringify({
+    session: sessionId(),
+    event,
+    path: location.pathname,
+    product: extra.product,
+    value: extra.value,
+    device: device(),
+    ...src,
+  });
+  try {
+    const sent = navigator.sendBeacon?.("/api/t", new Blob([body], { type: "application/json" }));
+    if (!sent) void fetch("/api/t", { method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: true }).catch(() => {});
+  } catch {
+    /* medição nunca atrapalha a compra */
+  }
+  const meta = META_EVENT[event];
+  if (meta && window.fbq && readConsent() === "sim") {
+    const data: Record<string, unknown> = { ...extra.pixel };
+    if (extra.value !== undefined) Object.assign(data, { value: extra.value / 100, currency: "BRL" });
+    if (extra.product) Object.assign(data, { content_ids: [extra.product], content_type: "product" });
+    window.fbq(meta.custom ? "trackCustom" : "track", meta.name, data, extra.eventId ? { eventID: extra.eventId } : undefined);
+  }
+}
+
+/** Só uma vez por chave (ex.: a compra de um pedido), mesmo se a página recarregar. */
+export function trackOnce(key: string, event: FunnelEvent, extra: TrackExtra = {}) {
+  try {
+    const k = `olharfino:evento:${key}`;
+    if (localStorage.getItem(k)) return;
+    localStorage.setItem(k, String(Date.now()));
+  } catch {
+    /* sem armazenamento: registra assim mesmo */
+  }
+  track(event, extra);
+}
+
+/** Cookies da Meta para a API de Conversões casar o servidor com o navegador. */
+export function metaCookies() {
+  const get = (name: string) => document.cookie.split("; ").find((c) => c.startsWith(`${name}=`))?.split("=")[1];
+  return readConsent() === "sim" ? { fbp: get("_fbp"), fbc: get("_fbc") } : {};
+}

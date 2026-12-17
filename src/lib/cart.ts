@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import { useFramePromoActive } from "./useFramePromoActive";
 import { useCatalog } from "@/components/CatalogProvider";
 import { applyFramePromo, resolveItem, type CartItem, type ResolvedItem } from "./pricing";
+import { track } from "./analytics";
 
 export type { CartItem, ResolvedItem } from "./pricing";
 
@@ -59,6 +60,7 @@ function subscribe(fn: () => void) {
 export function addToCart(item: Omit<CartItem, "id">): void {
   const id = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now());
   write([...read().filter((i) => i.slug !== item.slug || i.variantId !== item.variantId), { ...item, id }]);
+  track("add_to_cart", { product: item.slug });
 }
 
 export function removeFromCart(id: string): void {

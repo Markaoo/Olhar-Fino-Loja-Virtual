@@ -1,6 +1,7 @@
 import type { CustomerForm, PaymentStatus } from "./checkout";
 import { captureFrame } from "./frame-photo";
 import type { ResolvedItem } from "./pricing";
+import type { LeadPayload, TrackPayload } from "./tracking-rules";
 
 /*
  * Gravação dos pedidos da loja no Supabase (o mesmo banco do sistema interno).
@@ -140,4 +141,26 @@ export function labelSave(orderId: string, userId: string, shipping: Record<stri
 
 export function requestFrame(variant: string, phone: string) {
   return rpc<boolean>("store_request_frame", { p_variant: variant, p_phone: phone });
+}
+
+/* Funil e leads (scripts/sql/funil-leads-2026-12-17.sql). */
+
+export function trackEvent(p: TrackPayload) {
+  return rpc("store_track", { p });
+}
+
+export function saveLead(p: LeadPayload | { id: string; optout: true }) {
+  return rpc<boolean>("store_save_lead", { p });
+}
+
+export function leadConverted(id: string, ref: string) {
+  return rpc("store_lead_converted", { p_lead: id, p_ref: ref });
+}
+
+export function staffPanel<T>(userId: string, days: number) {
+  return rpc<T>("store_staff_panel", { p_user: userId, p_days: days });
+}
+
+export function leadStatus(userId: string, leadId: string, status: "aberto" | "contatado" | "descartado") {
+  return rpc("store_lead_status", { p_user: userId, p_lead: leadId, p_status: status });
 }
