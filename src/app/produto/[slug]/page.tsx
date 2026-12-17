@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProductCard } from "@/components/ProductCard";
+import { inFramePromo } from "@/lib/pricing";
 import { ProductDetails } from "@/components/ProductDetails";
 import { ProductHighlights } from "@/components/ProductHighlights";
 import { getProduct, getRelated } from "@/lib/catalog";
@@ -41,7 +42,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
         <span aria-current="page">{product.name}</span>
       </nav>
 
-      <ProductDetails product={product} />
+      <ProductDetails product={product} promoAtRender={inFramePromo(product)} />
 
       <ProductHighlights product={product} />
 

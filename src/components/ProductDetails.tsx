@@ -11,7 +11,8 @@ import { whatsappLink } from "@/lib/store";
 import { RestockForm } from "./RestockForm";
 import { LensFlow } from "./LensFlow";
 import { ProductPhoto } from "./ProductPhoto";
-import { FRAME_PROMO, inFramePromo } from "@/lib/pricing";
+import { FRAME_PROMO } from "@/lib/pricing";
+import { useFramePromoActive } from "@/lib/useFramePromoActive";
 import { PromoTimer } from "./PromoCountdown";
 import { FrameOutline } from "./FramePlaceholder";
 import styles from "./ProductDetails.module.css";
@@ -29,8 +30,9 @@ const PERKS_SUN = [
   PERKS[2],
 ];
 
-export function ProductDetails({ product }: { product: Product }) {
+export function ProductDetails({ product, promoAtRender }: { product: Product; promoAtRender: boolean }) {
   const router = useRouter();
+  const promoActive = useFramePromoActive(promoAtRender);
   const [variantId, setVariantId] = useState((product.variants.find(v => !unavailable(v)) ?? product.variants[0]).id);
   const [flowOpen, setFlowOpen] = useState(false);
   const closeFlow = useCallback(() => setFlowOpen(false), []);
@@ -79,7 +81,7 @@ export function ProductDetails({ product }: { product: Product }) {
           {formatPrice(product.priceCents)}
           <span className={styles.priceNote}>{isSun ? "com lentes solares" : "só a armação · lentes na próxima etapa"}</span>
         </p>
-        {inFramePromo(product) && (
+        {promoAtRender && promoActive && (
           <p className={styles.promo}>
             <strong>Leve duas:</strong> cada armação sai por {formatPrice(FRAME_PROMO.promoCents)}
             <PromoTimer className={styles.promoTimer} />

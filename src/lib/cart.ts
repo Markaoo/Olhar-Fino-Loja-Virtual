@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { useFramePromoActive } from "./useFramePromoActive";
 import { useCatalog } from "@/components/CatalogProvider";
 import { applyFramePromo, resolveItem, type CartItem, type ResolvedItem } from "./pricing";
 
@@ -71,7 +72,9 @@ export function clearCart(): void {
 export function useCart() {
   const items = useSyncExternalStore(subscribe, read, () => EMPTY);
   const catalog = useCatalog();
-  const resolved = applyFramePromo(items.map((item) => resolveItem(item, catalog)).filter((i): i is ResolvedItem => i !== null));
+  const promoActive = useFramePromoActive();
+  const regular = items.map((item) => resolveItem(item, catalog)).filter((i): i is ResolvedItem => i !== null);
+  const resolved = promoActive ? applyFramePromo(regular) : regular;
   const subtotalCents = resolved.reduce((sum, i) => sum + i.totalCents, 0);
   return { items: resolved, subtotalCents };
 }

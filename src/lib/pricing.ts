@@ -48,7 +48,7 @@ export const FRAME_PROMO = {
   listCents: 14900,
   promoCents: 9900,
   minFrames: 2,
-  endsAt: "2026-12-31T23:59:59-03:00",
+  endsAt: "2026-12-23T23:59:59-03:00",
 };
 
 export const FRAME_PROMO_END = new Date(FRAME_PROMO.endsAt).getTime();

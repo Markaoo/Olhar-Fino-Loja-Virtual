@@ -4,6 +4,7 @@ import { FrameOutline } from "@/components/FramePlaceholder";
 import { ProductCard } from "@/components/ProductCard";
 import { TrustStrip } from "@/components/TrustStrip";
 import { HeroCampaign, type HeroSlide } from "@/components/HeroCampaign";
+import { framePromoActive } from "@/lib/pricing";
 import { PromoCountdown } from "@/components/PromoCountdown";
 import { FRAME_SHAPES, type FrameShape } from "@/lib/catalog";
 import { getCatalog } from "@/lib/catalog-server";
@@ -89,7 +90,7 @@ export default async function HomePage() {
     <>
       <HeroCampaign slides={HERO_SLIDES} />
 
-      <PromoCountdown />
+      {framePromoActive() && <PromoCountdown />}
 
       <TrustStrip />
 

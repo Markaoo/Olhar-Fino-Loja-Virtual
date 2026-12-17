@@ -243,7 +243,7 @@ export function CatalogBrowser({ products }: { products: Product[] }) {
         )}
       </aside>
 
-      <section className={styles.results} aria-label="Resultados">
+      <section id="armacoes" className={styles.results} aria-label="Resultados">
         {results.length ? (
           <div className="product-grid">
             {results.map((product) => (

@@ -143,6 +143,7 @@
 
 .results {
   grid-area: results;
+  scroll-margin-top: 6rem;
 }
 .empty {
   text-align: center;

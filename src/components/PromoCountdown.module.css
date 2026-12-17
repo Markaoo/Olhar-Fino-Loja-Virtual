@@ -1,132 +1,180 @@
-/* Faixa da promoção: bordô com dourado, cores fixas nos dois temas. */
 .band {
-  position: relative;
-  background: linear-gradient(120deg, #4a1f2d 0%, #36151f 55%, #24100f 100%);
-  color: #f7f3ed;
-  border-block: 1px solid rgb(226 188 110 / 45%);
+  background: linear-gradient(110deg, #301119, #501e2c 45%, #2d1019);
+  color: #fff9ef;
+  border-block: 1px solid #b99058;
   overflow: hidden;
 }
-.band::before {
-  /* brilho dourado suave atrás do relógio */
-  content: "";
-  position: absolute;
-  inset: -40% -10% auto auto;
-  width: 55%;
-  aspect-ratio: 1;
-  background: radial-gradient(circle, rgb(226 188 110 / 18%), transparent 62%);
-  pointer-events: none;
-}
+
 .inner {
-  position: relative;
   display: grid;
-  gap: 1.2rem;
-  padding-block: 1.6rem;
+  grid-template-columns: 30% 1fr minmax(14rem, 24%);
+  grid-template-areas: "pair copy timer" "pair copy cta";
   align-items: center;
-}
-.band[data-variant="slim"] .inner {
-  padding-block: 1.1rem;
+  gap: 1rem 4%;
+  padding-block: 1.7rem;
 }
 
-.copy {
-  display: grid;
-  gap: 0.35rem;
+/* Duas frentes reais sobre um único fundo champanhe. */
+.pair {
+  grid-area: pair;
+  position: relative;
+  width: 100%;
+  max-width: 19rem;
+  aspect-ratio: 1.46;
+  justify-self: center;
+  isolation: isolate;
 }
-.tag {
-  justify-self: start;
-  padding: 0.22rem 0.7rem;
-  border-radius: 999px;
-  background: #e2bc6e;
-  color: #24100f;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+.pair::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -70% -6% -70% -12%;
+  background: linear-gradient(132deg, #bb8960 18%, #ffedcc 39%, #e2b888 56%, #fce4be 73%);
+  transform: skew(-13deg);
+  border-inline: 1px solid #f6d99a;
+}
+.pair img {
+  position: absolute;
+  width: 76%;
+  height: auto;
+  filter: drop-shadow(0 7px 4px rgb(57 15 6 / 28%));
+}
+.pair img:first-child {
+  top: 7%;
+  left: 6%;
+  transform: rotate(-7deg);
+}
+.pair img:last-child {
+  bottom: 9%;
+  right: 5%;
+  transform: rotate(6deg);
+}
+.copy {
+  grid-area: copy;
+  padding-left: 7%;
+}
+.tag, .clockLabel {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
+  color: #efca85;
 }
 .title {
-  margin: 0.15rem 0 0;
-  font-family: var(--font-serif);
-  font-weight: 500;
-  font-size: clamp(1.6rem, 4.2vw, 2.4rem);
-  line-height: 1.05;
-  color: #fbf7f2;
+  margin: 0.45rem 0 0.7rem;
+  font-size: clamp(2rem, 3.4vw, 2.9rem);
+  line-height: 1;
+  color: inherit;
 }
 .title em {
-  font-style: italic;
+  display: block;
+  font-size: 1.55em;
+  color: #ffda93;
+}
+.savings {
+  margin: 0;
+  font-size: 1rem;
   font-weight: 600;
-  color: #e2bc6e;
+}
+.savings s {
+  color: #dfc0ac;
+  margin-right: 0.55rem;
+  font-weight: 400;
 }
 .note {
-  margin: 0;
-  color: #eadfd2;
-  font-size: 0.9rem;
-  max-width: 34rem;
+  margin: 0.18rem 0 0;
+  font-size: 0.85rem;
+  color: #f0ddce;
 }
 
 .clockWrap {
-  display: grid;
-  gap: 0.4rem;
-}
-.clockLabel {
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: #e2bc6e;
+  grid-area: timer;
+  text-align: center;
+  align-self: end;
 }
 .clock {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.45rem;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 0.5rem;
 }
 .unit {
   display: grid;
-  justify-items: center;
-  gap: 0.15rem;
-  padding: 0.55rem 0.3rem 0.45rem;
-  border-radius: 14px;
-  background: rgb(247 243 237 / 8%);
-  border: 1px solid rgb(226 188 110 / 35%);
+  gap: 0.22rem;
+}
+.unit + .unit {
+  border-left: 1px solid rgb(239 202 133 / 33%);
 }
 .value {
   font-family: var(--font-serif);
-  font-size: clamp(1.7rem, 6vw, 2.3rem);
+  font-size: 2.15rem;
   font-weight: 600;
   line-height: 1;
-  color: #fbf7f2;
-  font-variant-numeric: tabular-nums;
 }
 .unitLabel {
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
+  font-size: 0.65rem;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: #cdb9a5;
+  color: #f0ddce;
 }
-
-.cta {
-  justify-self: stretch;
-  background: #e2bc6e;
-  border-color: #e2bc6e;
-  color: #24100f;
+.band .cta {
+  grid-area: cta;
+  align-self: start;
+  background: #ebc47d;
+  color: #32111c;
+  padding-inline: 0.8rem;
 }
-.cta:hover {
-  background: #f0cf8a;
-  border-color: #f0cf8a;
+.band .cta:hover {
+  background: #ffdc9c;
 }
-
-.inlineClock {
+.inlineClock, .value {
   font-variant-numeric: tabular-nums;
 }
-
-@media (min-width: 860px) {
+@media (max-width: 900px) {
   .inner {
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto;
-    gap: 2rem;
-    padding-block: 1.8rem;
+    grid-template-columns: 34% 1fr;
+    grid-template-areas: "pair copy" "timer cta";
+    gap: 1.4rem 6%;
+    padding-block: 1.3rem;
   }
-  .clock {
-    grid-template-columns: repeat(4, 4.4rem);
+  .pair::before {
+    inset: -55% -8% -6% -100%;
+    transform: none;
+    border-radius: 0 0 2rem 0;
   }
-  .cta {
-    justify-self: end;
+  .copy { padding-left: 0; }
+  .clockWrap, .band .cta { align-self: center; }
+  .pair img:first-child { left: 1%; }
+  .pair img:last-child { right: 2%; }
+  .pair img { width: 83%; }
+}
+@media (max-width: 630px) {
+  .inner {
+    grid-template-columns: 33% 1fr;
+    grid-template-areas: "pair copy" "timer timer" "cta cta";
+    gap: 1rem 6%;
+    padding-block: 1.1rem;
   }
+  .pair { aspect-ratio: 0.83; max-width: 9rem; }
+  .pair::before { inset: -65% -9% -4% -100%; }
+  .pair img { width: 107%; }
+  .pair img:first-child { left: -7%; top: 15%; }
+  .pair img:last-child { right: 0; bottom: 15%; }
+  .tag, .clockLabel { font-size: 0.62rem; letter-spacing: 0.11em; }
+  .title { font-size: clamp(1.52rem, 7vw, 2rem); margin-block: 0.3rem; }
+  .savings { font-size: clamp(0.73rem, 3.4vw, 0.92rem); }
+  .savings s { margin-right: 0.2rem; }
+  .note { font-size: 0.77rem; line-height: 1.4; }
+  .note span { display: block; }
+  .clockWrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgb(239 202 133 / 24%);
+  }
+  .clock { flex: 1; margin: 0; max-width: 16rem; }
+  .value { font-size: 1.75rem; }
+  .unitLabel { font-size: 0.6rem; }
 }
