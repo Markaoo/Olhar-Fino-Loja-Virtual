@@ -218,3 +218,11 @@ Backup do site antes destas mudanças: branch `backup-2026-12-15` (main em 639cd
 
 - O dono viu fotos de armação quebradas no celular (ex.: Sumaré, fotos 2 e 3). Os arquivos estavam no ar (200), mas o otimizador do Next na Vercel (`/_next/image`) respondia **402 OPTIMIZED_IMAGE_REQUEST_PAYMENT_REQUIRED**: acabou a cota grátis de otimização do plano. Só apareciam as que já estavam em cache.
 - Correção: `images.unoptimized: true` em `next.config.ts`. As fotos saem direto de `public/` (produtos até ~175 KB; campanha em WebP de 300 a 510 KB). O ganho de peso que a otimização dava na campanha (~35 KB no celular) fica perdido até a cota voltar ou o plano mudar; para voltar, basta tirar a linha.
+
+## 17/12/2026 — Tempo na página e rolagem
+
+- Motivo: as primeiras visitas da campanha nova (Facebook/Instagram, otimizada para visualização da página) entravam na página inicial e saíam sem clicar em nada; não dava para saber se olhavam 2 s ou 1 min.
+- Dois eventos novos no funil anônimo: `page_time` (segundos com a página na tela, sem contar o tempo em outra aba ou app; até 3600) e `scroll` (quanto da página a pessoa viu, 0 a 100%). Saem aos 5, 15, 30, 60, 120 e 300 s, ao esconder a página e ao trocar de página, só quando o número cresce. Não vão para o pixel da Meta. Código em `src/components/Analytics.tsx`; limites em `parseTrack`.
+- Banco (`scripts/sql/engajamento-2026-12-17.sql`, aplicado): a checagem de `store.site_events.event` aceita os dois; `store_staff_panel` passou a separar as origens também por `utm_content` (o vídeo do anúncio), com tempo mediano e quantas viram metade da página, e devolve as 40 últimas visitas (origem, vídeo, aparelho, página de entrada, páginas, tempo, rolagem e até onde foi).
+- `/equipe`: colunas Tempo e Rolou ½ em "De onde vêm" e o quadro "Últimas visitas".
+- Validação: `node --test tests/` (14 testes), `tsc` sem erros; no navegador local, rolar metade da home e ir ao catálogo gerou `page_time` e `scroll` da home (61%) antes do `page_view` do catálogo.
