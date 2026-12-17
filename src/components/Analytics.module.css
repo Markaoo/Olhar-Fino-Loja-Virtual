@@ -1,0 +1,35 @@
+.banner {
+  position: fixed;
+  left: clamp(0.75rem, 3vw, 1.5rem);
+  bottom: clamp(0.75rem, 3vw, 1.5rem);
+  z-index: 45;
+  max-width: min(440px, calc(100vw - 1.5rem));
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--areia);
+  border-radius: var(--radius);
+  background: var(--branco);
+  color: var(--grafite);
+  box-shadow: var(--shadow);
+  font-size: 0.9rem;
+}
+.banner p {
+  margin: 0 0 0.8rem;
+}
+.banner a {
+  color: var(--vinho);
+}
+.actions {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: flex-end;
+}
+.actions :global(.btn) {
+  min-height: 40px;
+  padding-block: 0.45rem;
+}
+
+@media print {
+  .banner {
+    display: none;
+  }
+}

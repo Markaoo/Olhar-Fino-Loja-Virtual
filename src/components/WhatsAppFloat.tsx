@@ -2,12 +2,13 @@
 
 import { usePathname } from "next/navigation";
 import { whatsappLink } from "@/lib/store";
+import { track } from "@/lib/analytics";
 import styles from "./WhatsAppFloat.module.css";
 
 /** Botão fixo do WhatsApp. Some no checkout e no pedido para não cobrir o botão de pagar. */
 export function WhatsAppFloat() {
   const pathname = usePathname();
-  if (pathname.startsWith("/checkout") || pathname.startsWith("/pedido")) return null;
+  if (pathname.startsWith("/checkout") || pathname.startsWith("/pedido") || pathname.startsWith("/equipe")) return null;
   return (
     <a
       className={styles.float}
@@ -15,6 +16,7 @@ export function WhatsAppFloat() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Falar com a loja no WhatsApp"
+      onClick={() => track("whatsapp_click")}
     >
       <svg viewBox="0 0 32 32" aria-hidden="true">
         <path

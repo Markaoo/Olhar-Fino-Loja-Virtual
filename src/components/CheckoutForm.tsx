@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CartLine, lensSummary } from "@/components/CartLine";
 import { ShippingEstimate } from "@/components/ShippingEstimate";
 import { PrescriptionPhoto } from "@/components/PrescriptionPhoto";
@@ -26,6 +26,8 @@ import { formatPrice } from "@/lib/format";
 import { prescriptionText, productionDays } from "@/lib/lenses";
 import { saveOrder, type OrderSnapshot } from "@/lib/orders";
 import { whatsappLink } from "@/lib/store";
+import { metaCookies, readConsent, sessionId, track, trackOnce, visitSource } from "@/lib/analytics";
+import { normalizePhone } from "@/lib/tracking-rules";
 import styles from "@/app/checkout/checkout.module.css";
 
 type Errors = Partial<Record<keyof CustomerForm, string>>;
@@ -44,6 +46,65 @@ export function CheckoutForm({ live, shippingEnabled = false, photoEnabled = fal
   const [serverError, setServerError] = useState("");
   const [cepStatus, setCepStatus] = useState<"" | "buscando" | "ok" | "erro">("");
   const lastCep = useRef("");
+  // Lead do checkout: se a pessoa não terminar, a equipe pode chamar no WhatsApp (ver /privacidade).
+  const [leadId] = useState(() => {
+    try {
+      const saved = sessionStorage.getItem("olharfino:lead");
+      if (saved) return saved;
+      const id = crypto.randomUUID();
+      sessionStorage.setItem("olharfino:lead", id);
+      return id;
+    } catch {
+      return crypto.randomUUID();
+    }
+  });
+  const [optOut, setOptOut] = useState(false);
+  const leadSent = useRef("");
+  const leadFirst = useRef(true);
+  const leadPhone = normalizePhone(form.phone);
+  const leadStep = onlyDigits(form.cep).length === 8 ? "endereco" : "dados";
+  const leadKey = items.length && !optOut && leadPhone && form.name.trim().length >= 2
+    ? JSON.stringify([form.name.trim(), leadPhone, form.email.trim(), leadStep, items.map((i) => i.id), subtotalCents])
+    : "";
+
+  useEffect(() => {
+    if (items.length) trackOnce(`checkout-${sessionId()}`, "begin_checkout", { value: subtotalCents, pixel: { num_items: items.length } });
+    // Só na entrada da página.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items.length > 0]);
+
+  useEffect(() => {
+    if (!leadKey || leadKey === leadSent.current) return;
+    const timer = setTimeout(() => {
+      leadSent.current = leadKey;
+      const first = leadFirst.current;
+      leadFirst.current = false;
+      const src = visitSource();
+      void fetch("/api/lead", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        keepalive: true,
+        body: JSON.stringify({
+          id: leadId, session: sessionId(), name: form.name.trim(), phone: leadPhone, email: form.email.trim(),
+          cart: items.map((i) => ({ name: i.product.name, color: i.variant.colorName, totalCents: i.totalCents })),
+          total: subtotalCents, step: leadStep, source: src.source, campaign: src.campaign,
+          first, consent: readConsent() === "sim", ...metaCookies(),
+        }),
+      }).catch(() => {});
+      if (first) track("lead", { value: subtotalCents, eventId: `lead-${leadId}` });
+    }, 1200);
+    return () => clearTimeout(timer);
+    // leadKey já resume o que muda.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [leadKey]);
+
+  const changeOptOut = (value: boolean) => {
+    setOptOut(value);
+    if (value && leadSent.current) {
+      leadSent.current = "";
+      void fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: leadId, optout: true }) }).catch(() => {});
+    }
+  };
 
   const set = (key: keyof CustomerForm, value: string) => setForm((f) => ({ ...f, [key]: value }));
 
@@ -124,6 +185,7 @@ export function CheckoutForm({ live, shippingEnabled = false, photoEnabled = fal
     };
 
     setSending(true);
+    track("submit_checkout", { value: total, pixel: { payment_type: payment } });
     let data: CheckoutResponse;
     try {
       const res = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
@@ -172,6 +234,13 @@ export function CheckoutForm({ live, shippingEnabled = false, photoEnabled = fal
       ...(data.mode === "live" && data.payment === "pix" ? { orderId: data.orderId, pix: data.pix } : {}),
     };
     saveOrder(snapshot);
+    track("order_created", { value: data.totalCents });
+    try {
+      sessionStorage.removeItem("olharfino:lead");
+    } catch {
+      /* ignora */
+    }
+    void fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true, body: JSON.stringify({ id: leadId, ref: data.ref }) }).catch(() => {});
 
     if (data.mode === "live" && data.payment === "cartao") {
       window.location.href = data.redirectUrl;
@@ -235,6 +304,12 @@ export function CheckoutForm({ live, shippingEnabled = false, photoEnabled = fal
               {field("cpf", "CPF", { inputMode: "numeric", placeholder: "000.000.000-00" })}
             </div>
             <p className={styles.small}>Usamos o celular para avisar quando o pedido estiver pronto. Nada de spam. O CPF vai só na etiqueta de envio, como pedem as transportadoras.</p>
+            <p className={styles.small}>
+              Se você não concluir a compra, a nossa equipe pode te chamar uma vez no WhatsApp para ajudar com este pedido. Guardamos nome e celular por até 30 dias.{" "}
+              <label className={styles.optOut}>
+                <input type="checkbox" checked={optOut} onChange={(e) => changeOptOut(e.target.checked)} /> Prefiro não ser chamado(a)
+              </label>
+            </p>
           </section>
 
           <section className={styles.card} aria-labelledby="s2">
@@ -341,7 +416,7 @@ export function CheckoutForm({ live, shippingEnabled = false, photoEnabled = fal
           <button type="submit" className="btn btn-primary" style={{ width: "100%" }} disabled={sending || photoBusy} aria-busy={sending}>
             {sending ? "Gerando pagamento..." : payment === "pix" ? `Pagar ${formatPrice(total)} com Pix` : "Ir para o pagamento com cartão"}
           </button>
-          <a className={styles.back} href={whatsappFallback()} target="_blank" rel="noopener noreferrer">
+          <a className={styles.back} href={whatsappFallback()} target="_blank" rel="noopener noreferrer" onClick={() => track("whatsapp_click", { value: total })}>
             Prefere fechar pelo WhatsApp?
           </a>
           <Link href="/carrinho" className={styles.back}>

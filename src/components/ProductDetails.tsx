@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { track } from "@/lib/analytics";
 import { unavailable, availabilityLabel, swatchBackground, AUDIENCE_LABEL, MATERIAL_LABEL, SHAPE_LABEL, type Product } from "@/lib/catalog";
 import { addToCart } from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
@@ -39,6 +40,7 @@ export function ProductDetails({ product, promoAtRender }: { product: Product; p
   const [photo, setPhoto] = useState(0);
   const variant = product.variants.find((v) => v.id === variantId) ?? product.variants[0];
   const isSun = product.category === "sol";
+  useEffect(() => track("view_product", { product: product.slug, value: product.priceCents }), [product.slug, product.priceCents]);
 
   const message =
     `Olá! Vi no site a armação ${product.name} (${variant.colorName}), ` +

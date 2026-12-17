@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { clearCart } from "@/lib/cart";
+import { trackOnce } from "@/lib/analytics";
 import type { PaymentStatus } from "@/lib/checkout";
 import { formatPrice } from "@/lib/format";
 import { loadOrder, pruneOrders, updateOrder, type OrderSnapshot } from "@/lib/orders";
@@ -59,6 +60,12 @@ export function OrderStatus({ orderRef }: { orderRef: string }) {
     if (saved) setStatus(saved.status);
     setLoaded(true);
   }, [orderRef]);
+
+  useEffect(() => {
+    // Compra paga: conta uma vez por pedido. O número do pedido é o eventID (casa com o servidor).
+    if (order && order.mode === "live" && status === "aprovado")
+      trackOnce(`compra-${order.ref}`, "purchase", { value: order.totalCents, eventId: order.ref, pixel: { num_items: order.items.length } });
+  }, [order, status]);
 
   const check = useCallback(async () => {
     if (!order || order.mode !== "live") return;
