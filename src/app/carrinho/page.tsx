@@ -8,11 +8,17 @@ import { ProductCard } from "@/components/ProductCard";
 import { useCatalog } from "@/components/CatalogProvider";
 import { removeFromCart, useCart } from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
+import { useEffect } from "react";
+import { track } from "@/lib/analytics";
 import styles from "./carrinho.module.css";
 
 export default function CartPage() {
   const { items, subtotalCents } = useCart();
   const products = useCatalog();
+  const hasItems = items.length > 0;
+  useEffect(() => {
+    if (hasItems) track("view_cart");
+  }, [hasItems]);
 
   return (
     <div className="container section" style={{ paddingTop: "2.5rem" }}>
