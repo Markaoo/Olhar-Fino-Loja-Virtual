@@ -89,6 +89,29 @@ export function getTryOnAsset(slug: string): TryOnAsset | undefined {
 
 export const hasTryOn = (slug: string) => slug in assets;
 
+/** Slugs de todas as armações com recorte (usado nos testes). */
+export const tryOnSlugs = () => Object.keys(assets);
+
+/**
+ * Desenha a frente da armação com o ponto médio das lentes na origem do contexto.
+ * O destino é sempre o tamanho do recorte de referência (asset.width × asset.height),
+ * o mesmo espaço das âncoras. Sem esse tamanho explícito, o navegador usa a dimensão
+ * intrínseca da imagem: se ela vier menor (no iPhone uma miniatura da mesma URL pode
+ * ser reaproveitada), a armação sai pequena e deslocada para o canto (Aurora, 17/12/2026).
+ */
+export function drawFront(
+  ctx: Pick<CanvasRenderingContext2D, "drawImage">,
+  img: CanvasImageSource,
+  asset: Pick<TryOnAsset, "width" | "height" | "lenses">,
+) {
+  const [a, b] = asset.lenses;
+  ctx.drawImage(img, -(a.x + b.x) / 2, -(a.y + b.y) / 2, asset.width, asset.height);
+}
+
+/** Imagem carregada de verdade: `complete` também é true para imagem quebrada (erro de rede). */
+export const imageReady = (img: { complete: boolean; naturalWidth: number; naturalHeight: number }) =>
+  img.complete && img.naturalWidth > 0 && img.naturalHeight > 0;
+
 function toFrame(product: Product): TryOnFrame | null {
   const asset = getTryOnAsset(product.slug);
   if (!asset) return null;
