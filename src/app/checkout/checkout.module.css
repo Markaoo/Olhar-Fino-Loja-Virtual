@@ -274,3 +274,11 @@ div.option {
 .prescriptionUpload button { justify-self: start; }
 .prescriptionUpload p { margin: 0; }
 .prescriptionUpload p:empty { display: none; }
+
+.optOut {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.25rem;
+  cursor: pointer;
+}
