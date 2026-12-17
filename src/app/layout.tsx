@@ -12,6 +12,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { WhatsAppFloat } from "@/components/WhatsAppFloat";
 import { ScrollReveal } from "@/components/ScrollReveal";
+import { Analytics } from "@/components/Analytics";
 import { themeScript } from "@/components/ThemeToggle";
 import { CatalogProvider } from "@/components/CatalogProvider";
 import { getCatalog } from "@/lib/catalog-server";
@@ -73,6 +74,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <Footer />
           <WhatsAppFloat />
           <ScrollReveal />
+          <Analytics />
         </CatalogProvider>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusiness) }} />
         {/* Vidro líquido do cabeçalho (asimov-academy/liquid-glass-skill, MIT). Sem chamadas externas. */}
