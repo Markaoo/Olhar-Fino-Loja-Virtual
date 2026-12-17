@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FaceLandmarker, NormalizedLandmark } from "@mediapipe/tasks-vision";
 import { formatPrice } from "@/lib/format";
+import { track } from "@/lib/analytics";
 import { drawFront, imageReady, type TryOnFrame } from "@/lib/tryon";
 import styles from "./TryOn.module.css";
 
@@ -397,6 +398,7 @@ export function TryOn({ frames, initialSlug }: { frames: TryOnFrame[]; initialSl
   };
 
   const startCamera = async () => {
+    track("tryon_start");
     setError("");
     setStatus("loading");
     try {
@@ -424,6 +426,7 @@ export function TryOn({ frames, initialSlug }: { frames: TryOnFrame[]; initialSl
   };
 
   const usePhoto = async (file: File | undefined) => {
+    if (file) track("tryon_start");
     if (!file) return;
     stopCamera();
     setError("");
