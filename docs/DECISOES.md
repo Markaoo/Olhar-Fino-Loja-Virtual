@@ -213,3 +213,8 @@ Backup do site antes destas mudanças: branch `backup-2026-12-15` (main em 639cd
 - **Validação:** `node --test tests/` (13 testes, incluindo `tests/funil.test.mjs`), `tsc` sem erros, funções do banco testadas numa transação desfeita. No navegador local: eventos de página e produto respondem 204, o lead dispara uma vez e a caixa de recusa manda a exclusão.
 - **Atenção (Meta, 2025–2026):** sites que a Meta classifica como saúde podem ter eventos de fundo de funil (Purchase, Lead, AddToCart) bloqueados para otimização. Conferir no Gerenciador de Eventos se a ótica foi classificada assim; se for, otimizar campanhas por eventos personalizados ou visitas e usar o painel próprio para medir as vendas.
 - **Caixa de recusa retirada (mesmo dia, pedido do dono):** o checkout não tem mais "Prefiro não ser chamado(a)". Fica o aviso no formulário e, em `/privacidade`, a orientação de pedir para não ser chamado respondendo a conversa ou pelo WhatsApp da loja (a equipe usa Descartar no `/equipe`). O caminho `optout` da `/api/lead` continua no código, sem uso na tela.
+
+## 17/12/2026 — Fotos quebradas: cota de imagens da Vercel
+
+- O dono viu fotos de armação quebradas no celular (ex.: Sumaré, fotos 2 e 3). Os arquivos estavam no ar (200), mas o otimizador do Next na Vercel (`/_next/image`) respondia **402 OPTIMIZED_IMAGE_REQUEST_PAYMENT_REQUIRED**: acabou a cota grátis de otimização do plano. Só apareciam as que já estavam em cache.
+- Correção: `images.unoptimized: true` em `next.config.ts`. As fotos saem direto de `public/` (produtos até ~175 KB; campanha em WebP de 300 a 510 KB). O ganho de peso que a otimização dava na campanha (~35 KB no celular) fica perdido até a cota voltar ou o plano mudar; para voltar, basta tirar a linha.
