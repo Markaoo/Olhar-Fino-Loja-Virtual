@@ -43,8 +43,8 @@ export default function PrivacyPage() {
         <h2>Compra não concluída</h2>
         <p>
           Quando você preenche nome e celular no checkout, guardamos esses dados junto com os itens do carrinho, mesmo antes de pagar. Se a compra não
-          for concluída, a nossa equipe pode te chamar uma vez no WhatsApp para ajudar com esse pedido. Você pode marcar “Prefiro não ser chamado(a)”
-          no próprio checkout, e o contato é apagado na hora. Sem compra, esses dados são apagados sozinhos em até 30 dias.
+          for concluída, a nossa equipe pode te chamar no WhatsApp para ajudar com esse pedido. Se não quiser receber o contato, é só responder na
+          conversa ou pelo nosso WhatsApp, e não te chamamos mais. Sem compra, esses dados são apagados sozinhos em até 30 dias.
         </p>
 
         <h2>Medição do site</h2>
