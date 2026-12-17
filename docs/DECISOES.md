@@ -226,3 +226,10 @@ Backup do site antes destas mudanças: branch `backup-2026-12-15` (main em 639cd
 - Banco (`scripts/sql/engajamento-2026-12-17.sql`, aplicado): a checagem de `store.site_events.event` aceita os dois; `store_staff_panel` passou a separar as origens também por `utm_content` (o vídeo do anúncio), com tempo mediano e quantas viram metade da página, e devolve as 40 últimas visitas (origem, vídeo, aparelho, página de entrada, páginas, tempo, rolagem e até onde foi).
 - `/equipe`: colunas Tempo e Rolou ½ em "De onde vêm" e o quadro "Últimas visitas".
 - Validação: `node --test tests/` (14 testes), `tsc` sem erros; no navegador local, rolar metade da home e ir ao catálogo gerou `page_time` e `scroll` da home (61%) antes do `page_view` do catálogo.
+
+## 17/12/2026 — Dados do site na Prospecção do sistema interno
+
+- Pedido do Marcos: tudo o que o `/equipe` mostra também na tela Prospecção do interno (`Markaoo/olhar-fino-loja-fisica`).
+- Banco (migração `site_prospecting`, aplicada; arquivo `olhar-fino/supabase/migrations/20261217170237_site_prospecting.sql` no interno): `public.online_site_panel(p_days)` e `public.online_site_lead_status(p_lead, p_status)`, para usuário logado com papel gerente ou atendente na loja de `store.config.shop_id`; anônimo não executa. Elas só repassam para `store_staff_panel` e `store_lead_status`, então o `/equipe` e o interno mostram os mesmos números.
+- Interno: `olhar-fino/src/SiteProspects.tsx`, aberto no topo de `Prospecting.tsx`. Leads do checkout que pararam (carrinho, etapa, origem, mensagem pronta sem promessa, botão do WhatsApp que marca como contatado, Descartar/Reabrir, "Abrir perfil" quando o telefone já está no cadastro de clientes), funil, origens por vídeo com tempo e rolagem e as últimas visitas. Período de 1, 7, 30 ou 90 dias.
+- Validação: SQL simulando gerente (devolveu os 8 blocos, 15 visitas) e anônimo (permissão negada); `tsc` estrito do componente com tipos de apoio; build da Vercel do interno pronto; tela conferida logado no interno. O lint (oxlint) não rodou localmente; roda no GitHub Actions do interno.
