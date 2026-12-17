@@ -16,6 +16,14 @@ test("evento do funil: aceita o válido e descarta o resto", () => {
   assert.equal(parseTrack({ session: "abc12345xyz", event: "page_view", product: "<script>" }).product, undefined);
 });
 
+test("engajamento: tempo em segundos e rolagem em %, dentro do limite", () => {
+  assert.equal(parseTrack({ session: "abc12345xyz", event: "page_time", value: 42, path: "/" }).value, 42);
+  assert.equal(parseTrack({ session: "abc12345xyz", event: "scroll", value: 75, path: "/" }).value, 75);
+  assert.equal(parseTrack({ session: "abc12345xyz", event: "scroll", value: 140 }), null);
+  assert.equal(parseTrack({ session: "abc12345xyz", event: "page_time", value: 9999 }), null);
+  assert.equal(parseTrack({ session: "abc12345xyz", event: "page_time" }), null);
+});
+
 test("origem: UTM, fbclid, site de referência e direto", () => {
   assert.deepEqual(sourceFrom("?utm_source=facebook&utm_campaign=v7_teste&utm_content=A", "", "oticasolharfino.com.br"), { source: "facebook", medium: undefined, campaign: "v7_teste", content: "A" });
   assert.equal(sourceFrom("?fbclid=xyz", "", "oticasolharfino.com.br").source, "facebook");
