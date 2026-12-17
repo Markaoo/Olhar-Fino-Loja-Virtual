@@ -40,6 +40,25 @@ export default function PrivacyPage() {
         <h2>Aviso de reposição</h2>
         <p>Ao pedir um aviso, você informa seu WhatsApp e a armação escolhida. A equipe usa o número para avisar sobre a reposição e o remove da fila ao concluir o contato. Você também pode pedir a remoção diretamente à loja.</p>
 
+        <h2>Compra não concluída</h2>
+        <p>
+          Quando você preenche nome e celular no checkout, guardamos esses dados junto com os itens do carrinho, mesmo antes de pagar. Se a compra não
+          for concluída, a nossa equipe pode te chamar uma vez no WhatsApp para ajudar com esse pedido. Você pode marcar “Prefiro não ser chamado(a)”
+          no próprio checkout, e o contato é apagado na hora. Sem compra, esses dados são apagados sozinhos em até 30 dias.
+        </p>
+
+        <h2>Medição do site</h2>
+        <p>
+          Contamos, de forma anônima, por quais páginas as visitas passam (por exemplo: viu um produto, abriu o carrinho, começou o checkout) e de
+          qual anúncio ou site vieram. Para isso usamos um código aleatório que vale só enquanto a aba está aberta, sem cookies, sem nome, contato ou
+          endereço de IP. Esses números ficam com a loja por até 180 dias e servem para melhorar o site.
+        </p>
+        <p>
+          Com a sua permissão no aviso de cookies, usamos também o pixel da Meta (Facebook e Instagram) para medir os anúncios. Se você aceitar e
+          preencher o checkout, a Meta pode receber seu celular e e-mail de forma embaralhada (código hash), para saber se o anúncio funcionou. Se
+          recusar, nada disso é enviado. Para mudar a escolha, limpe os dados do site no navegador.
+        </p>
+
         <h2>Pagamento</h2>
         <p>
           Os pagamentos são processados pelo Mercado Pago. Para o Pix, enviamos seu e-mail e primeiro nome, como o Mercado Pago exige. No cartão,
