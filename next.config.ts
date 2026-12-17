@@ -18,6 +18,10 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
+    // A cota grátis de otimização de imagens da Vercel acabou em 17/12/2026 (resposta 402, fotos quebradas).
+    // As fotos já são leves (produtos até ~175 KB, campanha em WebP), então saem direto dos arquivos.
+    // Para voltar a otimizar: tirar esta linha (exige plano pago ou cota renovada na Vercel).
+    unoptimized: true,
     // 90 só para a campanha da home, que precisa de nitidez máxima; o resto usa 75.
     qualities: [75, 90],
     formats: ["image/avif", "image/webp"],
