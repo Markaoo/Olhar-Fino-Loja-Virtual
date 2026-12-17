@@ -58,12 +58,11 @@ export function CheckoutForm({ live, shippingEnabled = false, photoEnabled = fal
       return crypto.randomUUID();
     }
   });
-  const [optOut, setOptOut] = useState(false);
   const leadSent = useRef("");
   const leadFirst = useRef(true);
   const leadPhone = normalizePhone(form.phone);
   const leadStep = onlyDigits(form.cep).length === 8 ? "endereco" : "dados";
-  const leadKey = items.length && !optOut && leadPhone && form.name.trim().length >= 2
+  const leadKey = items.length && leadPhone && form.name.trim().length >= 2
     ? JSON.stringify([form.name.trim(), leadPhone, form.email.trim(), leadStep, items.map((i) => i.id), subtotalCents])
     : "";
 
@@ -98,13 +97,6 @@ export function CheckoutForm({ live, shippingEnabled = false, photoEnabled = fal
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [leadKey]);
 
-  const changeOptOut = (value: boolean) => {
-    setOptOut(value);
-    if (value && leadSent.current) {
-      leadSent.current = "";
-      void fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: leadId, optout: true }) }).catch(() => {});
-    }
-  };
 
   const set = (key: keyof CustomerForm, value: string) => setForm((f) => ({ ...f, [key]: value }));
 
@@ -305,10 +297,7 @@ export function CheckoutForm({ live, shippingEnabled = false, photoEnabled = fal
             </div>
             <p className={styles.small}>Usamos o celular para avisar quando o pedido estiver pronto. Nada de spam. O CPF vai só na etiqueta de envio, como pedem as transportadoras.</p>
             <p className={styles.small}>
-              Se você não concluir a compra, a nossa equipe pode te chamar uma vez no WhatsApp para ajudar com este pedido. Guardamos nome e celular por até 30 dias.{" "}
-              <label className={styles.optOut}>
-                <input type="checkbox" checked={optOut} onChange={(e) => changeOptOut(e.target.checked)} /> Prefiro não ser chamado(a)
-              </label>
+              Se você não concluir a compra, a nossa equipe pode te chamar no WhatsApp para ajudar com este pedido. Guardamos nome e celular por até 30 dias.
             </p>
           </section>
 
