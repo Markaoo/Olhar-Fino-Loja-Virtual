@@ -24,7 +24,14 @@ type Lead = {
 type Panel = {
   days: number;
   funnel: Record<string, number>;
-  sources: { origem: string; campanha: string; visitas: number; produto: number; carrinho: number; checkout: number; pedidos: number }[];
+  sources: {
+    origem: string; campanha: string; conteudo?: string; visitas: number; produto: number; carrinho: number; checkout: number; pedidos: number;
+    tempo_mediano?: number | null; rolou_metade?: number;
+  }[];
+  visits?: {
+    inicio: string; origem: string; conteudo: string | null; aparelho: string | null; entrada: string | null;
+    paginas: number; segundos: number | null; rolagem: number | null; ate_onde: string;
+  }[];
   products: { slug: string; vistas: number; carrinho: number }[];
   daily: { dia: string; visitas: number; checkout: number; pedidos: number }[];
   orders: { criados: number; pagos: number; receita_cents: number };
@@ -33,7 +40,9 @@ type Panel = {
 
 const pct = (v: number | null) => (v === null ? "—" : `${v.toLocaleString("pt-BR")}%`);
 const when = (iso: string) => new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
-const phoneLabel = (p: string) => `(${p.slice(0, 2)}) ${p.slice(2, 7)}-${p.slice(7)}`;
+const duration = (s: number | null | undefined) =>
+  s === null || s === undefined ? "—" : s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, "0")} s`;
+const phoneLabel =(p: string) => `(${p.slice(0, 2)}) ${p.slice(2, 7)}-${p.slice(7)}`;
 
 export default function EquipePage() {
   const catalog = useCatalog();
@@ -228,13 +237,18 @@ export default function EquipePage() {
             <div className={styles.card}>
               <h2>De onde vêm</h2>
               <table className={styles.table}>
-                <thead><tr><th>Origem</th><th>Visitas</th><th>Produto</th><th>Carrinho</th><th>Checkout</th><th>Pedidos</th></tr></thead>
+                <thead><tr><th>Origem</th><th>Visitas</th><th title="Metade das visitas ficou até este tempo">Tempo</th><th title="Viram pelo menos metade da página">Rolou ½</th><th>Produto</th><th>Carrinho</th><th>Checkout</th><th>Pedidos</th></tr></thead>
                 <tbody>
                   {panel.sources.map((s) => (
-                    <tr key={s.origem + s.campanha}><td>{s.origem}{s.campanha ? <small> {s.campanha}</small> : null}</td><td>{s.visitas}</td><td>{s.produto}</td><td>{s.carrinho}</td><td>{s.checkout}</td><td>{s.pedidos}</td></tr>
+                    <tr key={s.origem + s.campanha + (s.conteudo ?? "")}>
+                      <td>{s.origem}{s.campanha ? <small> {s.campanha}</small> : null}{s.conteudo ? <small> · {s.conteudo}</small> : null}</td>
+                      <td>{s.visitas}</td><td>{duration(s.tempo_mediano)}</td><td>{s.rolou_metade ?? "—"}</td>
+                      <td>{s.produto}</td><td>{s.carrinho}</td><td>{s.checkout}</td><td>{s.pedidos}</td>
+                    </tr>
                   ))}
                 </tbody>
               </table>
+              <p className="muted small">Tempo: metade das visitas ficou até esse tempo com o site na tela. Rolou ½: quantas viram pelo menos metade da página.</p>
             </div>
             <div className={styles.card}>
               <h2>Armações mais vistas</h2>
@@ -248,6 +262,26 @@ export default function EquipePage() {
               </table>
             </div>
           </section>
+
+          {panel.visits && panel.visits.length > 0 && (
+            <section className={styles.card}>
+              <h2>Últimas visitas</h2>
+              <table className={styles.table}>
+                <thead><tr><th>Quando</th><th>Origem</th><th>Entrou por</th><th>Páginas</th><th>Tempo</th><th>Viu da página</th><th>Até onde foi</th></tr></thead>
+                <tbody>
+                  {panel.visits.map((v, i) => (
+                    <tr key={v.inicio + i}>
+                      <td>{when(v.inicio)}</td>
+                      <td>{v.origem}{v.conteudo ? <small> {v.conteudo}</small> : null}{v.aparelho ? <small> · {v.aparelho}</small> : null}</td>
+                      <td>{v.entrada ?? "—"}</td><td>{v.paginas}</td><td>{duration(v.segundos)}</td>
+                      <td>{v.rolagem === null ? "—" : `${v.rolagem}%`}</td><td>{v.ate_onde}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="muted small">Sem nome nem telefone: cada linha é uma visita anônima. Tempo e rolagem valem a partir de 17/12, fim da tarde.</p>
+            </section>
+          )}
 
           <section className={styles.card}>
             <h2>Dia a dia</h2>
