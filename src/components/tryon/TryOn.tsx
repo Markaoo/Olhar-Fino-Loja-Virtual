@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FaceLandmarker, NormalizedLandmark } from "@mediapipe/tasks-vision";
 import { formatPrice } from "@/lib/format";
-import type { TryOnFrame } from "@/lib/tryon";
+import { drawFront, imageReady, type TryOnFrame } from "@/lib/tryon";
 import styles from "./TryOn.module.css";
 
 /*
@@ -245,7 +245,7 @@ function drawFrame(ctx: CanvasRenderingContext2D, img: HTMLImageElement, frame: 
   ctx.transform(X[0], X[1], Y[0], Y[1], C[0], C[1]);
   ctx.scale(scale, scale);
   ctx.rotate(-tilt);
-  ctx.drawImage(img, -mid.x, -mid.y);
+  drawFront(ctx, img, frame.asset); // sempre no tamanho do recorte de referência
   ctx.restore();
 }
 
@@ -391,7 +391,7 @@ export function TryOn({ frames, initialSlug }: { frames: TryOnFrame[]; initialSl
       const ctx = canvas.getContext("2d")!;
       ctx.drawImage(video, 0, 0, w, h);
       const img = image(currentRef.current);
-      if (poseRef.current && img.complete) drawFrame(ctx, img, currentRef.current, poseRef.current);
+      if (poseRef.current && imageReady(img)) drawFrame(ctx, img, currentRef.current, poseRef.current);
     }
     rafRef.current = requestAnimationFrame(loop);
   };
@@ -464,7 +464,7 @@ export function TryOn({ frames, initialSlug }: { frames: TryOnFrame[]; initialSl
     const ctx = canvas.getContext("2d")!;
     ctx.drawImage(photo, 0, 0);
     const img = image(current);
-    if (poseRef.current && img.complete) drawFrame(ctx, img, current, poseRef.current);
+    if (poseRef.current && imageReady(img)) drawFrame(ctx, img, current, poseRef.current);
   });
 
   const select = (frame: TryOnFrame) => {
