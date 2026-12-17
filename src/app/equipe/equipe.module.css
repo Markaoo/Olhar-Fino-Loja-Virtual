@@ -1,0 +1,223 @@
+.login {
+  display: grid;
+  gap: 0.9rem;
+  max-width: 380px;
+}
+.login label,
+.tools label {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 500;
+}
+.login input,
+.tools select {
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--areia);
+  border-radius: var(--radius-sm);
+  background: var(--branco);
+  color: var(--grafite);
+  font: inherit;
+}
+.tools label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.error {
+  color: #b42318;
+  font-weight: 500;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+.head h1 {
+  margin: 0;
+}
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.kpis div {
+  display: grid;
+  gap: 0.2rem;
+  padding: 1rem;
+  border: 1px solid var(--areia);
+  border-radius: var(--radius);
+  background: var(--branco);
+}
+.kpis strong {
+  font-size: 1.6rem;
+  color: var(--vinho);
+}
+.kpis span {
+  font-size: 0.85rem;
+  color: var(--grafite-suave);
+}
+.card {
+  padding: 1.1rem 1.2rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--areia);
+  border-radius: var(--radius);
+  background: var(--branco);
+  overflow-x: auto;
+}
+.card h2 {
+  margin-top: 0;
+  font-size: 1.3rem;
+}
+.funnel {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0 0 0.8rem;
+  padding: 0;
+  list-style: none;
+}
+.funnel li {
+  display: grid;
+  grid-template-columns: minmax(150px, 220px) 1fr 3.5rem 4rem;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.25rem 0.4rem;
+  border-radius: var(--radius-sm);
+}
+.funnel li[data-worst="true"] {
+  background: color-mix(in srgb, var(--alerta) 14%, transparent);
+}
+.label {
+  font-size: 0.92rem;
+}
+.bar {
+  height: 14px;
+  border-radius: 999px;
+  background: var(--areia-clara);
+  overflow: hidden;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--vinho);
+}
+.num {
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.rate {
+  text-align: right;
+  font-size: 0.85rem;
+  color: var(--grafite-suave);
+  font-variant-numeric: tabular-nums;
+}
+.alert {
+  padding: 0.75rem 0.9rem;
+  border-left: 4px solid var(--alerta);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--alerta) 10%, transparent);
+}
+.tabs {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 0.8rem;
+}
+.tabs button {
+  padding: 0.4rem 0.85rem;
+  border: 1px solid var(--areia);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--grafite);
+  font: inherit;
+  cursor: pointer;
+}
+.tabs button[data-on="true"] {
+  border-color: var(--vinho);
+  background: var(--vinho);
+  color: var(--branco);
+}
+.leads {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0 0 0.8rem;
+  padding: 0;
+  list-style: none;
+}
+.leads li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--areia);
+  border-radius: var(--radius-sm);
+}
+.leads li[data-status="descartado"],
+.leads li[data-status="convertido"] {
+  opacity: 0.6;
+}
+.leads small {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--grafite-suave);
+}
+.leads .ok {
+  color: var(--ok);
+  font-weight: 600;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.actions :global(.btn) {
+  min-height: 40px;
+  padding-block: 0.4rem;
+}
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1rem;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.table th,
+.table td {
+  padding: 0.45rem 0.5rem;
+  border-bottom: 1px solid var(--areia-clara);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.table th:first-child,
+.table td:first-child {
+  text-align: left;
+}
+.table small {
+  color: var(--grafite-suave);
+}
+
+@media (max-width: 600px) {
+  .funnel li {
+    grid-template-columns: 1fr 3rem 3.5rem;
+  }
+  .funnel .bar {
+    grid-column: 1 / -1;
+    order: 4;
+  }
+}
