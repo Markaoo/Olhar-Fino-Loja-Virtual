@@ -109,6 +109,8 @@ export interface TrackExtra {
   pixel?: Record<string, unknown>;
   /** Id do evento, para casar navegador e servidor. */
   eventId?: string;
+  /** Página do evento, quando não é a atual (ex.: tempo da página que acabou de ser deixada). */
+  path?: string;
 }
 
 /** Registra uma etapa do funil (e no pixel, se houver consentimento). */
@@ -118,7 +120,7 @@ export function track(event: FunnelEvent, extra: TrackExtra = {}) {
   const body = JSON.stringify({
     session: sessionId(),
     event,
-    path: location.pathname,
+    path: extra.path ?? location.pathname,
     product: extra.product,
     value: extra.value,
     device: device(),

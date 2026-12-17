@@ -16,6 +16,9 @@ export const FUNNEL_EVENTS = [
   "order_created",
   "purchase",
   "whatsapp_click",
+  // Engajamento: value = segundos com a página aberta na tela / quanto da página a pessoa viu (0 a 100%).
+  "page_time",
+  "scroll",
 ] as const;
 export type FunnelEvent = (typeof FUNNEL_EVENTS)[number];
 
@@ -32,6 +35,8 @@ export const META_EVENT: Record<FunnelEvent, { name: string; custom?: boolean } 
   order_created: { name: "PedidoCriado", custom: true },
   purchase: { name: "Purchase" },
   whatsapp_click: { name: "Contact" },
+  page_time: null,
+  scroll: null,
 };
 
 export interface TrackPayload {
@@ -56,7 +61,9 @@ export function parseTrack(input: unknown): TrackPayload | null {
   const o = input as Record<string, unknown>;
   if (typeof o.session !== "string" || !/^[a-z0-9]{8,40}$/.test(o.session)) return null;
   if (typeof o.event !== "string" || !(FUNNEL_EVENTS as readonly string[]).includes(o.event)) return null;
-  const value = typeof o.value === "number" && Number.isInteger(o.value) && o.value >= 0 && o.value <= 10_000_000 ? o.value : undefined;
+  const max = o.event === "scroll" ? 100 : o.event === "page_time" ? 3600 : 10_000_000;
+  const value = typeof o.value === "number" && Number.isInteger(o.value) && o.value >= 0 && o.value <= max ? o.value : undefined;
+  if ((o.event === "scroll" || o.event === "page_time") && value === undefined) return null;
   const path = typeof o.path === "string" && o.path.startsWith("/") ? o.path.split("?")[0].slice(0, 200) : undefined;
   return {
     session: o.session,
