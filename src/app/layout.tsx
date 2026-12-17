@@ -26,8 +26,8 @@ export const metadata: Metadata = {
   },
   description:
     "Armações de grau e óculos de sol com atendimento de ótica de bairro. Escolha online, monte suas lentes e receba em casa, com frete grátis para todo o Brasil. Loja na Lapa, em São Paulo.",
-  // Enquanto o catálogo for de demonstração, o site não deve aparecer no Google.
-  robots: { index: false, follow: false },
+  // Aberto ao Google desde 17/12/2026 (catálogo real no Supabase). Carrinho, checkout e pedido ficam de fora em robots.ts.
+  robots: { index: true, follow: true },
   openGraph: {
     type: "website",
     locale: "pt_BR",
