@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { PIXEL_ID, loadPixel, pixelPageView, readConsent, saveConsent, track, visitSource, type Consent } from "@/lib/analytics";
@@ -102,10 +101,7 @@ export function Analytics() {
   if (!PIXEL_ID || consent !== null || pathname.startsWith("/equipe")) return null;
   return (
     <div className={styles.banner} role="region" aria-label="Aviso de cookies">
-      <p>
-        Usamos cookies da Meta (Facebook e Instagram) para medir nossos anúncios. Você escolhe.{" "}
-        <Link href="/privacidade">Saiba mais</Link>
-      </p>
+      <p>Usamos cookies. Você aceita?</p>
       <div className={styles.actions}>
         <button type="button" className="btn btn-outline" onClick={() => saveConsent("nao")}>
           Recusar
