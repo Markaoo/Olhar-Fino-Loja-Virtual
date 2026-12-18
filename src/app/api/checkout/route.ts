@@ -4,7 +4,8 @@ import { getProduct, unavailable } from "@/lib/catalog";
 import { getCatalog } from "@/lib/catalog-server";
 import { splitName, validateCustomer, type CheckoutRequest, type CheckoutResponse, type CustomerForm } from "@/lib/checkout";
 import { createCardPreference, createPixOrder, mercadoPagoConfigured } from "@/lib/mercadopago";
-import { abortCheckout, attachProviderOrder, ordersDbConfigured, saveOnlineOrder } from "@/lib/orders-db";
+import { applyCouponToItems, couponDiscount, findCoupon } from "@/lib/coupon";
+import { abortCheckout, attachProviderOrder, isFirstPurchase, ordersDbConfigured, saveOnlineOrder } from "@/lib/orders-db";
 import { applyFramePromo, resolveItem, sanitizeConfig, type ResolvedItem } from "@/lib/pricing";
 import { allow } from "@/lib/rate-limit";
 
@@ -73,6 +74,30 @@ export async function POST(request: Request) {
     items.push(resolved);
   }
   items.splice(0, items.length, ...applyFramePromo(items));
+
+  // Cupom: reconhecido aqui e, quando é o de primeira compra, conferido no banco.
+  let coupon: { code: string; percent: number; discount_cents: number; subtotal_before_cents: number } | undefined;
+  if (typeof body.coupon === "string" && body.coupon.trim()) {
+    const found = findCoupon(body.coupon);
+    if (!found) return NextResponse.json<CheckoutResponse>({ ok: false, error: "Cupom não encontrado. Confira o código ou remova o cupom.", couponError: "Cupom não encontrado." }, { status: 422 });
+    if (ordersDbConfigured()) {
+      let first: boolean;
+      try {
+        first = await isFirstPurchase(customer.email.trim(), customer.cpf.replace(/\D/g, ""), customer.phone.replace(/\D/g, ""));
+      } catch (error) {
+        console.error("[checkout] cupom", error instanceof Error ? error.message : error);
+        return fail("Não conseguimos conferir o cupom agora. Tente de novo em instantes ou remova o cupom.", 503);
+      }
+      if (!first) {
+        const msg = `O cupom ${found.code} vale só para a primeira compra. Remova o cupom para continuar.`;
+        return NextResponse.json<CheckoutResponse>({ ok: false, error: msg, couponError: msg }, { status: 422 });
+      }
+    }
+    const before = items.reduce((sum, i) => sum + i.totalCents, 0);
+    const discount = couponDiscount(before, found.percent);
+    items.splice(0, items.length, ...applyCouponToItems(items, discount));
+    coupon = { code: found.code, percent: found.percent, discount_cents: discount, subtotal_before_cents: before };
+  }
   const totalCents = items.reduce((sum, i) => sum + i.totalCents, 0);
   let photo: string | undefined;
   if (body.prescriptionPhoto !== undefined) {
@@ -98,7 +123,7 @@ export async function POST(request: Request) {
 
   if (!ordersDbConfigured()) return fail("Não conseguimos verificar o estoque agora.", 503);
   try {
-    const saved = await saveOnlineOrder({ ref, mode: "live", payment, delivery, customer, items, totalCents, photo });
+    const saved = await saveOnlineOrder({ ref, mode: "live", payment, delivery, customer, items, totalCents, photo, coupon });
     if (saved.existing) return fail("Tente novamente para gerar um novo pedido.", 409);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
