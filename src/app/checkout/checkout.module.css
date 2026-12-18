@@ -282,3 +282,53 @@ div.option {
   margin-top: 0.25rem;
   cursor: pointer;
 }
+
+/* Cupom de desconto (18/12/2026) */
+.coupon {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.6rem 0;
+  font-size: 0.9rem;
+}
+.coupon label {
+  font-weight: 500;
+}
+.coupon > div {
+  display: flex;
+  gap: 0.5rem;
+}
+.coupon input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1.5px solid var(--areia);
+  border-radius: var(--radius-sm);
+  background: var(--branco);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.coupon input:focus {
+  border-color: var(--vinho);
+  outline: none;
+}
+.coupon input[aria-invalid="true"] {
+  border-color: #b3261e;
+}
+.coupon button {
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1.5px solid var(--vinho);
+  border-radius: var(--radius-sm);
+  background: var(--branco);
+  color: var(--vinho);
+  font-weight: 600;
+  cursor: pointer;
+}
+.coupon button:hover {
+  background: var(--vinho);
+  color: var(--branco);
+}
+.couponOk {
+  color: var(--ok);
+}
