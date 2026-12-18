@@ -45,6 +45,8 @@ export async function saveOnlineOrder(input: {
   items: ResolvedItem[];
   totalCents: number;
   photo?: string;
+  /** Cupom usado, guardado no histórico do pedido para a equipe ver. */
+  coupon?: { code: string; percent: number; discount_cents: number; subtotal_before_cents: number };
 }) {
   const c = input.customer;
   const subtotal = input.items.reduce((sum, i) => sum + i.totalCents, 0);
@@ -56,6 +58,7 @@ export async function saveOnlineOrder(input: {
     ...(input.photo ? { p_photo: input.photo } : {}),
     p: {
       ref: input.ref,
+      ...(input.coupon ? { coupon: input.coupon } : {}),
       mode: input.mode,
       payment_method: input.payment,
       delivery: input.delivery,
@@ -87,6 +90,11 @@ export async function saveOnlineOrder(input: {
       }),
     },
   });
+}
+
+/** true se o comprador nunca teve pedido pago na loja online (e-mail, CPF ou celular). */
+export function isFirstPurchase(email: string, cpf: string, phone: string) {
+  return rpc<boolean>("store_coupon_first_purchase", { p_email: email, p_cpf: cpf, p_phone: phone });
 }
 
 export async function attachProviderOrder(ref: string, providerOrderId: string) {

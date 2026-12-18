@@ -44,6 +44,13 @@ export function sessionId(): string {
 /** Guarda a origem da visita no começo da sessão (primeiro clique vale para a sessão toda). */
 export function visitSource(): Source {
   try {
+    // Cupom no link do anúncio (?cupom=...), em qualquer página: o checkout aplica depois.
+    const cupom = new URLSearchParams(location.search).get("cupom");
+    if (cupom) sessionStorage.setItem("olharfino:cupom", cupom.slice(0, 30));
+  } catch {
+    /* ignora */
+  }
+  try {
     const saved = sessionStorage.getItem(SOURCE_KEY);
     if (saved) return JSON.parse(saved) as Source;
     const found = sourceFrom(location.search, document.referrer, location.hostname) ?? {};

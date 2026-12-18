@@ -45,6 +45,8 @@ export interface CheckoutRequest {
   customer: CustomerForm;
   delivery: Delivery;
   payment: PaymentMethod;
+  /** Cupom digitado (ex.: PRIMEIRACOMPRA). O desconto é calculado no servidor. */
+  coupon?: string;
 }
 
 export type CheckoutResponse =
@@ -59,7 +61,7 @@ export type CheckoutResponse =
       pix: { qrCode: string | null; qrCodeBase64: string | null; ticketUrl: string | null };
     }
   | { ok: true; ref: string; mode: "live"; payment: "cartao"; totalCents: number; redirectUrl: string }
-  | { ok: false; error: string; fields?: Partial<Record<keyof CustomerForm, string>> };
+  | { ok: false; error: string; fields?: Partial<Record<keyof CustomerForm, string>>; couponError?: string };
 
 export type PaymentStatus = "pendente" | "aprovado" | "recusado" | "expirado";
 
