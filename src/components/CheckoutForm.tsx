@@ -22,6 +22,7 @@ import {
   type Delivery,
   type PaymentMethod,
 } from "@/lib/checkout";
+import { couponDiscount, findCoupon, FIRST_PURCHASE_COUPON } from "@/lib/coupon";
 import { formatPrice } from "@/lib/format";
 import { prescriptionText, productionDays } from "@/lib/lenses";
 import { saveOrder, type OrderSnapshot } from "@/lib/orders";
@@ -45,6 +46,28 @@ export function CheckoutForm({ live, shippingEnabled = false, photoEnabled = fal
   const [photoBusy, setPhotoBusy] = useState(false);
   const [serverError, setServerError] = useState("");
   const [cepStatus, setCepStatus] = useState<"" | "buscando" | "ok" | "erro">("");
+  // Cupom: aceita também ?cupom=PRIMEIRACOMPRA no link. A primeira compra é conferida no servidor.
+  const [couponInput, setCouponInput] = useState("");
+  const [coupon, setCoupon] = useState<typeof FIRST_PURCHASE_COUPON | null>(null);
+  const [couponMsg, setCouponMsg] = useState("");
+  useEffect(() => {
+    try {
+      const fromUrl = new URLSearchParams(window.location.search).get("cupom") ?? sessionStorage.getItem("olharfino:cupom");
+      const found = findCoupon(fromUrl);
+      if (found) {
+        setCouponInput(found.code);
+        setCoupon(found);
+      }
+    } catch {
+      /* ignora */
+    }
+  }, []);
+  const applyCoupon = () => {
+    const found = findCoupon(couponInput);
+    setCoupon(found);
+    setCouponMsg(found ? "" : couponInput.trim() ? "Cupom não encontrado." : "");
+    if (found) setCouponInput(found.code);
+  };
   const lastCep = useRef("");
   // Lead do checkout: se a pessoa não terminar, a equipe pode chamar no WhatsApp (ver /privacidade).
   const [leadId] = useState(() => {
@@ -139,7 +162,8 @@ export function CheckoutForm({ live, shippingEnabled = false, photoEnabled = fal
     <Link className="btn btn-primary" href="/carrinho">Revisar carrinho</Link>
   </div>;
 
-  const total = subtotalCents;
+  const discountCents = coupon ? couponDiscount(subtotalCents, coupon.percent) : 0;
+  const total = subtotalCents - discountCents;
   const canAttach = photoEnabled && items.some(i => i.config.use === "grau");
   const attached = canAttach && Boolean(photo);
   const needsPrescription = items.some((i) => i.config.use === "grau" && i.config.prescriptionMethod !== "digitar");
@@ -174,6 +198,7 @@ export function CheckoutForm({ live, shippingEnabled = false, photoEnabled = fal
       ...(attached ? { prescriptionPhoto: photo } : {}),
       delivery,
       payment,
+      ...(coupon ? { coupon: coupon.code } : {}),
     };
 
     setSending(true);
@@ -191,6 +216,7 @@ export function CheckoutForm({ live, shippingEnabled = false, photoEnabled = fal
       setSending(false);
       setServerError(data.error);
       if (data.fields) setErrors(data.fields);
+      if (data.couponError) setCouponMsg(data.couponError);
       return;
     }
 
@@ -386,6 +412,43 @@ export function CheckoutForm({ live, shippingEnabled = false, photoEnabled = fal
             <span>Entrega</span>
             <span className={styles.free}>Grátis</span>
           </div>
+          <div className={styles.coupon}>
+            <label htmlFor="f-coupon">Cupom de desconto</label>
+            <div>
+              <input
+                id="f-coupon"
+                value={couponInput}
+                placeholder="Ex.: PRIMEIRACOMPRA"
+                autoCapitalize="characters"
+                aria-invalid={Boolean(couponMsg)}
+                aria-describedby={couponMsg ? "e-coupon" : undefined}
+                onChange={(e) => {
+                  setCouponInput(e.target.value.toUpperCase());
+                  setCouponMsg("");
+                  if (coupon) setCoupon(null);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    applyCoupon();
+                  }
+                }}
+              />
+              {coupon ? (
+                <button type="button" onClick={() => { setCoupon(null); setCouponInput(""); setCouponMsg(""); }}>Remover</button>
+              ) : (
+                <button type="button" onClick={applyCoupon}>Aplicar</button>
+              )}
+            </div>
+            {couponMsg && <small id="e-coupon" className={styles.error}>{couponMsg}</small>}
+            {coupon && !couponMsg && <small className={styles.couponOk}>Cupom aplicado: {coupon.percent}% de desconto na primeira compra.</small>}
+          </div>
+          {coupon && (
+            <div className={styles.row}>
+              <span>Cupom {coupon.code}</span>
+              <span className={styles.free}>− {formatPrice(discountCents)}</span>
+            </div>
+          )}
           <div className={`${styles.row} ${styles.total}`}>
             <span>Total</span>
             <span>{formatPrice(total)}</span>
