@@ -79,13 +79,13 @@ export function PromoCountdown({ variant = "band" }: { variant?: "band" | "slim"
         <div className={styles.copy}>
           <span className={styles.tag}>Especial de fim de ano</span>
           <h2 id={`promo-${variant}`} className={styles.title}>
-            {minFrames} armações por <em>{price(total)}</em>
+            Levando {minFrames} armações, <em>{price(promoCents)} <span>cada</span></em>
           </h2>
           <p className={styles.savings}>
             <s>{price(original)}</s> Economize {price(original - total)}
           </p>
           <p className={styles.note}>
-            De {price(listCents)} por {price(promoCents)} cada. <span>Lentes à parte.</span>
+            Total de {price(total)} pelas duas. <span>Lentes à parte.</span>
           </p>
         </div>
 

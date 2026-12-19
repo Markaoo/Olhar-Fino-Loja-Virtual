@@ -67,9 +67,11 @@
   line-height: 1;
   color: inherit;
 }
+.title em span { font-size: 0.65em; }
 .title em {
   display: block;
   font-size: 1.55em;
+  white-space: nowrap;
   color: #ffda93;
 }
 .savings {
