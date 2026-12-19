@@ -54,9 +54,16 @@ export default function PrivacyPage() {
           endereço de IP. Esses números ficam com a loja por até 180 dias e servem para melhorar o site.
         </p>
         <p>
-          Com a sua permissão no aviso de cookies, usamos também o pixel da Meta (Facebook e Instagram) para medir os anúncios. Se você aceitar e
-          preencher o checkout, a Meta pode receber seu celular e e-mail de forma embaralhada (código hash), para saber se o anúncio funcionou. Se
-          recusar, nada disso é enviado. Para mudar a escolha, limpe os dados do site no navegador.
+          Para saber se os nossos anúncios no Facebook e no Instagram funcionam, o servidor do site avisa a Meta quando uma visita vê uma página,
+          um produto, coloca no carrinho, começa o checkout ou compra (API de Conversões da Meta). Junto vão o endereço de IP, o tipo de navegador,
+          a página e, se você veio de um anúncio, o código do clique. Se você preencher o checkout, a Meta pode receber também seu celular, e-mail e
+          primeiro nome de forma embaralhada (código hash), nunca o texto original. Fazemos isso com base no nosso interesse legítimo em medir a
+          publicidade (LGPD, art. 7º, IX).
+        </p>
+        <p>
+          Se você aceitar no aviso de cookies, usamos também o pixel da Meta no seu navegador, que grava cookies próprios. Se clicar em
+          &quot;Recusar&quot;, o pixel não carrega e o site não manda nenhum desses avisos para a Meta. Para mudar a escolha, limpe os dados do site
+          no navegador.
         </p>
 
         <h2>Pagamento</h2>

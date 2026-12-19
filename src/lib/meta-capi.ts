@@ -6,8 +6,9 @@ import { clientIp } from "./rate-limit";
  * Liga sozinha quando existirem, na Vercel:
  *   NEXT_PUBLIC_META_PIXEL_ID  id do pixel (o mesmo do navegador)
  *   META_CAPI_TOKEN            token gerado no Gerenciador de Eventos (nunca no código)
- * Telefone e e-mail vão só como hash SHA-256, como a Meta exige.
- * Só é chamada para quem aceitou os cookies (o navegador avisa em `consent`).
+ * Telefone, e-mail e nome vão só como hash SHA-256, como a Meta exige.
+ * Desde 19/12/2026 (decisão do dono): vai para todo mundo, menos quem clicou em
+ * "Recusar" no aviso de cookies (o navegador avisa). Ver /privacidade.
  */
 
 const sha = (v: string) => createHash("sha256").update(v.trim().toLowerCase()).digest("hex");
@@ -16,20 +17,22 @@ export function capiConfigured() {
   return Boolean(process.env.NEXT_PUBLIC_META_PIXEL_ID && process.env.META_CAPI_TOKEN);
 }
 
-export async function sendServerEvent(
-  request: Request,
-  input: {
-    name: "Lead" | "InitiateCheckout" | "AddPaymentInfo" | "Purchase";
-    eventId: string;
-    phone?: string;
-    email?: string;
-    firstName?: string;
-    fbp?: string;
-    fbc?: string;
-    valueCents?: number;
-    sourceUrl?: string;
-  },
-) {
+export interface ServerEvent {
+  name: string;
+  eventId: string;
+  phone?: string;
+  email?: string;
+  firstName?: string;
+  fbp?: string;
+  fbc?: string;
+  valueCents?: number;
+  sourceUrl?: string;
+  /** Produto (slug), para o ViewContent / AddToCart. */
+  product?: string;
+  numItems?: number;
+}
+
+export async function sendServerEvent(request: Request, input: ServerEvent) {
   if (!capiConfigured()) return;
   const user_data: Record<string, unknown> = {
     client_ip_address: clientIp(request),
@@ -41,6 +44,10 @@ export async function sendServerEvent(
   if (input.firstName) user_data.fn = [sha(input.firstName)];
   if (input.fbp && /^fb\.\d\.\d+\.\d+$/.test(input.fbp)) user_data.fbp = input.fbp;
   if (input.fbc && /^fb\.\d\.\d+\.[\w-]+$/.test(input.fbc)) user_data.fbc = input.fbc;
+  const custom_data: Record<string, unknown> = {};
+  if (input.valueCents !== undefined) Object.assign(custom_data, { value: input.valueCents / 100, currency: "BRL" });
+  if (input.product) Object.assign(custom_data, { content_ids: [input.product], content_type: "product" });
+  if (input.numItems) custom_data.num_items = input.numItems;
   const body = {
     data: [
       {
@@ -50,7 +57,7 @@ export async function sendServerEvent(
         action_source: "website",
         event_source_url: input.sourceUrl,
         user_data,
-        ...(input.valueCents !== undefined ? { custom_data: { value: input.valueCents / 100, currency: "BRL" } } : {}),
+        ...(Object.keys(custom_data).length ? { custom_data } : {}),
       },
     ],
   };

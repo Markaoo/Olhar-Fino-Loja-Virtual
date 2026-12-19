@@ -8,8 +8,10 @@ import { META_EVENT, sourceFrom, type FunnelEvent } from "./tracking-rules";
  * 1. Funil próprio, anônimo, sempre ligado: cada etapa vai para /api/t e fica no
  *    banco da loja (store.site_events). Sem cookies, sem dados pessoais.
  * 2. Pixel da Meta: só carrega com NEXT_PUBLIC_META_PIXEL_ID e depois que a pessoa
- *    aceita no aviso de cookies. Cada evento leva um eventID para não contar em dobro
- *    com a API de Conversões (servidor).
+ *    aceita no aviso de cookies.
+ * 3. API de Conversões (servidor): os eventos da Meta vão junto no /api/t, com um id
+ *    que o pixel repete (a Meta não conta em dobro). Vale para todo mundo, menos quem
+ *    clicou em "Recusar" (decisão do dono, 19/12/2026).
  */
 
 declare global {
@@ -23,6 +25,7 @@ export const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID ?? "";
 const CONSENT_KEY = "olharfino:cookies:v1";
 const SESSION_KEY = "olharfino:sessao";
 const SOURCE_KEY = "olharfino:origem";
+const FBC_KEY = "olharfino:fbc";
 
 type Source = { source?: string; medium?: string; campaign?: string; content?: string };
 
@@ -45,8 +48,13 @@ export function sessionId(): string {
 export function visitSource(): Source {
   try {
     // Cupom no link do anúncio (?cupom=...), em qualquer página: o checkout aplica depois.
-    const cupom = new URLSearchParams(location.search).get("cupom");
+    const q = new URLSearchParams(location.search);
+    const cupom = q.get("cupom");
     if (cupom) sessionStorage.setItem("olharfino:cupom", cupom.slice(0, 30));
+    // Clique no anúncio: a Meta usa o fbclid para ligar a visita ao anúncio (formato do _fbc).
+    const fbclid = q.get("fbclid");
+    if (fbclid && /^[\w-]{10,300}$/.test(fbclid) && !sessionStorage.getItem(FBC_KEY)?.endsWith(`.${fbclid}`))
+      sessionStorage.setItem(FBC_KEY, `fb.1.${Date.now()}.${fbclid}`);
   } catch {
     /* ignora */
   }
@@ -101,11 +109,7 @@ export function loadPixel() {
   script.src = "https://connect.facebook.net/en_US/fbevents.js";
   document.head.appendChild(script);
   fbq("init", PIXEL_ID);
-  fbq("track", "PageView");
-}
-
-export function pixelPageView() {
-  if (window.fbq && readConsent() === "sim") window.fbq("track", "PageView");
+  // O PageView sai pelo track("page_view"), com o mesmo id do servidor.
 }
 
 export interface TrackExtra {
@@ -120,10 +124,13 @@ export interface TrackExtra {
   path?: string;
 }
 
-/** Registra uma etapa do funil (e no pixel, se houver consentimento). */
+/** Registra uma etapa do funil (e na Meta: servidor, e pixel se a pessoa aceitou). */
 export function track(event: FunnelEvent, extra: TrackExtra = {}) {
   if (typeof window === "undefined") return;
   const src = visitSource();
+  const meta = META_EVENT[event];
+  const consent = readConsent();
+  const eventId = extra.eventId ?? `${event}-${randomId(16)}`;
   const body = JSON.stringify({
     session: sessionId(),
     event,
@@ -132,6 +139,16 @@ export function track(event: FunnelEvent, extra: TrackExtra = {}) {
     value: extra.value,
     device: device(),
     ...src,
+    ...(meta && consent !== "nao"
+      ? {
+          meta: {
+            id: eventId,
+            url: `${location.origin}${extra.path ?? location.pathname}`,
+            numItems: typeof extra.pixel?.num_items === "number" ? extra.pixel.num_items : undefined,
+            ...metaCookies(),
+          },
+        }
+      : {}),
   });
   try {
     const sent = navigator.sendBeacon?.("/api/t", new Blob([body], { type: "application/json" }));
@@ -139,12 +156,11 @@ export function track(event: FunnelEvent, extra: TrackExtra = {}) {
   } catch {
     /* medição nunca atrapalha a compra */
   }
-  const meta = META_EVENT[event];
-  if (meta && window.fbq && readConsent() === "sim") {
+  if (meta && window.fbq && consent === "sim") {
     const data: Record<string, unknown> = { ...extra.pixel };
     if (extra.value !== undefined) Object.assign(data, { value: extra.value / 100, currency: "BRL" });
     if (extra.product) Object.assign(data, { content_ids: [extra.product], content_type: "product" });
-    window.fbq(meta.custom ? "trackCustom" : "track", meta.name, data, extra.eventId ? { eventID: extra.eventId } : undefined);
+    window.fbq(meta.custom ? "trackCustom" : "track", meta.name, data, { eventID: eventId });
   }
 }
 
@@ -160,8 +176,20 @@ export function trackOnce(key: string, event: FunnelEvent, extra: TrackExtra = {
   track(event, extra);
 }
 
-/** Cookies da Meta para a API de Conversões casar o servidor com o navegador. */
-export function metaCookies() {
+/**
+ * Identificadores da Meta para a API de Conversões ligar o evento ao anúncio.
+ * _fbp/_fbc só existem se o pixel carregou (aceitou); sem isso, usa o fbclid do link
+ * do anúncio guardado na aba. Quem recusou não manda nada.
+ */
+export function metaCookies(): { fbp?: string; fbc?: string; meta?: true } {
+  if (readConsent() === "nao") return {};
   const get = (name: string) => document.cookie.split("; ").find((c) => c.startsWith(`${name}=`))?.split("=")[1];
-  return readConsent() === "sim" ? { fbp: get("_fbp"), fbc: get("_fbc") } : {};
+  let fbc = get("_fbc");
+  try {
+    fbc ??= sessionStorage.getItem(FBC_KEY) ?? undefined;
+  } catch {
+    /* sem armazenamento */
+  }
+  // meta: true = não recusou (o /api/lead usa para mandar o Lead à Meta).
+  return { fbp: get("_fbp"), fbc, meta: true };
 }

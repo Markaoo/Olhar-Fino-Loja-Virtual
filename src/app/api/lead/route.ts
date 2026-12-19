@@ -25,8 +25,8 @@ export async function POST(request: Request) {
       return Response.json({ ok: true });
     }
     await saveLead(lead);
-    // Para a Meta, só quem aceitou os cookies, e um Lead por pessoa (o id do lead casa com o do navegador).
-    if (!("optout" in lead) && raw?.consent === true && raw.first === true) {
+    // Para a Meta, só quem não recusou os cookies, e um Lead por pessoa (o id do lead casa com o do navegador).
+    if (!("optout" in lead) && (raw?.consent === true || raw?.meta === true) && raw.first === true) {
       await sendServerEvent(request, {
         name: "Lead",
         eventId: `lead-${lead.id}`,
