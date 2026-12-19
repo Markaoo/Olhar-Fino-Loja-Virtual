@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizePhone, parseLead, parseTrack, sourceFrom } from "../src/lib/tracking-rules.ts";
+import { normalizePhone, parseLead, parseMeta, parseTrack, sourceFrom } from "../src/lib/tracking-rules.ts";
 import { biggestDrop, funnelRows, leadMessage } from "../src/lib/funnel.ts";
 
 const ID = "3f2b8c1e-9d4a-4b7e-8a1f-2c3d4e5f6a7b";
@@ -70,4 +70,17 @@ test("mensagem do WhatsApp para o lead não promete nada", () => {
   assert.match(msg, /^Olá, Maria!/);
   assert.match(msg, /Aurora/);
   assert.doesNotMatch(msg, /garantia|prazo|desconto|grátis/i);
+});
+
+test("parte da Meta (API de Conversões): limpa a url e confere os ids", () => {
+  const ok = parseMeta({ id: "view_product-abc123def456", url: "https://oticasolharfino.com.br/produto/aurora?fbclid=x", fbc: "fb.1.1766100000000.IwAR123abc", fbp: "fb.1.1766100000000.123456", numItems: 2 });
+  assert.equal(ok.url, "https://oticasolharfino.com.br/produto/aurora"); // sem query string
+  assert.equal(ok.fbc, "fb.1.1766100000000.IwAR123abc");
+  assert.equal(ok.numItems, 2);
+  assert.equal(parseMeta({ id: "x" }), null); // id curto
+  assert.equal(parseMeta(undefined), null);
+  const ruim = parseMeta({ id: "page_view-abcdef", url: "javascript:alert(1)", fbc: "<script>", fbp: "nada" });
+  assert.equal(ruim.url, undefined);
+  assert.equal(ruim.fbc, undefined);
+  assert.equal(ruim.fbp, undefined);
 });

@@ -24,7 +24,7 @@ export type FunnelEvent = (typeof FUNNEL_EVENTS)[number];
 
 /** Nome do evento padrão da Meta para cada etapa (as que não têm equivalente ficam como personalizadas). */
 export const META_EVENT: Record<FunnelEvent, { name: string; custom?: boolean } | null> = {
-  page_view: null, // o PageView sai junto com o carregamento do pixel e a cada troca de página
+  page_view: { name: "PageView" },
   view_product: { name: "ViewContent" },
   tryon_start: { name: "ProvadorVirtual", custom: true },
   add_to_cart: { name: "AddToCart" },
@@ -76,6 +76,41 @@ export function parseTrack(input: unknown): TrackPayload | null {
     campaign: clean(o.campaign, 120),
     content: clean(o.content, 120),
     device: o.device === "celular" || o.device === "computador" ? o.device : undefined,
+  };
+}
+
+/**
+ * Parte do evento que vai para a Meta pelo servidor (API de Conversões).
+ * Só vem do navegador de quem não recusou no aviso de cookies.
+ */
+export interface MetaPayload {
+  id: string;
+  url?: string;
+  fbp?: string;
+  fbc?: string;
+  numItems?: number;
+}
+
+/** Confere a parte "meta" do evento. null = não mandar para a Meta. */
+export function parseMeta(input: unknown): MetaPayload | null {
+  if (!input || typeof input !== "object") return null;
+  const o = input as Record<string, unknown>;
+  if (typeof o.id !== "string" || !/^[\w-]{6,80}$/.test(o.id)) return null;
+  let url: string | undefined;
+  try {
+    if (typeof o.url === "string" && o.url.length <= 300) {
+      const u = new URL(o.url);
+      if (u.protocol === "https:" || u.hostname === "localhost") url = `${u.origin}${u.pathname}`;
+    }
+  } catch {
+    /* sem url */
+  }
+  return {
+    id: o.id,
+    url,
+    fbp: typeof o.fbp === "string" && /^fb\.\d\.\d+\.\d+$/.test(o.fbp) ? o.fbp : undefined,
+    fbc: typeof o.fbc === "string" && o.fbc.length <= 400 && /^fb\.\d\.\d+\.[\w-]+$/.test(o.fbc) ? o.fbc : undefined,
+    numItems: typeof o.numItems === "number" && Number.isInteger(o.numItems) && o.numItems > 0 && o.numItems < 100 ? o.numItems : undefined,
   };
 }
 
