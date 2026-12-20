@@ -86,7 +86,10 @@ export function visitSource(): Source {
     // Cupom no link do anúncio (?cupom=...), em qualquer página: o checkout aplica depois.
     const q = new URLSearchParams(location.search);
     const cupom = q.get("cupom");
-    if (cupom) sessionStorage.setItem("olharfino:cupom", cupom.slice(0, 30));
+    if (cupom) {
+      sessionStorage.setItem("olharfino:cupom", cupom.slice(0, 30));
+      window.dispatchEvent(new Event("olharfino:cupom")); // a página do produto mostra "Cupom ativado"
+    }
     // Clique no anúncio: a Meta usa o fbclid para ligar a visita ao anúncio (formato do _fbc).
     const fbclid = q.get("fbclid");
     if (fbclid && /^[\w-]{10,300}$/.test(fbclid) && !sessionStorage.getItem(FBC_KEY)?.endsWith(`.${fbclid}`))
