@@ -7,11 +7,11 @@ import { META_EVENT, sourceFrom, type FunnelEvent } from "./tracking-rules";
  *
  * 1. Funil próprio, anônimo, sempre ligado: cada etapa vai para /api/t e fica no
  *    banco da loja (store.site_events). Sem cookies, sem dados pessoais.
- * 2. Pixel da Meta: só carrega com NEXT_PUBLIC_META_PIXEL_ID e depois que a pessoa
- *    aceita no aviso de cookies.
+ * 2. Pixel da Meta: carrega com NEXT_PUBLIC_META_PIXEL_ID para todo mundo. Desde 20/12/2026
+ *    (decisão do dono) não há aviso de cookies; quem clicou em "Recusar" no aviso antigo
+ *    continua fora (a escolha "nao" segue guardada no navegador).
  * 3. API de Conversões (servidor): os eventos da Meta vão junto no /api/t, com um id
- *    que o pixel repete (a Meta não conta em dobro). Vale para todo mundo, menos quem
- *    clicou em "Recusar" (decisão do dono, 19/12/2026).
+ *    que o pixel repete (a Meta não conta em dobro). Mesma regra do pixel.
  */
 
 declare global {
@@ -126,7 +126,7 @@ export function saveConsent(value: "sim" | "nao") {
   window.dispatchEvent(new Event("olharfino:consent"));
 }
 
-/** Carrega o pixel (uma vez). Só chamar com consentimento. */
+/** Carrega o pixel (uma vez). Não chamar para quem recusou ("nao"). */
 export function loadPixel() {
   if (!PIXEL_ID || window.fbq) return;
   seedFbpCookie();
@@ -194,7 +194,7 @@ export function track(event: FunnelEvent, extra: TrackExtra = {}) {
   } catch {
     /* medição nunca atrapalha a compra */
   }
-  if (meta && window.fbq && consent === "sim") {
+  if (meta && window.fbq && consent !== "nao") {
     const data: Record<string, unknown> = { ...extra.pixel };
     if (extra.value !== undefined) Object.assign(data, { value: extra.value / 100, currency: "BRL" });
     if (extra.product) Object.assign(data, { content_ids: [extra.product], content_type: "product" });
