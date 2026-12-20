@@ -1,31 +1,25 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-import { PIXEL_ID, loadPixel, readConsent, saveConsent, track, visitSource, type Consent } from "@/lib/analytics";
-import styles from "./Analytics.module.css";
+import { useEffect } from "react";
+import { loadPixel, readConsent, track, visitSource } from "@/lib/analytics";
 
-/** Conta cada página vista no funil e cuida do aviso de cookies e do pixel da Meta. */
+/**
+ * Conta cada página vista no funil e carrega o pixel da Meta.
+ * Desde 20/12/2026 (decisão do dono) não há aviso de cookies: o pixel carrega para todo mundo,
+ * menos quem já tinha clicado em "Recusar" no aviso antigo (essa escolha continua guardada).
+ */
 export function Analytics() {
   const pathname = usePathname();
-  const [consent, setConsent] = useState<Consent | "carregando">("carregando");
 
   useEffect(() => {
     visitSource();
-    const sync = () => {
-      const c = readConsent();
-      setConsent(c);
-      if (c === "sim") loadPixel();
-    };
-    sync();
-    window.addEventListener("olharfino:consent", sync);
-    return () => window.removeEventListener("olharfino:consent", sync);
-  }, []);
+    if (readConsent() !== "nao" && !pathname.startsWith("/equipe")) loadPixel();
+  }, [pathname]);
 
   useEffect(() => {
     if (pathname.startsWith("/equipe")) return;
-    // Vai para o funil, para a Meta pelo servidor e, se aceitou, também pelo pixel (mesmo id).
+    // Vai para o funil, para a Meta pelo servidor e pelo pixel (mesmo id).
     track("page_view");
   }, [pathname]);
 
@@ -95,21 +89,5 @@ export function Analytics() {
     };
   }, [pathname]);
 
-  // Sem pixel configurado não há cookie de terceiros: não precisa perguntar.
-  if (!PIXEL_ID || consent !== null || pathname.startsWith("/equipe")) return null;
-  return (
-    <div className={styles.banner} role="region" aria-label="Aviso de cookies">
-      <p>
-        Usamos cookies e medimos os anúncios com a Meta. Você aceita? <Link href="/privacidade">Saiba mais</Link>
-      </p>
-      <div className={styles.actions}>
-        <button type="button" className="btn btn-outline" onClick={() => saveConsent("nao")}>
-          Recusar
-        </button>
-        <button type="button" className="btn btn-primary" onClick={() => saveConsent("sim")}>
-          Aceitar
-        </button>
-      </div>
-    </div>
-  );
+  return null;
 }

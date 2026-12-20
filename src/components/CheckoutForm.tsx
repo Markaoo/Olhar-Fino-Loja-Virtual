@@ -110,7 +110,7 @@ export function CheckoutForm({ live, shippingEnabled = false, photoEnabled = fal
           id: leadId, session: sessionId(), name: form.name.trim(), phone: leadPhone, email: form.email.trim(),
           cart: items.map((i) => ({ name: i.product.name, color: i.variant.colorName, totalCents: i.totalCents })),
           total: subtotalCents, step: leadStep, source: src.source, campaign: src.campaign,
-          first, consent: readConsent() === "sim", ...metaCookies(),
+          first, consent: readConsent() !== "nao", ...metaCookies(),
         }),
       }).catch(() => {});
       if (first) track("lead", { value: subtotalCents, eventId: `lead-${leadId}` });
