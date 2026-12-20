@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
 import { unavailable, availabilityLabel, swatchBackground, AUDIENCE_LABEL, MATERIAL_LABEL, SHAPE_LABEL, type Product } from "@/lib/catalog";
 import { addToCart } from "@/lib/cart";
@@ -13,6 +13,9 @@ import { RestockForm } from "./RestockForm";
 import { LensFlow } from "./LensFlow";
 import { ProductPhoto } from "./ProductPhoto";
 import { FRAME_PROMO } from "@/lib/pricing";
+import { PAIR_COUPON } from "@/lib/coupon";
+import { prescriptionLenses } from "@/lib/lenses";
+import { useSavedCoupon } from "@/lib/useSavedCoupon";
 import { useFramePromoActive } from "@/lib/useFramePromoActive";
 import { PromoTimer } from "./PromoCountdown";
 import { FrameOutline } from "./FramePlaceholder";
@@ -40,6 +43,29 @@ export function ProductDetails({ product, promoAtRender }: { product: Product; p
   const [photo, setPhoto] = useState(0);
   const variant = product.variants.find((v) => v.id === variantId) ?? product.variants[0];
   const isSun = product.category === "sol";
+  // Oferta DUPLA99 (dono, 20/12/2026): 2 óculos de grau, as duas armações por R$ 99.
+  const pairOffer = !isSun && product.priceCents === PAIR_COUPON.listCents && !product.demo;
+  const [savedCoupon, saveCoupon] = useSavedCoupon();
+  const pairActive = pairOffer && savedCoupon?.code === PAIR_COUPON.code;
+  const lensFrom = Math.min(...prescriptionLenses.map((l) => l.priceCents));
+  const usePairCoupon = () => {
+    saveCoupon(PAIR_COUPON.code);
+  };
+  // Barra fixa de compra no celular: aparece quando o botão principal sai da tela.
+  const actionsRef = useRef<HTMLDivElement>(null);
+  const [actionsVisible, setActionsVisible] = useState(true);
+  useEffect(() => {
+    const el = actionsRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const obs = new IntersectionObserver(([entry]) => setActionsVisible(entry.isIntersecting || entry.boundingClientRect.top < 0));
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+  const showBar = !actionsVisible && !flowOpen && !unavailable(variant);
+  useEffect(() => {
+    document.body.classList.toggle("buybar", showBar);
+    return () => document.body.classList.remove("buybar");
+  }, [showBar]);
   useEffect(() => track("view_product", { product: product.slug, value: product.priceCents }), [product.slug, product.priceCents]);
 
   const message =
@@ -53,6 +79,21 @@ export function ProductDetails({ product, promoAtRender }: { product: Product; p
 
   return (
     <div className={styles.grid}>
+      {pairOffer && (
+        <div className={styles.offer} role="note">
+          <p>
+            <strong>Cupom {PAIR_COUPON.code}</strong>
+            <span>2 óculos de grau: as duas armações por {formatPrice(PAIR_COUPON.frameCents * 2)}</span>
+          </p>
+          {pairActive ? (
+            <span className={styles.offerOk}>Cupom ativado ✓</span>
+          ) : (
+            <button type="button" className={styles.offerBtn} onClick={usePairCoupon}>
+              Usar cupom
+            </button>
+          )}
+        </div>
+      )}
       <div className={styles.gallery}>
         <ProductPhoto
           src={variant.images[photo] ?? variant.images[0]}
@@ -79,11 +120,26 @@ export function ProductDetails({ product, promoAtRender }: { product: Product; p
           {product.ref && <span className="tag">Ref. {product.ref}</span>}
         </div>
         <h1 className={styles.name}>{product.name}</h1>
-        <p className={styles.price}>
-          {formatPrice(product.priceCents)}
-          <span className={styles.priceNote}>{isSun ? "com lentes solares" : "só a armação · lentes na próxima etapa"}</span>
-        </p>
-        {promoAtRender && promoActive && (
+        {pairOffer ? (
+          <div className={styles.pairPrice}>
+            <p className={styles.price}>
+              <s>{formatPrice(product.priceCents)}</s> {formatPrice(PAIR_COUPON.frameCents)}
+              <span className={styles.priceNote}>
+                a armação, levando 2 óculos de grau com o cupom <strong>{PAIR_COUPON.code}</strong>
+              </span>
+            </p>
+            <p className={styles.pairTotal}>
+              Óculos de grau completo (armação + lente) a partir de <strong>{formatPrice(PAIR_COUPON.frameCents + lensFrom)}</strong> cada ·
+              até 12x no cartão · frete grátis
+            </p>
+          </div>
+        ) : (
+          <p className={styles.price}>
+            {formatPrice(product.priceCents)}
+            <span className={styles.priceNote}>{isSun ? "com lentes solares" : "só a armação · lentes na próxima etapa"}</span>
+          </p>
+        )}
+        {promoAtRender && promoActive && !pairOffer && (
           <p className={styles.promo}>
             <strong>Leve duas:</strong> cada armação sai por {formatPrice(FRAME_PROMO.promoCents)}
             <PromoTimer className={styles.promoTimer} />
@@ -119,7 +175,7 @@ export function ProductDetails({ product, promoAtRender }: { product: Product; p
 
         <p className={`availability availability-${variant.availability}`}>{availabilityLabel[variant.availability]}</p>
 
-        <div className={styles.actions}>
+        <div className={styles.actions} ref={actionsRef}>
           {unavailable(variant) ? (
             <RestockForm key={variant.id} variant={variant} />
           ) : isSun ? (
@@ -127,7 +183,14 @@ export function ProductDetails({ product, promoAtRender }: { product: Product; p
               Adicionar ao carrinho
             </button>
           ) : (
-            <button type="button" className={`btn btn-primary ${styles.buy}`} onClick={() => setFlowOpen(true)}>
+            <button
+              type="button"
+              className={`btn btn-primary ${styles.buy}`}
+              onClick={() => {
+                if (pairOffer && !savedCoupon) saveCoupon(PAIR_COUPON.code);
+                setFlowOpen(true);
+              }}
+            >
               Escolher lentes e comprar
             </button>
           )}
@@ -216,6 +279,25 @@ export function ProductDetails({ product, promoAtRender }: { product: Product; p
         {product.demo && <p className={styles.small}>Preço e disponibilidade de teste: o site ainda está em construção.</p>}
       </div>
 
+      {showBar && (
+        <div className={styles.buyBar}>
+          <span>
+            <strong>{formatPrice(pairOffer ? PAIR_COUPON.frameCents : product.priceCents)}</strong>
+            <small>{pairOffer ? `armação, levando 2 · ${PAIR_COUPON.code}` : isSun ? "com lentes solares" : "a armação"}</small>
+          </span>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => {
+              if (isSun) return buySun();
+              if (pairOffer && !savedCoupon) saveCoupon(PAIR_COUPON.code);
+              setFlowOpen(true);
+            }}
+          >
+            {isSun ? "Comprar" : "Escolher lentes"}
+          </button>
+        </div>
+      )}
       {!isSun && !unavailable(variant) && <LensFlow product={product} variant={variant} open={flowOpen} onClose={closeFlow} />}
     </div>
   );

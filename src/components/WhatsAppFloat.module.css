@@ -42,3 +42,10 @@
     display: none;
   }
 }
+
+/* Com a barra fixa de compra do produto (body.buybar), o botão sobe para não cobrir. */
+@media (max-width: 879px) {
+  :global(body.buybar) .float {
+    bottom: calc(5.2rem + env(safe-area-inset-bottom));
+  }
+}

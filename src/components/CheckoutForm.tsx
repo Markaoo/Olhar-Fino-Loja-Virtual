@@ -22,7 +22,7 @@ import {
   type Delivery,
   type PaymentMethod,
 } from "@/lib/checkout";
-import { couponDiscount, findCoupon, FIRST_PURCHASE_COUPON } from "@/lib/coupon";
+import { applyCoupon as priceWithCoupon, couponLabel, findCoupon, PAIR_COUPON, type Coupon } from "@/lib/coupon";
 import { formatPrice } from "@/lib/format";
 import { prescriptionText, productionDays } from "@/lib/lenses";
 import { saveOrder, type OrderSnapshot } from "@/lib/orders";
@@ -46,22 +46,32 @@ export function CheckoutForm({ live, shippingEnabled = false, photoEnabled = fal
   const [photoBusy, setPhotoBusy] = useState(false);
   const [serverError, setServerError] = useState("");
   const [cepStatus, setCepStatus] = useState<"" | "buscando" | "ok" | "erro">("");
-  // Cupom: aceita também ?cupom=PRIMEIRACOMPRA no link. A primeira compra é conferida no servidor.
+  // Cupom: aceita também ?cupom=CODIGO no link (PRIMEIRACOMPRA, DUPLA99). A primeira compra é conferida no servidor.
   const [couponInput, setCouponInput] = useState("");
-  const [coupon, setCoupon] = useState<typeof FIRST_PURCHASE_COUPON | null>(null);
+  const [coupon, setCoupon] = useState<Coupon | null>(null);
   const [couponMsg, setCouponMsg] = useState("");
+  // Enquanto a pessoa não mexe no campo, o checkout escolhe sozinho o cupom que dá mais
+  // desconto: o do link/da página ou o DUPLA99, quando há 2 óculos de grau no carrinho.
+  const couponTouched = useRef(false);
+  const cartKey = items.map((i) => `${i.id}:${i.config.use}`).join("|");
   useEffect(() => {
+    if (couponTouched.current || !items.length) return;
+    let saved: Coupon | null = null;
     try {
-      const fromUrl = new URLSearchParams(window.location.search).get("cupom") ?? sessionStorage.getItem("olharfino:cupom");
-      const found = findCoupon(fromUrl);
-      if (found) {
-        setCouponInput(found.code);
-        setCoupon(found);
-      }
+      saved = findCoupon(new URLSearchParams(window.location.search).get("cupom") ?? sessionStorage.getItem("olharfino:cupom"));
     } catch {
       /* ignora */
     }
-  }, []);
+    const best = [saved, PAIR_COUPON]
+      .filter((c): c is Coupon => Boolean(c))
+      .map((c) => ({ c, r: priceWithCoupon(c, items) }))
+      .filter((x) => x.r.ok)
+      .sort((a, b) => (b.r.ok ? b.r.discountCents : 0) - (a.r.ok ? a.r.discountCents : 0))[0]?.c ?? saved;
+    setCoupon(best);
+    setCouponInput(best?.code ?? "");
+    // cartKey resume o que importa nos itens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cartKey]);
   const applyCoupon = () => {
     const found = findCoupon(couponInput);
     setCoupon(found);
@@ -162,7 +172,9 @@ export function CheckoutForm({ live, shippingEnabled = false, photoEnabled = fal
     <Link className="btn btn-primary" href="/carrinho">Revisar carrinho</Link>
   </div>;
 
-  const discountCents = coupon ? couponDiscount(subtotalCents, coupon.percent) : 0;
+  const couponResult = coupon ? priceWithCoupon(coupon, items) : null;
+  const couponProblem = couponResult && !couponResult.ok ? couponResult.error : "";
+  const discountCents = couponResult?.ok ? couponResult.discountCents : 0;
   const total = subtotalCents - discountCents;
   const canAttach = photoEnabled && items.some(i => i.config.use === "grau");
   const attached = canAttach && Boolean(photo);
@@ -198,7 +210,7 @@ export function CheckoutForm({ live, shippingEnabled = false, photoEnabled = fal
       ...(attached ? { prescriptionPhoto: photo } : {}),
       delivery,
       payment,
-      ...(coupon ? { coupon: coupon.code } : {}),
+      ...(coupon && !couponProblem ? { coupon: coupon.code } : {}),
     };
 
     setSending(true);
@@ -418,11 +430,12 @@ export function CheckoutForm({ live, shippingEnabled = false, photoEnabled = fal
               <input
                 id="f-coupon"
                 value={couponInput}
-                placeholder="Ex.: PRIMEIRACOMPRA"
+                placeholder="Ex.: DUPLA99"
                 autoCapitalize="characters"
                 aria-invalid={Boolean(couponMsg)}
                 aria-describedby={couponMsg ? "e-coupon" : undefined}
                 onChange={(e) => {
+                  couponTouched.current = true;
                   setCouponInput(e.target.value.toUpperCase());
                   setCouponMsg("");
                   if (coupon) setCoupon(null);
@@ -435,15 +448,16 @@ export function CheckoutForm({ live, shippingEnabled = false, photoEnabled = fal
                 }}
               />
               {coupon ? (
-                <button type="button" onClick={() => { setCoupon(null); setCouponInput(""); setCouponMsg(""); }}>Remover</button>
+                <button type="button" onClick={() => { couponTouched.current = true; setCoupon(null); setCouponInput(""); setCouponMsg(""); }}>Remover</button>
               ) : (
                 <button type="button" onClick={applyCoupon}>Aplicar</button>
               )}
             </div>
             {couponMsg && <small id="e-coupon" className={styles.error}>{couponMsg}</small>}
-            {coupon && !couponMsg && <small className={styles.couponOk}>Cupom aplicado: {coupon.percent}% de desconto na primeira compra.</small>}
+            {coupon && !couponMsg && couponProblem && <small className={styles.error}>{couponProblem}</small>}
+            {coupon && !couponMsg && !couponProblem && <small className={styles.couponOk}>Cupom aplicado: {couponLabel(coupon)}</small>}
           </div>
-          {coupon && (
+          {coupon && discountCents > 0 && (
             <div className={styles.row}>
               <span>Cupom {coupon.code}</span>
               <span className={styles.free}>− {formatPrice(discountCents)}</span>
