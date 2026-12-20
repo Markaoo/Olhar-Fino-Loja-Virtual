@@ -263,3 +263,11 @@ Backup do site antes destas mudanças: branch `backup-2026-12-15` (main em 639cd
 - Problema: a Meta avisou "baixa cobertura de fbp" na API de Conversões. O `_fbp` só existe depois que o pixel carrega (quem aceitou), então quem não respondeu ao aviso ia para o servidor sem fbp.
 - Solução (`src/lib/analytics.ts`): `browserId()` usa o cookie `_fbp` quando existe; senão cria uma identificação no mesmo formato (`fb.1.<ms>.<10 dígitos>`) e guarda no `localStorage` (`olharfino:fbp`), sem gravar cookie. Quando a pessoa aceita e o pixel carrega, `seedFbpCookie()` grava essa identificação como cookie `_fbp` (domínio `.oticasolharfino.com.br`, 90 dias) antes do `init`, e o pixel passa a usar a mesma (navegador e servidor casam). Quem clica em "Recusar" não manda nada e a identificação guardada é apagada.
 - Validado no `next dev`: na primeira visita, sem resposta ao aviso, o `/api/t` do `page_view` sai com `meta.fbp` no formato aceito por `parseMeta`. `tsc` e `next build` ok.
+
+## 20/12/2026 — Sem aviso de cookies (decisão do dono)
+
+- O dono pediu para o site deixar de perguntar sobre cookies. `src/components/Analytics.tsx` não mostra mais o aviso: o pixel da Meta carrega para todo mundo e o checkout manda os dados embaralhados para a API de Conversões de quem não recusou.
+- Quem clicou em "Recusar" no aviso antigo continua fora (a escolha `nao` segue guardada no navegador e é respeitada pelo pixel, pelo `/api/t` e pelo checkout).
+- `/privacidade` atualizada: explica o pixel e como não ser medido (bloquear cookies de terceiros, navegação anônima ou pedir pelo WhatsApp).
+- `Analytics.module.css` ficou sem uso (não apagado).
+- Validado: `tsc`, testes (15/15) e `next build` ok.
