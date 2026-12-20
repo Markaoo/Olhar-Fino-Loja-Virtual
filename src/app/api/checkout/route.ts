@@ -4,7 +4,7 @@ import { getProduct, unavailable } from "@/lib/catalog";
 import { getCatalog } from "@/lib/catalog-server";
 import { splitName, validateCustomer, type CheckoutRequest, type CheckoutResponse, type CustomerForm } from "@/lib/checkout";
 import { createCardPreference, createPixOrder, mercadoPagoConfigured } from "@/lib/mercadopago";
-import { applyCouponToItems, couponDiscount, findCoupon } from "@/lib/coupon";
+import { applyCoupon, findCoupon } from "@/lib/coupon";
 import { abortCheckout, attachProviderOrder, isFirstPurchase, ordersDbConfigured, saveOnlineOrder } from "@/lib/orders-db";
 import { applyFramePromo, resolveItem, sanitizeConfig, type ResolvedItem } from "@/lib/pricing";
 import { allow } from "@/lib/rate-limit";
@@ -80,7 +80,7 @@ export async function POST(request: Request) {
   if (typeof body.coupon === "string" && body.coupon.trim()) {
     const found = findCoupon(body.coupon);
     if (!found) return NextResponse.json<CheckoutResponse>({ ok: false, error: "Cupom não encontrado. Confira o código ou remova o cupom.", couponError: "Cupom não encontrado." }, { status: 422 });
-    if (ordersDbConfigured()) {
+    if (found.kind === "percent" && ordersDbConfigured()) {
       let first: boolean;
       try {
         first = await isFirstPurchase(customer.email.trim(), customer.cpf.replace(/\D/g, ""), customer.phone.replace(/\D/g, ""));
@@ -94,9 +94,10 @@ export async function POST(request: Request) {
       }
     }
     const before = items.reduce((sum, i) => sum + i.totalCents, 0);
-    const discount = couponDiscount(before, found.percent);
-    items.splice(0, items.length, ...applyCouponToItems(items, discount));
-    coupon = { code: found.code, percent: found.percent, discount_cents: discount, subtotal_before_cents: before };
+    const result = applyCoupon(found, items);
+    if (!result.ok) return NextResponse.json<CheckoutResponse>({ ok: false, error: result.error, couponError: result.error }, { status: 422 });
+    items.splice(0, items.length, ...result.items);
+    coupon = { code: found.code, percent: found.kind === "percent" ? found.percent : 0, discount_cents: result.discountCents, subtotal_before_cents: before };
   }
   const totalCents = items.reduce((sum, i) => sum + i.totalCents, 0);
   let photo: string | undefined;
