@@ -256,3 +256,10 @@ Backup do site antes destas mudanças: branch `backup-2026-12-15` (main em 639cd
 - Vão para a Meta: IP, navegador, página, código do clique e, no checkout, contato em hash. O funil próprio no banco continua anônimo, sem IP.
 - Aviso de cookies: "Usamos cookies e medimos os anúncios com a Meta. Você aceita? Saiba mais". `/privacidade` reescrita na parte "Medição do site".
 - **Depende do `META_CAPI_TOKEN` na Vercel** (Gerenciador de Eventos → pixel "Olhar Fino - Site" → Configurações → API de Conversões → Gerar token). Sem ele, nada vai pelo servidor e o resto funciona como antes.
+- Conferido em 19/12/2026 no Gerenciador de Eventos: integração "API de Conversões • Pixel da Meta", PageView e Ver conteúdo chegando por "Várias" (navegador e servidor).
+
+## 19/12/2026 — Identificação do navegador (fbp) desde a primeira visita
+
+- Problema: a Meta avisou "baixa cobertura de fbp" na API de Conversões. O `_fbp` só existe depois que o pixel carrega (quem aceitou), então quem não respondeu ao aviso ia para o servidor sem fbp.
+- Solução (`src/lib/analytics.ts`): `browserId()` usa o cookie `_fbp` quando existe; senão cria uma identificação no mesmo formato (`fb.1.<ms>.<10 dígitos>`) e guarda no `localStorage` (`olharfino:fbp`), sem gravar cookie. Quando a pessoa aceita e o pixel carrega, `seedFbpCookie()` grava essa identificação como cookie `_fbp` (domínio `.oticasolharfino.com.br`, 90 dias) antes do `init`, e o pixel passa a usar a mesma (navegador e servidor casam). Quem clica em "Recusar" não manda nada e a identificação guardada é apagada.
+- Validado no `next dev`: na primeira visita, sem resposta ao aviso, o `/api/t` do `page_view` sai com `meta.fbp` no formato aceito por `parseMeta`. `tsc` e `next build` ok.
