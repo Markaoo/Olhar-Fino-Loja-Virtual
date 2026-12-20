@@ -26,6 +26,42 @@ const CONSENT_KEY = "olharfino:cookies:v1";
 const SESSION_KEY = "olharfino:sessao";
 const SOURCE_KEY = "olharfino:origem";
 const FBC_KEY = "olharfino:fbc";
+const FBP_KEY = "olharfino:fbp";
+const FBP_MAX_AGE = 90 * 24 * 60 * 60; // mesmo prazo do cookie do pixel
+
+const readCookie = (name: string) =>
+  document.cookie.split("; ").find((c) => c.startsWith(`${name}=`))?.split("=")[1];
+
+/**
+ * Identificação do navegador no formato da Meta (fb.1.<ms>.<aleatório>), igual à do _fbp.
+ * Sem ela, a primeira visita (antes do pixel carregar, ou sem resposta no aviso de cookies)
+ * ia para a API de Conversões sem fbp, e a Meta reclamava de "baixa cobertura de fbp".
+ * Fica no localStorage até o pixel carregar; aí vira o cookie _fbp e o pixel usa a mesma.
+ */
+function browserId(): string | undefined {
+  const cookie = readCookie("_fbp");
+  if (cookie) return cookie;
+  try {
+    let id = localStorage.getItem(FBP_KEY);
+    if (!id || !/^fb\.1\.\d+\.\d+$/.test(id)) {
+      const n = crypto.getRandomValues(new Uint32Array(1))[0] % 9_000_000_000 + 1_000_000_000;
+      localStorage.setItem(FBP_KEY, (id = `fb.1.${Date.now()}.${n}`));
+    }
+    return id;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Antes do pixel iniciar: grava a identificação já usada no servidor como _fbp (o pixel reaproveita). */
+function seedFbpCookie() {
+  if (readCookie("_fbp")) return;
+  const id = browserId();
+  if (!id) return;
+  const host = location.hostname;
+  const domain = host.endsWith("oticasolharfino.com.br") ? "; domain=.oticasolharfino.com.br" : "";
+  document.cookie = `_fbp=${id}; max-age=${FBP_MAX_AGE}; path=/${domain}; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
+}
 
 type Source = { source?: string; medium?: string; campaign?: string; content?: string };
 
@@ -83,6 +119,7 @@ export function readConsent(): Consent {
 export function saveConsent(value: "sim" | "nao") {
   try {
     localStorage.setItem(CONSENT_KEY, value);
+    if (value === "nao") localStorage.removeItem(FBP_KEY);
   } catch {
     /* sem armazenamento: vale só nesta página */
   }
@@ -92,6 +129,7 @@ export function saveConsent(value: "sim" | "nao") {
 /** Carrega o pixel (uma vez). Só chamar com consentimento. */
 export function loadPixel() {
   if (!PIXEL_ID || window.fbq) return;
+  seedFbpCookie();
   /* Código oficial do pixel da Meta, reescrito sem eval. */
   const fbq = function (...args: unknown[]) {
     const self = fbq as unknown as { callMethod?: (...a: unknown[]) => void; queue: unknown[] };
@@ -178,18 +216,18 @@ export function trackOnce(key: string, event: FunnelEvent, extra: TrackExtra = {
 
 /**
  * Identificadores da Meta para a API de Conversões ligar o evento ao anúncio.
- * _fbp/_fbc só existem se o pixel carregou (aceitou); sem isso, usa o fbclid do link
- * do anúncio guardado na aba. Quem recusou não manda nada.
+ * fbp: o cookie _fbp do pixel ou, antes dele, a identificação do browserId().
+ * fbc: o cookie _fbc ou o fbclid do link do anúncio guardado na aba.
+ * Quem recusou não manda nada (e não ganha identificação).
  */
 export function metaCookies(): { fbp?: string; fbc?: string; meta?: true } {
   if (readConsent() === "nao") return {};
-  const get = (name: string) => document.cookie.split("; ").find((c) => c.startsWith(`${name}=`))?.split("=")[1];
-  let fbc = get("_fbc");
+  let fbc = readCookie("_fbc");
   try {
     fbc ??= sessionStorage.getItem(FBC_KEY) ?? undefined;
   } catch {
     /* sem armazenamento */
   }
   // meta: true = não recusou (o /api/lead usa para mandar o Lead à Meta).
-  return { fbp: get("_fbp"), fbc, meta: true };
+  return { fbp: browserId(), fbc, meta: true };
 }
