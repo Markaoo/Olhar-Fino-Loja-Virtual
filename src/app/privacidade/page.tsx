@@ -61,9 +61,9 @@ export default function PrivacyPage() {
           publicidade (LGPD, art. 7º, IX).
         </p>
         <p>
-          Se você aceitar no aviso de cookies, usamos também o pixel da Meta no seu navegador, que grava cookies próprios. Se clicar em
-          &quot;Recusar&quot;, o pixel não carrega e o site não manda nenhum desses avisos para a Meta. Para mudar a escolha, limpe os dados do site
-          no navegador.
+          Usamos também o pixel da Meta no seu navegador, que grava cookies próprios (como o _fbp) para ligar a visita ao anúncio. Se não
+          quiser essa medição, bloqueie cookies de terceiros ou use a navegação anônima do seu navegador, ou peça pelo WhatsApp da loja para
+          não ter seus dados usados em anúncios.
         </p>
 
         <h2>Pagamento</h2>
