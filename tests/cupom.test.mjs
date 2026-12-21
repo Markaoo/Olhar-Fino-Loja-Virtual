@@ -11,10 +11,21 @@ const item = (slug, use, frame = 9900, list = 14900) => ({
   totalCents: frame + (use === "grau" ? 14999 : 0),
 });
 
-test("DUPLA99: reconhece o código em qualquer escrita", () => {
-  assert.equal(findCoupon(" dupla-99 ")?.code, "DUPLA99");
-  assert.equal(findCoupon("primeiracompra")?.code, "PRIMEIRACOMPRA");
+test("Cupons: PRIMEIRACOMPRA em qualquer escrita; DUPLA99 fora do ar desde 20/12", () => {
+  assert.equal(findCoupon(" primeira-compra ")?.code, "PRIMEIRACOMPRA");
+  assert.equal(findCoupon("DUPLA99"), null);
   assert.equal(findCoupon("NADA"), null);
+});
+
+test("PRIMEIRACOMPRA não desconta item da oferta R$ 49", () => {
+  const promo = { ...item("a", "grau", 4900), promo49: true };
+  const only = applyCoupon(FIRST_PURCHASE_COUPON, [promo]);
+  assert.equal(only.ok, false);
+  const mixed = applyCoupon(FIRST_PURCHASE_COUPON, [promo, item("b", "armacao", 14900)]);
+  assert.ok(mixed.ok);
+  assert.equal(mixed.discountCents, 1490);
+  assert.equal(mixed.items[0].totalCents, promo.totalCents);
+  assert.equal(mixed.items[1].totalCents, 14900 - 1490);
 });
 
 test("DUPLA99: dois óculos de grau, armações por R$ 49,50 cada", () => {
