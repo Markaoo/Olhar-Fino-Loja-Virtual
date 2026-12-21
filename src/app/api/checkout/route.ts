@@ -8,6 +8,8 @@ import { applyCoupon, findCoupon } from "@/lib/coupon";
 import { abortCheckout, attachProviderOrder, isFirstPurchase, ordersDbConfigured, saveOnlineOrder } from "@/lib/orders-db";
 import { applyFramePromo, resolveItem, sanitizeConfig, type ResolvedItem } from "@/lib/pricing";
 import { allow } from "@/lib/rate-limit";
+import { applyPromo49, PROMO49, promo49Open } from "@/lib/promo49";
+import { promo49EndsAt, readPromo49Start } from "@/lib/promo49-token";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -73,7 +75,10 @@ export async function POST(request: Request) {
     if (items.some(i => i.variant.id === resolved.variant.id)) return fail("Cada armação é única. Mantenha apenas uma unidade no carrinho.", 409);
     items.push(resolved);
   }
-  items.splice(0, items.length, ...applyFramePromo(items));
+  // Oferta R$ 49: vale se o relógio desta pessoa (cookie assinado) ainda corre, com 2 min de folga.
+  const promoStart = readPromo49Start(request.headers.get("cookie"));
+  const promo49 = promoStart !== null && promo49Open(promo49EndsAt(promoStart), Date.now(), PROMO49.graceMs);
+  items.splice(0, items.length, ...applyFramePromo(applyPromo49(items, promo49)));
 
   // Cupom: reconhecido aqui e, quando é o de primeira compra, conferido no banco.
   let coupon: { code: string; percent: number; discount_cents: number; subtotal_before_cents: number } | undefined;
