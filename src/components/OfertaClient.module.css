@@ -88,5 +88,7 @@
 .overText {
   padding: 0.6rem 0.8rem;
   border-radius: 8px;
-  background: #f3eee8;
+  /* Cor de fundo e texto seguem o tema (no modo noturno o fundo fixo claro sumia com o texto). */
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
 }
