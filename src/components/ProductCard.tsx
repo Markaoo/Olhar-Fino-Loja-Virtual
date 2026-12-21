@@ -12,7 +12,8 @@ function bestAvailability(product: Product): Availability {
   return all.includes("reservado") ? "reservado" : "esgotado";
 }
 
-export function ProductCard({ product, priority = false }: { product: Product; priority?: boolean }) {
+/** offerCents: preço de oferta da armação (mostra o preço cheio riscado). */
+export function ProductCard({ product, priority = false, offerCents }: { product: Product; priority?: boolean; offerCents?: number }) {
   const first = product.variants.find(v => !unavailable(v)) ?? product.variants[0];
   const availability = bestAvailability(product);
 
@@ -40,7 +41,13 @@ export function ProductCard({ product, priority = false }: { product: Product; p
           <h3 className={styles.name}>{product.name}</h3>
           <div className={styles.row}>
             <span className={styles.price}>
-              {formatPrice(product.priceCents)}
+              {offerCents !== undefined ? (
+                <>
+                  <s className={styles.was}>{formatPrice(product.priceCents)}</s> <span className={styles.offer}>{formatPrice(offerCents)}</span>
+                </>
+              ) : (
+                formatPrice(product.priceCents)
+              )}
               {product.demo && <span className={styles.demo}>preço de teste</span>}
             </span>
             <ul className={styles.swatches} aria-label={`${product.variants.length} ${product.variants.length === 1 ? "cor" : "cores"}`}>

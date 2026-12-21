@@ -335,6 +335,19 @@
   margin-bottom: 0.4rem;
   font-size: 1.9rem;
 }
+.offer49Clock {
+  margin: 0.5rem 0 0;
+  display: inline-block;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  background: #4a1f2d;
+  color: #fff9ef;
+  font-size: 0.88rem;
+}
+.offer49Clock strong {
+  color: #ffda93;
+  font-variant-numeric: tabular-nums;
+}
 .pairTotal {
   margin: 0 0 0.8rem;
   font-size: 0.92rem;

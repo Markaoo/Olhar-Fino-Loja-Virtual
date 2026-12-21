@@ -22,7 +22,7 @@ import {
   type Delivery,
   type PaymentMethod,
 } from "@/lib/checkout";
-import { applyCoupon as priceWithCoupon, couponLabel, findCoupon, PAIR_COUPON, type Coupon } from "@/lib/coupon";
+import { applyCoupon as priceWithCoupon, couponLabel, findCoupon, type Coupon } from "@/lib/coupon";
 import { formatPrice } from "@/lib/format";
 import { prescriptionText, productionDays } from "@/lib/lenses";
 import { saveOrder, type OrderSnapshot } from "@/lib/orders";
@@ -62,11 +62,8 @@ export function CheckoutForm({ live, shippingEnabled = false, photoEnabled = fal
     } catch {
       /* ignora */
     }
-    const best = [saved, PAIR_COUPON]
-      .filter((c): c is Coupon => Boolean(c))
-      .map((c) => ({ c, r: priceWithCoupon(c, items) }))
-      .filter((x) => x.r.ok)
-      .sort((a, b) => (b.r.ok ? b.r.discountCents : 0) - (a.r.ok ? a.r.discountCents : 0))[0]?.c ?? saved;
+    // Cupom do link só entra se valer para este carrinho (ex.: não vale só com itens da oferta R$ 49).
+    const best = saved && priceWithCoupon(saved, items).ok ? saved : null;
     setCoupon(best);
     setCouponInput(best?.code ?? "");
     // cartKey resume o que importa nos itens.
@@ -328,9 +325,10 @@ export function CheckoutForm({ live, shippingEnabled = false, photoEnabled = fal
               <span className={styles.num}>1</span> Seus dados
             </h2>
             <div className={styles.fields}>
+              {/* Celular primeiro (dono, 20/12/2026): é o contato que a equipe usa no WhatsApp. */}
+              {field("phone", "Celular com DDD (WhatsApp)", { type: "tel", autoComplete: "tel-national", inputMode: "tel", placeholder: "(11) 90000-0000", wide: true })}
               {field("name", "Nome completo", { autoComplete: "name", wide: true })}
               {field("email", "E-mail", { type: "email", autoComplete: "email", inputMode: "email" })}
-              {field("phone", "Celular com DDD", { type: "tel", autoComplete: "tel-national", inputMode: "tel", placeholder: "(11) 90000-0000" })}
               {field("cpf", "CPF", { inputMode: "numeric", placeholder: "000.000.000-00" })}
             </div>
             <p className={styles.small}>Usamos o celular para avisar quando o pedido estiver pronto. Nada de spam. O CPF vai só na etiqueta de envio, como pedem as transportadoras.</p>
@@ -430,7 +428,7 @@ export function CheckoutForm({ live, shippingEnabled = false, photoEnabled = fal
               <input
                 id="f-coupon"
                 value={couponInput}
-                placeholder="Ex.: DUPLA99"
+                placeholder="Se tiver, digite aqui"
                 autoCapitalize="characters"
                 aria-invalid={Boolean(couponMsg)}
                 aria-describedby={couponMsg ? "e-coupon" : undefined}

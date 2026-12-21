@@ -18,6 +18,8 @@ import { prescriptionLenses } from "@/lib/lenses";
 import { useSavedCoupon } from "@/lib/useSavedCoupon";
 import { useFramePromoActive } from "@/lib/useFramePromoActive";
 import { PromoTimer } from "./PromoCountdown";
+import { PROMO49, promo49Product } from "@/lib/promo49";
+import { clock, usePromo49Active, usePromo49Left } from "@/lib/usePromo49";
 import { FrameOutline } from "./FramePlaceholder";
 import styles from "./ProductDetails.module.css";
 
@@ -43,8 +45,12 @@ export function ProductDetails({ product, promoAtRender }: { product: Product; p
   const [photo, setPhoto] = useState(0);
   const variant = product.variants.find((v) => v.id === variantId) ?? product.variants[0];
   const isSun = product.category === "sol";
-  // Oferta DUPLA99 (dono, 20/12/2026): 2 óculos de grau, as duas armações por R$ 99.
-  const pairOffer = !isSun && product.priceCents === PAIR_COUPON.listCents && !product.demo;
+  // Oferta R$ 49 (dono, 20/12/2026): só para quem está com o relógio da /oferta correndo.
+  // (O DUPLA99 saiu do ar no mesmo dia; o bloco dele fica desligado.)
+  const promo49Active = usePromo49Active();
+  const promo49Left = usePromo49Left();
+  const offer49 = !isSun && promo49Active && promo49Product(product);
+  const pairOffer = false;
   const [savedCoupon, saveCoupon] = useSavedCoupon();
   const pairActive = pairOffer && savedCoupon?.code === PAIR_COUPON.code;
   const lensFrom = Math.min(...prescriptionLenses.map((l) => l.priceCents));
@@ -120,7 +126,21 @@ export function ProductDetails({ product, promoAtRender }: { product: Product; p
           {product.ref && <span className="tag">Ref. {product.ref}</span>}
         </div>
         <h1 className={styles.name}>{product.name}</h1>
-        {pairOffer ? (
+        {offer49 ? (
+          <div className={styles.pairPrice}>
+            <p className={styles.price}>
+              <s>{formatPrice(product.priceCents)}</s> {formatPrice(PROMO49.frameCents)}
+              <span className={styles.priceNote}>a armação, na compra com lente de grau</span>
+            </p>
+            <p className={styles.pairTotal}>
+              Óculos de grau completo (armação + lente) a partir de <strong>{formatPrice(PROMO49.frameCents + lensFrom)}</strong> · até 12x no
+              cartão · frete grátis
+            </p>
+            <p className={styles.offer49Clock} role="timer" aria-live="off">
+              Sua oferta termina em <strong>{promo49Left === null ? "--:--" : clock(promo49Left)}</strong>
+            </p>
+          </div>
+        ) : pairOffer ? (
           <div className={styles.pairPrice}>
             <p className={styles.price}>
               <s>{formatPrice(product.priceCents)}</s> {formatPrice(PAIR_COUPON.frameCents)}
@@ -139,7 +159,7 @@ export function ProductDetails({ product, promoAtRender }: { product: Product; p
             <span className={styles.priceNote}>{isSun ? "com lentes solares" : "só a armação · lentes na próxima etapa"}</span>
           </p>
         )}
-        {promoAtRender && promoActive && !pairOffer && (
+        {promoAtRender && promoActive && !pairOffer && !offer49 && (
           <p className={styles.promo}>
             <strong>Leve duas:</strong> cada armação sai por {formatPrice(FRAME_PROMO.promoCents)}
             <PromoTimer className={styles.promoTimer} />
@@ -282,8 +302,16 @@ export function ProductDetails({ product, promoAtRender }: { product: Product; p
       {showBar && (
         <div className={styles.buyBar}>
           <span>
-            <strong>{formatPrice(pairOffer ? PAIR_COUPON.frameCents : product.priceCents)}</strong>
-            <small>{pairOffer ? `armação, levando 2 · ${PAIR_COUPON.code}` : isSun ? "com lentes solares" : "a armação"}</small>
+            <strong>{formatPrice(offer49 ? PROMO49.frameCents : pairOffer ? PAIR_COUPON.frameCents : product.priceCents)}</strong>
+            <small>
+              {offer49
+                ? `a armação · ${promo49Left === null ? "--:--" : clock(promo49Left)}`
+                : pairOffer
+                  ? `armação, levando 2 · ${PAIR_COUPON.code}`
+                  : isSun
+                    ? "com lentes solares"
+                    : "a armação"}
+            </small>
           </span>
           <button
             type="button"

@@ -25,6 +25,8 @@ import {
 } from "@/lib/lenses";
 import { freeLenses, productLensLines } from "@/lib/pricing";
 import { checkPrescription } from "@/lib/prescription";
+import { PROMO49, promo49Product } from "@/lib/promo49";
+import { usePromo49Active } from "@/lib/usePromo49";
 import { LensMore } from "./lens/LensMore";
 import { PrescriptionGuide } from "./lens/PrescriptionGuide";
 import { ProgressiveZones } from "./lens/ProgressiveZones";
@@ -59,6 +61,7 @@ const emptyPrescription: PrescriptionData = { od: { ...emptyEye }, oe: { ...empt
 export function LensFlow({ product, variant, open, onClose }: { product: Product; variant: Variant; open: boolean; onClose: () => void }) {
   const router = useRouter();
   const panelRef = useRef<HTMLDivElement>(null);
+  const promo49Active = usePromo49Active();
   const [config, setConfig] = useState<LensConfig>({ use: "grau" });
   const [step, setStep] = useState<Step>("use");
   const [prescription, setPrescription] = useState<PrescriptionData>(emptyPrescription);
@@ -101,7 +104,10 @@ export function LensFlow({ product, variant, open, onClose }: { product: Product
 
   const lines = productLensLines(product, config);
   const free = freeLenses(product);
-  const runningTotal = product.priceCents + lines.reduce((s, l) => s + l.priceCents, 0);
+  // Oferta R$ 49: a armação sai por R$ 49 quando a lente é de grau.
+  const offerFrame = promo49Active && promo49Product(product);
+  const framePrice = offerFrame && config.use === "grau" ? PROMO49.frameCents : product.priceCents;
+  const runningTotal = framePrice + lines.reduce((s, l) => s + l.priceCents, 0);
   const days = productionDays(config);
 
   const submitForm = () => {
@@ -393,8 +399,22 @@ export function LensFlow({ product, variant, open, onClose }: { product: Product
                   <dt>
                     {product.name} · {variant.colorName}
                   </dt>
-                  <dd>{formatPrice(product.priceCents)}</dd>
+                  <dd>
+                    {framePrice !== product.priceCents ? (
+                      <>
+                        <s>{formatPrice(product.priceCents)}</s> {formatPrice(framePrice)}
+                      </>
+                    ) : (
+                      formatPrice(product.priceCents)
+                    )}
+                  </dd>
                 </div>
+                {offerFrame && config.use !== "grau" && (
+                  <div>
+                    <dt className={styles.muted}>O preço de {formatPrice(PROMO49.frameCents)} da oferta vale com lente de grau.</dt>
+                    <dd />
+                  </div>
+                )}
                 {config.use === "armacao" && (
                   <div>
                     <dt className={styles.muted}>{lensUseLabel("armacao")}</dt>

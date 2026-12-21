@@ -1,0 +1,87 @@
+.bar {
+  /* Fica preso logo abaixo do menu do topo (70px), para o relógio nunca sumir. */
+  position: sticky;
+  top: 74px;
+  z-index: 30;
+  margin: 4px auto 0;
+  width: fit-content;
+  max-width: calc(100% - 1.5rem);
+  border-radius: 999px;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.25);
+  padding: 0.6rem 1rem;
+  background: #4a1f2d;
+  color: #fff9ef;
+  text-align: center;
+  font-size: 0.95rem;
+}
+.bar[data-urgent="true"] {
+  background: #9b1c2e;
+}
+.bar[data-over="true"] {
+  background: #555;
+}
+.clock {
+  display: inline-block;
+  min-width: 3.6em;
+  margin-left: 0.25rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 6px;
+  background: #ffda93;
+  color: #3a1622;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+.head {
+  margin-bottom: 1.25rem;
+}
+.tag {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: #ffe9c2;
+  color: #6b3a12;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.title {
+  margin: 0.5rem 0 0.35rem;
+  font-size: clamp(1.6rem, 6vw, 2.4rem);
+  line-height: 1.15;
+}
+.title em {
+  font-style: normal;
+  color: #b3263e;
+}
+.sub {
+  margin: 0 0 0.6rem;
+  font-size: 1rem;
+}
+.sub s {
+  opacity: 0.6;
+}
+.perks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin: 0 0 0.6rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.88rem;
+}
+.perks li::before {
+  content: "✓ ";
+  color: #2f7d4f;
+  font-weight: 700;
+}
+.howto,
+.overText {
+  margin: 0;
+  font-size: 0.9rem;
+}
+.overText {
+  padding: 0.6rem 0.8rem;
+  border-radius: 8px;
+  background: #f3eee8;
+}
