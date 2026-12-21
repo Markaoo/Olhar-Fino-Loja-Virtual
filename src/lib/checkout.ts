@@ -101,12 +101,13 @@ const MAX = 120;
 
 export function validateCustomer(form: CustomerForm, delivery: Delivery): Partial<Record<keyof CustomerForm, string>> {
   const e: Partial<Record<keyof CustomerForm, string>> = {};
+  // Na ordem do formulário (celular primeiro), para o foco ir ao primeiro campo com erro.
+  const phone = onlyDigits(form.phone);
+  if (phone.length < 10 || phone.length > 11) e.phone = "Informe o celular com DDD.";
   const tooLong = Object.values(form).some((v) => typeof v !== "string" || v.length > MAX);
   if (tooLong) e.name = "Algum campo ficou grande demais.";
   if (form.name.trim().split(/\s+/).length < 2) e.name = "Informe nome e sobrenome.";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) e.email = "Informe um e-mail válido.";
-  const phone = onlyDigits(form.phone);
-  if (phone.length < 10 || phone.length > 11) e.phone = "Informe o celular com DDD.";
   if (delivery === "entrega") {
     if (!validCpf(form.cpf ?? "")) e.cpf = "Confira o CPF (11 números).";
     if (onlyDigits(form.cep).length !== 8) e.cep = "CEP com 8 números.";

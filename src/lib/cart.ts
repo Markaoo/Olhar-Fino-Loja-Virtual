@@ -5,6 +5,8 @@ import { useFramePromoActive } from "./useFramePromoActive";
 import { useCatalog } from "@/components/CatalogProvider";
 import { applyFramePromo, resolveItem, type CartItem, type ResolvedItem } from "./pricing";
 import { track } from "./analytics";
+import { applyPromo49 } from "./promo49";
+import { usePromo49Active } from "./usePromo49";
 
 export type { CartItem, ResolvedItem } from "./pricing";
 
@@ -75,7 +77,8 @@ export function useCart() {
   const items = useSyncExternalStore(subscribe, read, () => EMPTY);
   const catalog = useCatalog();
   const promoActive = useFramePromoActive();
-  const regular = items.map((item) => resolveItem(item, catalog)).filter((i): i is ResolvedItem => i !== null);
+  const promo49 = usePromo49Active();
+  const regular = applyPromo49(items.map((item) => resolveItem(item, catalog)).filter((i): i is ResolvedItem => i !== null), promo49);
   const resolved = promoActive ? applyFramePromo(regular) : regular;
   const subtotalCents = resolved.reduce((sum, i) => sum + i.totalCents, 0);
   return { items: resolved, subtotalCents };

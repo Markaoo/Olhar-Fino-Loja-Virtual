@@ -28,7 +28,12 @@ export const PAIR_COUPON = {
 
 export type Coupon = typeof FIRST_PURCHASE_COUPON | typeof PAIR_COUPON;
 
-const COUPONS: Coupon[] = [FIRST_PURCHASE_COUPON, PAIR_COUPON];
+/*
+ * 20/12/2026 (dono): o DUPLA99 ficou confuso e saiu do ar; no lugar entrou a
+ * oferta R$ 49 (src/lib/promo49.ts). O código continua aqui para voltar fácil:
+ * basta pôr PAIR_COUPON de novo nesta lista.
+ */
+const COUPONS: Coupon[] = [FIRST_PURCHASE_COUPON];
 
 /** Armação de teste (R$ 1,00): nunca entra em cupom. Mesmo slug de pricing.ts. */
 const TEST_SLUG = "produto-teste-1-real";
@@ -44,13 +49,13 @@ export function findCoupon(raw: unknown): Coupon | null {
 
 export const couponDiscount = (subtotalCents: number, percent: number) => Math.round((subtotalCents * percent) / 100);
 
-type PricedItem = Pick<ResolvedItem, "totalCents" | "framePriceCents" | "frameListCents" | "config"> & {
+type PricedItem = Pick<ResolvedItem, "totalCents" | "framePriceCents" | "frameListCents" | "config" | "promo49"> & {
   product: Pick<ResolvedItem["product"], "slug" | "priceCents"> & { category?: string };
 };
 
 /** O item entra no DUPLA99: armação de R$ 149 com lente de grau. */
 export const pairEligible = (item: PricedItem) =>
-  item.product.priceCents === PAIR_COUPON.listCents && item.config.use === "grau" && item.product.category !== "sol" && item.product.slug !== TEST_SLUG;
+  !item.promo49 && item.product.priceCents === PAIR_COUPON.listCents && item.config.use === "grau" && item.product.category !== "sol" && item.product.slug !== TEST_SLUG;
 
 export const PAIR_RULE = "O cupom DUPLA99 vale para 2 óculos de grau: duas armações com lente de grau no pedido.";
 
@@ -63,9 +68,14 @@ export function applyCoupon<T extends PricedItem>(
   items: T[],
 ): { ok: true; items: T[]; discountCents: number } | { ok: false; error: string } {
   if (coupon.kind === "percent") {
-    const subtotal = items.reduce((sum, i) => sum + i.totalCents, 0);
+    // Item na oferta R$ 49 não ganha cupom por cima.
+    const rest = items.filter((i) => !i.promo49);
+    if (!rest.length) return { ok: false, error: `O cupom ${coupon.code} não vale para as armações da oferta de R$ 49.` };
+    const subtotal = rest.reduce((sum, i) => sum + i.totalCents, 0);
     const discountCents = couponDiscount(subtotal, coupon.percent);
-    return { ok: true, items: applyCouponToItems(items, discountCents), discountCents };
+    const discounted = applyCouponToItems(rest, discountCents);
+    let k = 0;
+    return { ok: true, items: items.map((i) => (i.promo49 ? i : discounted[k++])), discountCents };
   }
   const eligible = items.filter(pairEligible).length;
   if (eligible < PAIR_COUPON.minItems) {

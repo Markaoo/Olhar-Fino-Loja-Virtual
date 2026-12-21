@@ -29,6 +29,8 @@ export interface ResolvedItem extends CartItem {
   framePriceCents: number;
   /** Preço cheio da armação quando a promoção está valendo. */
   frameListCents?: number;
+  /** A armação está com o preço da oferta R$ 49 (src/lib/promo49.ts). */
+  promo49?: boolean;
   lenses: { label: string; priceCents: number }[];
   totalCents: number;
 }
@@ -60,10 +62,12 @@ export const inFramePromo = (product: Product, now: number = Date.now()) =>
 
 export function applyFramePromo(items: ResolvedItem[], now: number = Date.now()): ResolvedItem[] {
   if (!framePromoActive(now)) return items;
-  const eligible = items.filter((i) => inFramePromo(i.product, now)).length;
+  // Armação já na oferta R$ 49 não entra no "leve duas" (não soma desconto).
+  const inPromo = (i: ResolvedItem) => !i.promo49 && inFramePromo(i.product, now);
+  const eligible = items.filter(inPromo).length;
   if (eligible < FRAME_PROMO.minFrames) return items;
   return items.map((i) => {
-    if (!inFramePromo(i.product, now)) return i;
+    if (!inPromo(i)) return i;
     const discount = i.framePriceCents - FRAME_PROMO.promoCents;
     return { ...i, frameListCents: i.framePriceCents, framePriceCents: FRAME_PROMO.promoCents, totalCents: i.totalCents - discount };
   });
