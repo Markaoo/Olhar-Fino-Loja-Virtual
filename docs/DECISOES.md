@@ -281,3 +281,13 @@ Backup do site antes destas mudanças: branch `backup-2026-12-15` (main em 639cd
 - **Por quê:** campanha de vendas com 392 sessões e 0 "colocar no carrinho". Mediana de 6 s na página, rolagem mediana de 12%, preço grande (R$ 149) diferente do anúncio e botão de compra abaixo da dobra. A pesquisa nas óticas online (Zenni, Lenskart, Zerezes, GlassesUSA, Firmoo, Diniz, eotica) mostrou preço do óculos completo perto do topo, promoção de 2 pares com código curto ou aplicada sozinha e parcelamento ao lado do preço.
 - **Validado:** `tsc`, `node --test tests/` (21 testes, 6 novos em `tests/cupom.test.mjs`), `npm run build`. Teste no navegador local em tela de celular: com 2 óculos de grau, total = 2 × (R$ 49,50 + lente); com 1 óculos de grau, aparece o aviso e a oferta do segundo.
 - **Pendente (pesquisa):** "enviar receita depois" como opção padrão; escolha de lentes em 1 tela; faixa de confiança com avaliações do Google; página própria da oferta de 2 óculos.
+## 20/12/2026 — Oferta R$ 49 com relógio de 20 minutos; DUPLA99 fora do ar (decisão do dono)
+
+- O dono achou o DUPLA99 confuso: o cupom saiu da lista (`COUPONS` em `src/lib/coupon.ts`) e a faixa dele saiu da página do produto. O código ficou para voltar fácil.
+- Nova oferta: armações selecionadas de R$ 149 por R$ 49, **só com lente de grau** (`src/lib/promo49.ts`, lista em `PROMO49_SLUGS`). Começou com as 34 armações de grau de R$ 149, menos Pétala, Avelã, Íris (as mais vistas) e Eclipse (clip polarizado). Para mudar, edite a lista.
+- Página `/oferta` (fora do Google e do mapa do site): mostra só as armações da oferta, com preço riscado, e um cronômetro de 20 minutos que fica preso no topo.
+- O relógio é por pessoa e fica num cookie `of_p49` assinado pelo servidor (`src/lib/promo49-token.ts`, chave derivada de `PROMO_SECRET` ou da chave secreta do Supabase). F5, fechar e voltar ou limpar o armazenamento do site não recomeçam a contagem. Quando acaba, a página avisa e o preço volta ao normal no produto, no carrinho e no checkout.
+- O servidor (`/api/checkout`) só dá o R$ 49 se o cookie mostrar que o relógio ainda corre (folga de 2 minutos para o envio). Testado: com o cookie R$ 218,89, sem ele R$ 318,89 (Lapa + Basic + antirreflexo).
+- A oferta não soma com a promoção "leve duas" nem com cupom (PRIMEIRACOMPRA não desconta item da oferta).
+- Checkout: o celular (WhatsApp) virou o primeiro campo, antes do nome; o foco de erro segue a mesma ordem.
+- Validação: `tsc`, 26 testes (`tests/oferta49.test.mjs` novo), `next build`, teste no navegador (celular).
