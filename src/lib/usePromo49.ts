@@ -39,11 +39,18 @@ function write(next: State) {
   listeners.forEach((fn) => fn());
 }
 
+// Conta as chamadas: uma resposta mais antiga (ex.: o GET que saiu antes do POST
+// e chegou depois) não pode apagar o relógio que o POST acabou de começar.
+let seq = 0;
+let lastApplied = 0;
 async function call(method: "GET" | "POST") {
+  const mine = ++seq;
   try {
     const res = await fetch("/api/oferta", { method, cache: "no-store" });
     const data = (await res.json()) as { endsAt: number | null; now: number };
     synced = true;
+    if (mine < lastApplied) return;
+    lastApplied = mine;
     write({ endsAt: data.endsAt, offset: data.now - Date.now() });
   } catch {
     /* sem conexão: fica a cópia local */
