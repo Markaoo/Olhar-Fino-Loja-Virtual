@@ -5,12 +5,9 @@ import { useEffect } from "react";
 import type { Product } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format";
 import { PROMO49 } from "@/lib/promo49";
-import { prescriptionLenses } from "@/lib/lenses";
 import { clock, startPromo49, usePromo49EndsAt, usePromo49Left } from "@/lib/usePromo49";
 import { ProductCard } from "./ProductCard";
 import styles from "./OfertaClient.module.css";
-
-const lensFrom = Math.min(...prescriptionLenses.map((l) => l.priceCents));
 
 /*
  * Vitrine da oferta R$ 49 com o cronômetro de 20 minutos da pessoa. Quando o
@@ -43,24 +40,11 @@ export function OfertaClient({ products }: { products: Product[] }) {
           <h1 className={styles.title}>
             Armações de grau por <em>{formatPrice(PROMO49.frameCents).replace(/,00$/, "")}</em>
           </h1>
-          <p className={styles.sub}>
-            <s>{formatPrice(PROMO49.listCents)}</s> por <strong>{formatPrice(PROMO49.frameCents)}</strong> cada armação, na compra do óculos de grau
-            (armação + lente de grau a partir de {formatPrice(lensFrom)}).
-          </p>
-          <ul className={styles.perks}>
-            <li>Frete grátis para todo o Brasil</li>
-            <li>Até 12x no cartão ou Pix</li>
-            <li>Lentes montadas pela nossa ótica</li>
-          </ul>
-          {over ? (
+          {/* Uma linha só: a condição da lente precisa aparecer (CDC art. 37), mas sem textão. */}
+          <p className={styles.note}>Na compra com lente de grau.</p>
+          {over && (
             <p className={styles.overText}>
-              Os 20 minutos da oferta já passaram e as armações voltaram ao preço normal.{" "}
-              <Link href="/catalogo">Ver todas as armações</Link>
-            </p>
-          ) : (
-            <p className={styles.howto}>
-              Você tem <strong>{PROMO49.minutes} minutos</strong> para escolher, montar as lentes e finalizar a compra. Depois disso o preço volta ao
-              normal.
+              O tempo da oferta acabou. <Link href="/catalogo">Ver todas as armações</Link>
             </p>
           )}
         </header>
