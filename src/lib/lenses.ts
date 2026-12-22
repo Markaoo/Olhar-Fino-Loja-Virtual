@@ -143,6 +143,24 @@ export const treatments: Option[] = [
   },
 ];
 
+/**
+ * Lente sem tratamento, para o preço "a partir de" existir de verdade no
+ * carrinho. Fica por último e só aparece nas lentes que cobram o tratamento.
+ */
+export const noTreatment: Option = {
+  id: "sem-tratamento",
+  title: "Sem tratamento",
+  subtitle: "Só a lente com o seu grau",
+  bullets: ["A lente reflete mais a luz"],
+  priceCents: 0,
+  days: [5, 7],
+};
+
+/** Tratamentos que o cliente pode escolher para a lente. */
+export function treatmentOptions(lensId?: string): Option[] {
+  return findOption(lensId)?.includesTreatment ? treatments : [...treatments, noTreatment];
+}
+
 /** Lentes sem grau (preço completo da lente). */
 export const plainLenses: Option[] = [
   {
@@ -180,7 +198,7 @@ export type PrescriptionMethod = "digitar" | "whatsapp" | "loja";
 
 export const prescriptionMethods: { id: PrescriptionMethod; title: string; subtitle: string; summary: string }[] = [
   { id: "digitar", title: "Digitar os dados da receita", subtitle: "Preencha os graus como estão no papel", summary: "digitada no site" },
-  { id: "whatsapp", title: "Enviar uma foto da receita", subtitle: "Anexe ao finalizar a compra ou envie depois pelo WhatsApp", summary: "por foto" },
+  { id: "whatsapp", title: "Enviar uma foto da receita", subtitle: "Anexe ao finalizar a compra ou envie depois pelo WhatsApp", summary: "foto, no checkout ou pelo WhatsApp" },
 ];
 // "loja" (levar a receita na loja) saiu em 07/12/2026, quando a retirada deixou de existir. O tipo fica para pedidos antigos.
 
@@ -219,7 +237,7 @@ export interface LensConfig {
   prescription?: PrescriptionData;
 }
 
-const all = [...prescriptionLenses, ...multifocalFields, ...treatments, ...plainLenses, readingLens];
+const all = [...prescriptionLenses, ...multifocalFields, ...treatments, noTreatment, ...plainLenses, readingLens];
 
 export function findOption(id?: string): Option | undefined {
   return id ? all.find((o) => o.id === id) : undefined;

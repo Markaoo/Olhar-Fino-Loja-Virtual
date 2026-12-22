@@ -6,7 +6,7 @@ import {
   prescriptionLenses,
   prescriptionMethods,
   readingPowers,
-  treatments,
+  treatmentOptions,
   type LensConfig,
 } from "./lenses";
 
@@ -105,7 +105,7 @@ export function sanitizeConfig(config: LensConfig | undefined, product: Product)
       return {
         use: "leitura",
         readingPower: config.readingPower,
-        treatmentId: has(treatments, config.treatmentId) ? config.treatmentId : undefined,
+        treatmentId: has(treatmentOptions(), config.treatmentId) ? config.treatmentId : undefined,
       };
     case "grau": {
       if (!has(prescriptionLenses, config.lensId)) return null;
@@ -117,7 +117,7 @@ export function sanitizeConfig(config: LensConfig | undefined, product: Product)
         use: "grau",
         lensId: config.lensId,
         fieldId: multifocal ? config.fieldId : undefined,
-        treatmentId: has(treatments, config.treatmentId) ? config.treatmentId : undefined,
+        treatmentId: has(treatmentOptions(config.lensId), config.treatmentId) ? config.treatmentId : undefined,
         prescriptionMethod: method,
         // A receita digitada continua só no navegador; o servidor não a recebe.
         prescription: config.prescription,
