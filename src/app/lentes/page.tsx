@@ -78,13 +78,13 @@ export default function LensGuidePage() {
             </p>
             <ul className={styles.facts}>
               <li>
-                <strong>Basic (R$ 149,99):</strong> resina comum, boa até 2,00. Em grau alto fica grossa e pesada.
+                <strong>Basic:</strong> resina comum, boa até 2,00. Em grau alto fica grossa e pesada.
               </li>
               <li>
-                <strong>Plus · fina (R$ 349):</strong> indicada de 2,00 a 4,00, bem mais discreta.
+                <strong>Plus · fina:</strong> indicada de 2,00 a 4,00, bem mais discreta.
               </li>
               <li>
-                <strong>Premium · superfina (R$ 599):</strong> a mais fina de todas, com tratamento incluso.
+                <strong>Premium · superfina:</strong> a mais fina de todas, com tratamento incluso.
               </li>
             </ul>
           </div>
