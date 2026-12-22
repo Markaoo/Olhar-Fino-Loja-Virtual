@@ -291,3 +291,12 @@ Backup do site antes destas mudanças: branch `backup-2026-12-15` (main em 639cd
 - A oferta não soma com a promoção "leve duas" nem com cupom (PRIMEIRACOMPRA não desconta item da oferta).
 - Checkout: o celular (WhatsApp) virou o primeiro campo, antes do nome; o foco de erro segue a mesma ordem.
 - Validação: `tsc`, 26 testes (`tests/oferta49.test.mjs` novo), `next build`, teste no navegador (celular).
+
+## 22/12/2026 — Ajustes do relatório de QA (loja)
+
+- Lentes que cobram tratamento (Basic, Plus e leitura) ganharam a opção "Sem tratamento", por último e sem custo: a Basic de R$ 149,99 anunciada agora fecha nesse valor. Premium e multifocal não mudam (tratamento incluso). Para tirar, use só `treatments` em `treatmentOptions` (`src/lib/lenses.ts`).
+- Etapa da receita: saiu o aviso de que a foto pelo site "entra numa próxima etapa". O resumo diz "foto, no checkout ou pelo WhatsApp" (vale com ou sem a foto anexada, porque vai gravado no pedido).
+- Checkout: o convite para a segunda armação foi para depois do botão de pagar. Avisos de desconto aplicado e o relógio da oferta R$ 49 seguem no topo. O celular (WhatsApp) continua sendo o primeiro campo (dono).
+- Botão fixo do WhatsApp só com o ícone; rodapé sem "Versão de demonstração"; a faixa "leve duas" avisa que vale nas armações de R$ 149.
+- Segurança, privacidade e pixel: sem mudança, por decisão do dono.
+- Oferta R$ 49 (20/12, faltava registrar): topo da página mais curto, aviso de tempo esgotado legível no modo noturno e resposta antiga do servidor não apaga mais o relógio (`src/lib/usePromo49.ts`).
