@@ -74,7 +74,7 @@ export function Footer() {
           © {new Date().getFullYear()} {store.legalName || store.name}
           {store.cnpj && ` · CNPJ ${store.cnpj}`}
         </span>
-        <span>Versão de demonstração · imagens de ambiente ilustrativas</span>
+        <span>Imagens de ambiente ilustrativas</span>
       </div>
     </footer>
   );

@@ -10,13 +10,14 @@ import {
   findOption,
   lensUseLabel,
   multifocalFields,
+  noTreatment,
   plainLenses,
   prescriptionLenses,
   prescriptionMethods,
   productionDays,
   readingPowers,
   treatmentPrice,
-  treatments,
+  treatmentOptions,
   useOptions,
   type EyeValues,
   type LensConfig,
@@ -283,9 +284,9 @@ export function LensFlow({ product, variant, open, onClose }: { product: Product
                 </p>
               )}
               <ul className={styles.list}>
-                {treatments.map((o) => {
+                {treatmentOptions(config.lensId).map((o) => {
                   const price = treatmentPrice(config.lensId, o);
-                  return choice(o, config.treatmentId === o.id, () => goNext({ ...config, treatmentId: o.id }), price ? `+ ${formatPrice(price)}` : "Incluso");
+                  return choice(o, config.treatmentId === o.id, () => goNext({ ...config, treatmentId: o.id }), price ? `+ ${formatPrice(price)}` : o.priceCents ? "Incluso" : "Sem custo");
                 })}
               </ul>
             </>
@@ -338,7 +339,6 @@ export function LensFlow({ product, variant, open, onClose }: { product: Product
                   </li>
                 ))}
               </ul>
-              <p className={styles.note}>Envio de foto ou PDF da receita pelo site entra numa próxima etapa.</p>
             </>
           )}
 
@@ -424,7 +424,7 @@ export function LensFlow({ product, variant, open, onClose }: { product: Product
                 {lines.map((l) => (
                   <div key={l.label}>
                     <dt>{l.label}</dt>
-                    <dd>{l.priceCents ? formatPrice(l.priceCents) : "Incluso"}</dd>
+                    <dd>{l.priceCents ? formatPrice(l.priceCents) : l.label === noTreatment.title ? "" : "Incluso"}</dd>
                   </div>
                 ))}
                 {config.use === "grau" && (

@@ -16,8 +16,10 @@ import styles from "./FramePromo.module.css";
  * Aviso da promoção "armação por R$ 99 na compra de duas" no fechamento da venda.
  * Com uma armação da promoção no carrinho, oferece a segunda; com duas ou mais,
  * mostra quanto o cliente economizou. O desconto em si é calculado em pricing.ts.
+ * No checkout, `show` separa o aviso de desconto (no topo) do convite para a
+ * segunda armação (depois do botão de pagar), para não empurrar o formulário.
  */
-export function FramePromo({ items, picker = true }: { items: ResolvedItem[]; picker?: boolean }) {
+export function FramePromo({ items, picker = true, show }: { items: ResolvedItem[]; picker?: boolean; show?: "applied" | "offer" }) {
   const catalog = useCatalog();
   const promo49Active = usePromo49Active();
   const promo49Left = usePromo49Left();
@@ -29,6 +31,7 @@ export function FramePromo({ items, picker = true }: { items: ResolvedItem[]; pi
   const inOffer = items.filter((i) => i.promo49);
   const offerNeedsLens = promo49Active ? items.filter((i) => !i.promo49 && promo49Product(i.product)) : [];
   if (promo49Active && (inOffer.length || offerNeedsLens.length)) {
+    if (show === "offer") return null;
     const savedOffer = inOffer.reduce((sum, i) => sum + (i.frameListCents ?? i.framePriceCents) - i.framePriceCents, 0);
     return (
       <div className={styles.box} data-state="applied" role="status">
@@ -52,6 +55,7 @@ export function FramePromo({ items, picker = true }: { items: ResolvedItem[]; pi
   }
 
   if (saved > 0) {
+    if (show === "offer") return null;
     return (
       <div className={styles.box} data-state="applied" role="status">
         <span className={styles.icon} aria-hidden="true">✓</span>
@@ -62,7 +66,7 @@ export function FramePromo({ items, picker = true }: { items: ResolvedItem[]; pi
       </div>
     );
   }
-  if (eligible.length !== 1) return null;
+  if (show === "applied" || eligible.length !== 1) return null;
 
   const inCart = new Set(items.map((i) => i.product.slug));
   const options = catalog

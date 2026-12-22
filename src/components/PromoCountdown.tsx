@@ -85,7 +85,7 @@ export function PromoCountdown({ variant = "band" }: { variant?: "band" | "slim"
             <s>{price(original)}</s> Economize {price(original - total)}
           </p>
           <p className={styles.note}>
-            Total de {price(total)} pelas duas. <span>Lentes à parte.</span>
+            Total de {price(total)} pelas duas, nas armações de {price(listCents)}. <span>Lentes à parte.</span>
           </p>
         </div>
 

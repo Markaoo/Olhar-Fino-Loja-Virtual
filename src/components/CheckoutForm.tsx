@@ -319,7 +319,7 @@ export function CheckoutForm({ live, shippingEnabled = false, photoEnabled = fal
 
       <form className={styles.grid} onSubmit={submit} noValidate>
         <div className={styles.steps}>
-          <FramePromo items={items} />
+          <FramePromo items={items} show="applied" />
           <section className={styles.card} aria-labelledby="s1">
             <h2 id="s1">
               <span className={styles.num}>1</span> Seus dados
@@ -486,6 +486,9 @@ export function CheckoutForm({ live, shippingEnabled = false, photoEnabled = fal
           <Link href="/carrinho" className={styles.back}>
             Voltar ao carrinho
           </Link>
+          <div style={{ marginTop: "1.25rem" }}>
+            <FramePromo items={items} show="offer" picker={false} />
+          </div>
         </aside>
       </form>
     </div>
