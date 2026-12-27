@@ -4,7 +4,8 @@ import { getCatalog } from "@/lib/catalog-server";
 import { tryOnFrames } from "@/lib/tryon";
 
 export const metadata: Metadata = {
-  title: "Provador virtual",
+  title: "Provador virtual de óculos: prove no seu rosto",
+  alternates: { canonical: "/provador" },
   description: "Prove as armações da Óticas Olhar Fino no seu rosto, pela câmera ou por uma foto. Tudo processado no seu aparelho.",
 };
 
