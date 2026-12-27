@@ -300,3 +300,14 @@ Backup do site antes destas mudanças: branch `backup-2026-12-15` (main em 639cd
 - Botão fixo do WhatsApp só com o ícone; rodapé sem "Versão de demonstração"; a faixa "leve duas" avisa que vale nas armações de R$ 149.
 - Segurança, privacidade e pixel: sem mudança, por decisão do dono.
 - Oferta R$ 49 (20/12, faltava registrar): topo da página mais curto, aviso de tempo esgotado legível no modo noturno e resposta antiga do servidor não apaga mais o relógio (`src/lib/usePromo49.ts`).
+
+## 27/12/2026 — Google, mapas e buscas
+
+- **Situação encontrada:** a loja já está no Google Maps (5,0, 36 avaliações) e o Perfil da Empresa é da conta do dono, verificado. O site já estava no Google, mas com títulos que não dizem nada ("Catálogo", "Íris") e fora dos primeiros resultados para "ótica na lapa sp".
+- **Páginas novas:** `/oculos-de-grau`, `/oculos-de-sol` (o `?categoria=` do catálogo continua funcionando, mas para o Google é a mesma página) e `/otica-na-lapa`, com endereço, horário e rota no Google Maps, Waze e Apple Maps. Menu, rodapé e home apontam para elas.
+- **Títulos e endereço oficial (canonical)** nas páginas públicas (a de privacidade não foi mexida, a pedido do dono); o produto agora diz o que é ("Íris: armação de grau gatinho ...").
+- **Dados estruturados** em `src/lib/seo.ts`: loja (CEP, ponto no mapa, horário), produto (preço e disponibilidade do catálogo; peça `demo` fica de fora) e caminho da página. As avaliações do Google não entram: o Google não aceita nota publicada pela própria loja.
+- **Horário e ponto no mapa** ficam em `src/lib/store.ts`, copiados do Perfil da Empresa em 27/12/2026. Mudou lá, mude aqui. Feriado se ajusta só no Google.
+- **Exame de vista, lentes de contato, garantia e estacionamento** não aparecem na página da loja: dependem da confirmação do dono.
+- **Search Console:** verificação pelo arquivo `public/googlec5e98ea5a1661a45.html`. Não apagar.
+- **Guia de lentes sem preços** (pedido do dono, 22/12/2026): é informativo e os preços podem mudar.
