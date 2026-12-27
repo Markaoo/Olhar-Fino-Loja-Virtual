@@ -55,6 +55,9 @@ export function Footer() {
           <Link className={styles.link} href="/oculos-de-sol">
             Óculos de sol
           </Link>
+          <Link className={styles.link} href="/comprar-oculos-online">
+            Como comprar online
+          </Link>
           <Link className={styles.link} href="/lentes">
             Guia de lentes
           </Link>
