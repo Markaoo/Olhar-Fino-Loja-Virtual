@@ -7,6 +7,7 @@ import { ProductDetails } from "@/components/ProductDetails";
 import { ProductHighlights } from "@/components/ProductHighlights";
 import { getProduct, getRelated } from "@/lib/catalog";
 import { getCatalog } from "@/lib/catalog-server";
+import { breadcrumbSchema, jsonLd, productSchema, productTitle } from "@/lib/seo";
 
 type Params = { slug: string };
 
@@ -18,10 +19,11 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!product) return {};
   const photo = product.variants[0].images[0];
   return {
-    title: product.name,
+    title: productTitle(product),
+    alternates: { canonical: `/produto/${product.slug}` },
     description: product.description,
     // No WhatsApp, o link do produto mostra a foto da própria armação.
-    openGraph: photo ? { title: `${product.name} | Óticas Olhar Fino`, description: product.description, images: [{ url: photo, width: 1000, height: 1000 }] } : undefined,
+    openGraph: photo ? { title: `${productTitle(product)} | Óticas Olhar Fino`, description: product.description, images: [{ url: photo, width: 1000, height: 1000 }] } : undefined,
   };
 }
 
@@ -31,13 +33,19 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
   const product = getProduct(catalog, slug);
   if (!product) notFound();
   const related = getRelated(catalog, product);
+  const category =
+    product.category === "sol" ? { name: "Óculos de sol", path: "/oculos-de-sol" } : { name: "Óculos de grau", path: "/oculos-de-grau" };
+  const crumbs = [{ name: "Catálogo", path: "/catalogo" }, category, { name: product.name, path: `/produto/${product.slug}` }];
 
   return (
     <div className="container section" style={{ paddingTop: "1.5rem" }}>
+      {/* Peça de teste não vai para o Google com preço. */}
+      {!product.demo && <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(productSchema(product))} />}
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(breadcrumbSchema(crumbs))} />
       <nav aria-label="Você está em" style={{ fontSize: "0.88rem", marginBottom: "1.5rem" }}>
         <Link href="/catalogo">Catálogo</Link>
         <span aria-hidden="true"> / </span>
-        <Link href={`/catalogo?categoria=${product.category}`}>{product.category === "sol" ? "Óculos de sol" : "Óculos de grau"}</Link>
+        <Link href={category.path}>{category.name}</Link>
         <span aria-hidden="true"> / </span>
         <span aria-current="page">{product.name}</span>
       </nav>
