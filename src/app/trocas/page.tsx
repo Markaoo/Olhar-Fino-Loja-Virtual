@@ -4,6 +4,7 @@ import styles from "../texto.module.css";
 
 export const metadata: Metadata = {
   title: "Trocas e devoluções",
+  alternates: { canonical: "/trocas" },
   description: "Como desistir da compra, devolver ou relatar um problema no pedido feito no site da Óticas Olhar Fino.",
 };
 
