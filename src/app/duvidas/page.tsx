@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { faqSchema, jsonLd } from "@/lib/seo";
 import { store, whatsappLink } from "@/lib/store";
 import styles from "../texto.module.css";
 
@@ -14,12 +15,14 @@ export const metadata: Metadata = {
  * política de troca entram quando o dono confirmar. Frete grátis e envio só
  * para o endereço do cliente confirmados pelo dono em 07/12/2026.
  */
-const groups: { title: string; items: { q: string; a: React.ReactNode }[] }[] = [
+// "text": a mesma resposta sem formatação, para os buscadores (só quando "a" não é texto puro).
+const groups: { title: string; items: { q: string; a: React.ReactNode; text?: string }[] }[] = [
   {
     title: "Receita e lentes",
     items: [
       {
         q: "Como compro óculos de grau pelo site?",
+        text: "Escolha a armação, clique em Escolher lentes e comprar e siga as etapas: tipo de lente, campo de visão (no multifocal), tratamento e receita. No fim, o pedido vai para o carrinho.",
         a: (
           <>
             Escolha a armação, clique em <strong>Escolher lentes e comprar</strong> e siga as etapas: tipo de lente, campo de visão (no multifocal),
@@ -33,6 +36,7 @@ const groups: { title: string; items: { q: string; a: React.ReactNode }[] }[] = 
       },
       {
         q: "Não sei qual lente escolher. E agora?",
+        text: "O guia de lentes mostra a espessura de cada opção para o seu grau e explica multifocal e tratamentos. Se ainda ficar em dúvida, a equipe indica pelo WhatsApp.",
         a: (
           <>
             O <Link href="/lentes">guia de lentes</Link> mostra a espessura de cada opção para o seu grau e explica multifocal e tratamentos. Se ainda
@@ -86,9 +90,12 @@ const groups: { title: string; items: { q: string; a: React.ReactNode }[] }[] = 
   },
 ];
 
+const faq = groups.flatMap((g) => g.items.map((i) => ({ q: i.q, text: i.text ?? String(i.a) })));
+
 export default function FaqPage() {
   return (
     <div className={`container section ${styles.page}`}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(faqSchema(faq))} />
       <span className="eyebrow">Ajuda</span>
       <h1>Dúvidas frequentes</h1>
       <p className={styles.lead}>Respostas rápidas sobre receita, lentes, pagamento e entrega. Se faltar alguma coisa, fale com a gente.</p>
