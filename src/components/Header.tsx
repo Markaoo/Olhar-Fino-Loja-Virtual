@@ -11,11 +11,11 @@ import styles from "./Header.module.css";
 
 const links = [
   { href: "/catalogo", label: "Catálogo" },
-  { href: "/catalogo?categoria=grau", label: "Óculos de grau" },
-  { href: "/catalogo?categoria=sol", label: "Óculos de sol" },
+  { href: "/oculos-de-grau", label: "Óculos de grau" },
+  { href: "/oculos-de-sol", label: "Óculos de sol" },
   { href: "/lentes", label: "Guia de lentes" },
   { href: "/duvidas", label: "Dúvidas" },
-  { href: "/#loja", label: "A loja" },
+  { href: "/otica-na-lapa", label: "A loja" },
 ];
 
 export function Header() {

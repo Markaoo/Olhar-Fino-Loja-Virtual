@@ -27,9 +27,9 @@ export function Footer() {
             <br />
             {address.district}, {address.city} - {address.state}
           </address>
-          <a className={styles.link} href={store.mapsUrl} target="_blank" rel="noopener noreferrer">
-            Ver no mapa
-          </a>
+          <Link className={styles.link} href="/otica-na-lapa">
+            Horário e como chegar
+          </Link>
         </div>
 
         <div>
@@ -49,10 +49,10 @@ export function Footer() {
 
         <div>
           <h2 className={styles.title}>Navegue</h2>
-          <Link className={styles.link} href="/catalogo?categoria=grau">
+          <Link className={styles.link} href="/oculos-de-grau">
             Óculos de grau
           </Link>
-          <Link className={styles.link} href="/catalogo?categoria=sol">
+          <Link className={styles.link} href="/oculos-de-sol">
             Óculos de sol
           </Link>
           <Link className={styles.link} href="/lentes">
