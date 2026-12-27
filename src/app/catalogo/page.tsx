@@ -7,7 +7,9 @@ import { formatPrice } from "@/lib/format";
 import { getCatalog } from "@/lib/catalog-server";
 
 export const metadata: Metadata = {
-  title: "Catálogo",
+  title: "Armações de óculos de grau e de sol",
+  // Os filtros (?formato=, ?categoria=) são a mesma página para o Google.
+  alternates: { canonical: "/catalogo" },
   description: "Armações de grau e óculos de sol da Óticas Olhar Fino. Filtre por formato, material, estilo e preço.",
 };
 
