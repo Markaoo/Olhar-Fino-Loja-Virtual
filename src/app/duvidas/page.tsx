@@ -4,7 +4,8 @@ import { store, whatsappLink } from "@/lib/store";
 import styles from "../texto.module.css";
 
 export const metadata: Metadata = {
-  title: "Dúvidas frequentes",
+  title: "Dúvidas sobre comprar óculos de grau online",
+  alternates: { canonical: "/duvidas" },
   description: "Como comprar óculos de grau pelo site, enviar a receita, pagar com Pix ou cartão e receber em casa, com frete grátis para todo o Brasil.",
 };
 
