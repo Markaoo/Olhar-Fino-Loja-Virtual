@@ -311,3 +311,13 @@ Backup do site antes destas mudanças: branch `backup-2026-12-15` (main em 639cd
 - **Exame de vista, lentes de contato, garantia e estacionamento** não aparecem na página da loja: dependem da confirmação do dono.
 - **Search Console:** verificação pelo arquivo `public/googlec5e98ea5a1661a45.html`. Não apagar.
 - **Guia de lentes sem preços** (pedido do dono, 22/12/2026): é informativo e os preços podem mudar.
+
+## 27/12/2026 — Aparecer no ChatGPT e em outras IAs
+
+- **O que conta de verdade:** a OpenAI só pede que o robô `OAI-SearchBot` possa entrar no site. Ele já podia; agora está escrito pelo nome em `src/app/robots.ts`, junto com os da Anthropic e da Perplexity. Carrinho, checkout, pedido, API e equipe continuam fechados para todos. Os robôs de treino (`GPTBot`, `ClaudeBot`) também estão liberados; para fechar, tire da lista e crie uma regra só para eles.
+- **`/llms.txt`** (`src/app/llms.txt/route.ts`): resumo da loja com endereço, horário, compra online e as armações à venda com preço, lido do catálogo. É um padrão proposto, não uma exigência: o Google diz que não usa e a OpenAI não o pede.
+- **Página nova `/comprar-oculos-online`:** passo a passo para quem compra de qualquer lugar do Brasil. Sem prazo de entrega nem garantia.
+- **Dados estruturados:** o produto informa frete grátis no Brasil e os 7 dias de arrependimento da lei; a loja informa que atende o Brasil; `/duvidas` leva as perguntas e respostas.
+- **Mapa do site** com as fotos dos produtos e a página nova.
+- **IndexNow** (avisa Bing e outros): a chave é pública e fica em `public/1d957643549746d094a716c91fac57b4.txt`. Não apagar.
+- **Sem garantia de posição:** nenhuma IA garante que a loja apareça. Avaliações e citações em outros sites pesam e não dependem do código.
