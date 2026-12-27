@@ -9,7 +9,8 @@ import { whatsappLink } from "@/lib/store";
 import styles from "./lentes.module.css";
 
 export const metadata: Metadata = {
-  title: "Guia de lentes",
+  title: "Guia de lentes para óculos: espessura, multifocal e tratamentos",
+  alternates: { canonical: "/lentes" },
   description: "Compare a espessura das lentes pelo seu grau, veja as zonas do multifocal, simule tratamentos e aprenda a ler a receita.",
 };
 
