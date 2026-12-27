@@ -21,6 +21,11 @@ export function storeSchema() {
     "@id": STORE_ID,
     name: store.name,
     url: `${SITE_URL}/`,
+    description:
+      "Ótica na Lapa, em São Paulo, com loja online de óculos de grau e de sol. Armação com lentes de grau montadas conforme a receita e entrega com frete grátis para todo o Brasil.",
+    areaServed: { "@type": "Country", name: "Brasil" },
+    currenciesAccepted: "BRL",
+    paymentAccepted: "Pix, cartão de crédito",
     image: absolute("/campanha/estojo-oval-desktop.webp"),
     telephone: `+${store.whatsapp}`,
     address: {
@@ -48,6 +53,15 @@ export function breadcrumbSchema(items: { name: string; path: string }[]) {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: items.map((item, i) => ({ "@type": "ListItem", position: i + 1, name: item.name, item: absolute(item.path) })),
+  };
+}
+
+/** Perguntas e respostas em texto puro, iguais às que aparecem na página. */
+export function faqSchema(items: { q: string; text: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((i) => ({ "@type": "Question", name: i.q, acceptedAnswer: { "@type": "Answer", text: i.text } })),
   };
 }
 
@@ -89,6 +103,20 @@ export function productSchema(product: Product) {
       availability: `https://schema.org/${AVAILABILITY[best]}`,
       itemCondition: "https://schema.org/NewCondition",
       seller: { "@id": STORE_ID },
+      // Frete grátis confirmado pelo dono. Sem prazo de entrega: depende do CEP e da lente.
+      shippingDetails: {
+        "@type": "OfferShippingDetails",
+        shippingRate: { "@type": "MonetaryAmount", value: 0, currency: "BRL" },
+        shippingDestination: { "@type": "DefinedRegion", addressCountry: "BR" },
+      },
+      // Só o direito de arrependimento da lei (CDC, art. 49), o mesmo da página /trocas.
+      hasMerchantReturnPolicy: {
+        "@type": "MerchantReturnPolicy",
+        applicableCountry: "BR",
+        returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+        merchantReturnDays: 7,
+        merchantReturnLink: absolute("/trocas"),
+      },
     },
   };
 }
