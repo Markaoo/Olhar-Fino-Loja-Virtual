@@ -66,7 +66,8 @@ function toggle<T>(list: T[], item: T): T[] {
   return list.includes(item) ? list.filter((value) => value !== item) : [...list, item];
 }
 
-export function CatalogBrowser({ products }: { products: Product[] }) {
+/** hideCategory: nas páginas só de grau ou só de sol, a lista já vem separada. */
+export function CatalogBrowser({ products, hideCategory = false }: { products: Product[]; hideCategory?: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -147,7 +148,7 @@ export function CatalogBrowser({ products }: { products: Product[] }) {
       </div>
 
       <aside id="filtros" className={styles.panel} data-open={panelOpen} aria-label="Filtros">
-        <fieldset className={styles.group}>
+        {!hideCategory && <fieldset className={styles.group}>
           <legend>Tipo</legend>
           {[
             { value: "" as const, label: "Todos" },
@@ -164,7 +165,7 @@ export function CatalogBrowser({ products }: { products: Product[] }) {
               {option.label}
             </label>
           ))}
-        </fieldset>
+        </fieldset>}
 
         <fieldset className={styles.group}>
           <legend>Formato</legend>
