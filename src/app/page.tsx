@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { FrameOutline } from "@/components/FramePlaceholder";
@@ -11,6 +12,8 @@ import { getCatalog } from "@/lib/catalog-server";
 import { store, whatsappLink } from "@/lib/store";
 import { getTryOnAsset, hasTryOn } from "@/lib/tryon";
 import styles from "./page.module.css";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const shapeLabel: Record<FrameShape, string> = {
   gatinho: "Gatinho",
@@ -48,8 +51,8 @@ const HERO_SLIDES: HeroSlide[] = [
   },
 ];
 const categories: { label: string; href: string; photos: string[] }[] = [
-  { label: "Óculos de grau", href: "/catalogo?categoria=grau", photos: ["/campanha/lia-parque-natural.webp", "/campanha/marcos-parque-individual.webp"] },
-  { label: "Óculos de sol", href: "/catalogo?categoria=sol", photos: ["/campanha/marcos-praia-individual.webp", "/campanha/lia-praia-natural.webp"] },
+  { label: "Óculos de grau", href: "/oculos-de-grau", photos: ["/campanha/lia-parque-natural.webp", "/campanha/marcos-parque-individual.webp"] },
+  { label: "Óculos de sol", href: "/oculos-de-sol", photos: ["/campanha/marcos-praia-individual.webp", "/campanha/lia-praia-natural.webp"] },
 ];
 
 const styleLooks = [
@@ -285,12 +288,17 @@ export default async function HomePage() {
               {store.address.street}
               <br />
               {store.address.district}, {store.address.city} - {store.address.state}
+              {store.hours.map((h) => (
+                <span key={h.label} style={{ display: "block" }}>
+                  {h.label}, {h.opens} às {h.closes}
+                </span>
+              ))}
             </p>
           </div>
           <div className={styles.storeActions}>
-            <a className="btn btn-light" href={store.mapsUrl} target="_blank" rel="noopener noreferrer">
-              Como chegar
-            </a>
+            <Link className="btn btn-light" href="/otica-na-lapa">
+              Horário e como chegar
+            </Link>
             <a className={`btn ${styles.btnGhost}`} href={whatsappLink()} target="_blank" rel="noopener noreferrer">
               WhatsApp {store.whatsappDisplay}
             </a>

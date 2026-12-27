@@ -17,12 +17,13 @@ import { themeScript } from "@/components/ThemeToggle";
 import { CatalogProvider } from "@/components/CatalogProvider";
 import { getCatalog } from "@/lib/catalog-server";
 import { store } from "@/lib/store";
+import { SITE_URL, jsonLd, storeSchema } from "@/lib/seo";
 
 export const metadata: Metadata = {
   // Endereço público, para os links da prévia (og:image) saírem completos.
-  metadataBase: new URL(process.env.SITE_URL ?? "https://olhar-fino-loja-virtual.vercel.app"),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: `${store.name} | Óculos de grau e de sol na Lapa`,
+    default: `${store.name} | Ótica na Lapa, SP: óculos de grau e de sol`,
     template: `%s | ${store.name}`,
   },
   description:
@@ -38,22 +39,6 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#4A1F2D",
-};
-
-/* Dados estruturados da loja: só informações públicas. */
-const localBusiness = {
-  "@context": "https://schema.org",
-  "@type": "Optician",
-  name: store.name,
-  telephone: "+55 11 97890-0948",
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: store.address.street,
-    addressLocality: store.address.city,
-    addressRegion: store.address.state,
-    addressCountry: "BR",
-  },
-  sameAs: [`https://www.instagram.com/${store.instagram}/`],
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -76,7 +61,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <ScrollReveal />
           <Analytics />
         </CatalogProvider>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusiness) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(storeSchema())} />
         {/* Vidro líquido do cabeçalho (asimov-academy/liquid-glass-skill, MIT). Sem chamadas externas. */}
         <Script src="/vendor/liquid-glass/liquid-glass.min.js" strategy="afterInteractive" />
       </body>
